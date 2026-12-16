@@ -1,0 +1,140 @@
+{% extends "home.html" %}
+{% load i18n %}
+
+{% load static %}
+{% load humanize %}
+
+{% block title %}{% trans "Qo'lda qarz" %}{% endblock %}
+
+{% block main %}
+    <main class="page">
+        <div class="page-head">
+            <div>
+                <h1 class="page-title">{% trans "Qo'lda qo'shilgan qarzlar" %}</h1>
+                <p class="page-sub">{% trans "CRMdan tashqarida olingan narsalar uchun haridor qarzi · xato yozuvni o'chirib, qaytadan qo'shing" %}</p>
+            </div>
+            <div class="page-actions">
+                <a href="/payments/manual-debt/create" class="btn btn-sm btn-primary"><i class="bi bi-journal-plus"></i> {% trans "Qarz qo'shish" %}</a>
+            </div>
+        </div>
+
+        <form novalidate method="get" class="toolbar [&_.input]:h-8 [&_.input]:text-sm [&_.select]:h-8 [&_.select]:text-sm">
+            {% include "widgets/customer_filter_chip.html" %}
+            <button type="button" class="btn md:hidden" data-sheet-open="debt-filters" aria-expanded="false">
+                <i class="bi bi-funnel"></i> {% trans "Filtr" %} <span class="badge badge-sm badge-primary hidden" data-filter-count="debt-filters"></span>
+            </button>
+            <div class="filter-sheet" id="debt-filters" data-sheet tabindex="-1">
+            <div class="flex items-center justify-between md:hidden"><h2 class="font-semibold">{% trans "Filtr" %}</h2><button type="button" class="btn btn-ghost btn-square" data-sheet-close aria-label="{% trans "Yopish" %}"><i class="bi bi-x-lg"></i></button></div>
+            <div class="w-full sm:w-64">
+                <label for="{{ filter.form.customer.id_for_label }}" class="sr-only">{{ filter.form.customer.label }}</label>
+                {{ filter.form.customer }}
+            </div>
+            <label class="flex items-center gap-1 text-xs text-base-content/60 sm:w-44">{% trans "dan" %}
+                {{ filter.form.debt_date_after }}</label>
+            <label class="flex items-center gap-1 text-xs text-base-content/60 sm:w-44">{% trans "gacha" %}
+                {{ filter.form.debt_date_before }}</label>
+            <button type="submit" class="btn btn-sm"><i class="bi bi-funnel"></i> {% trans "Qo'llash" %}</button>
+            {% if request.GET %}
+                <a href="/payments/manual-debt/list" class="btn btn-sm btn-ghost"><i class="bi bi-x-lg"></i> {% trans "Tozalash" %}</a>
+            {% endif %}
+            </div>
+        </form>
+
+        <select class="select m-sort" data-sort-select aria-label="{% trans "Saralash" %}">
+            <option value="{% querystring o='-debt_date' page=None %}" {% if sort_key == 'debt_date' and sort_desc %}selected{% endif %}>{% trans "Saralash: sana (yangilari avval)" %}</option>
+            <option value="{% querystring o='debt_date' page=None %}" {% if sort_key == 'debt_date' and not sort_desc %}selected{% endif %}>{% trans "Saralash: sana (eskilari avval)" %}</option>
+            <option value="{% querystring o='-amount' page=None %}" {% if sort_key == 'amount' and sort_desc %}selected{% endif %}>{% trans "Saralash: summa (kattasi avval)" %}</option>
+            <option value="{% querystring o='customer__first_name' page=None %}" {% if sort_key == 'customer__first_name' and not sort_desc %}selected{% endif %}>{% trans "Saralash: haridor (A–Z)" %}</option>
+        </select>
+
+        <div class="m-list">
+            {% for object in object_list %}
+                {% firstof object.note as note %}
+                {% if erp_demo and object.note == "Demo · boshlang‘ich qoldiq" %}{% trans "Demo · boshlang‘ich qoldiq" as note %}{% endif %}
+                <article class="m-card">
+                    <a class="m-card-main" href="/customers/{{ object.customer_id }}">
+                        <span class="m-card-row">
+                            <span class="m-card-title">{{ object.customer.get_full_name }}</span>
+                            <span class="m-card-value text-error">{{ object.amount|floatformat:"2g" }}</span>
+                        </span>
+                        <span class="m-card-meta">{{ object.debt_date|date:"d.m.Y" }} · {% if object.created_by %}{{ object.created_by.username }}{% else %}—{% endif %}</span>
+                        {% if object.note %}<span class="text-sm">{{ note }}</span>{% endif %}
+                    </a>
+                    <div class="m-card-actions">
+                        <button type="submit" form="manual-debt-delete-{{ object.id }}" class="btn btn-sm text-error"><i class="bi bi-trash"></i> {% trans "O'chirish" %}</button>
+                    </div>
+                </article>
+            {% empty %}
+                <div class="m-card empty-state">
+                    <i class="bi bi-journal-text"></i>
+                    {% if request.GET %}{% trans "Filtr bo'yicha qarz topilmadi." %}
+                        <a href="/payments/manual-debt/list" class="btn btn-sm">{% trans "Filtrni tozalash" %}</a>
+                    {% else %}{% trans "Qo'lda qo'shilgan qarzlar topilmadi." %}{% endif %}
+                </div>
+            {% endfor %}
+            {% if object_list %}
+                <div class="m-card m-card-main m-card-row font-semibold"><span>{% trans "Jami (filtr bo'yicha)" %}</span><span class="m-card-value text-error">{{ total_amount|floatformat:"2g" }} <span class="money-suffix">{% trans "so'm" %}</span></span></div>
+            {% endif %}
+        </div>
+
+        <div class="table-wrap max-md:hidden">
+            <table class="table table-sm table-data">
+                <thead>
+                <tr>
+                    {% include "widgets/sort_th.html" with key="debt_date" label=_("Sana") first="desc" %}
+                    {% include "widgets/sort_th.html" with key="customer__first_name" label=_("Haridor") %}
+                    {% include "widgets/sort_th.html" with key="amount" label=_("Summa") th_class="num" first="desc" %}
+                    <th scope="col">{% trans "Izoh" %}</th>
+                    <th scope="col">{% trans "Kim qo'shgan" %}</th>
+                    <th scope="col" class="text-right">{% trans "Amallar" %}</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for object in object_list %}
+                {% firstof object.note as note %}
+                {% if erp_demo and object.note == "Demo · boshlang‘ich qoldiq" %}{% trans "Demo · boshlang‘ich qoldiq" as note %}{% endif %}
+                    <tr>
+                        <td class="whitespace-nowrap">{{ object.debt_date|date:"d.m.Y" }}</td>
+                        <td class="max-w-56 truncate" title="{{ object.customer.get_full_name }}">
+                            <a class="link link-hover" href="/customers/{{ object.customer_id }}">{{ object.customer.get_full_name }}</a>
+                        </td>
+                        <td class="num font-medium text-error">{{ object.amount|floatformat:"2g" }}</td>
+                        <td class="max-w-80 truncate" title="{{ note }}">{{ note }}</td>
+                        <td class="cell-muted">{% if object.created_by %}{{ object.created_by.username }}{% else %}—{% endif %}</td>
+                        <td>
+                            <form novalidate method="post" action="/payments/manual-debt/delete/{{ object.id }}" class="row-actions" id="manual-debt-delete-{{ object.id }}"
+                                  data-confirm="{{ object.customer.get_full_name }}: {{ object.amount|floatformat:"2g" }} so'm qarz o'chiriladi va haridor balansidan ayriladi. Davom etasizmi?">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-ghost btn-xs text-error" title="{% trans "Qarzni o'chirish" %}">
+                                    <i class="bi bi-trash"></i> {% trans "O'chirish" %}
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6">
+                            <div class="empty-state">
+                                <i class="bi bi-journal-text"></i>
+                                {% if request.GET %}{% trans "Filtr bo'yicha qarz topilmadi." %}
+                                    <a href="/payments/manual-debt/list" class="link link-primary">{% trans "Filtrni tozalash" %}</a>
+                                {% else %}{% trans "Qo'lda qo'shilgan qarzlar topilmadi." %}{% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+                {% if object_list %}
+                    <tfoot>
+                    <tr>
+                        <td colspan="2" class="text-right">{% trans "Jami (filtr bo'yicha)" %}</td>
+                        <td class="num text-error">{{ total_amount|floatformat:"2g" }}</td>
+                        <td colspan="3"><span class="money-suffix">{% trans "so'm" %}</span></td>
+                    </tr>
+                    </tfoot>
+                {% endif %}
+            </table>
+        </div>
+        {% include "widgets/pagination.html" %}
+    </main>
+{% endblock %}

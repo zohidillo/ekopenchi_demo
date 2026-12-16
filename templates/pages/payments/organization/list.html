@@ -1,0 +1,143 @@
+{% extends "home.html" %}
+{% load i18n %}
+
+{% load static %}
+{% load humanize %}
+
+{% block title %}{% trans "Tashkilot to'lovlari" %}{% endblock %}
+
+{% block main %}
+    <main class="page">
+        <div class="page-head">
+            <div>
+                <h1 class="page-title">{% trans "Tashkilot to'lovlari" %}</h1>
+                <p class="page-sub">{% trans "Yetkazib beruvchilarga sotib olishlar bo'yicha to'lovlar · jami" %} {{ page_obj.paginator.count|default:0 }} {% trans "ta" %}</p>
+            </div>
+            <div class="page-actions">
+                <a href="/payments/organization/create" class="btn btn-sm btn-primary"><i class="bi bi-bank"></i> {% trans "Yangi to'lov" %}</a>
+            </div>
+        </div>
+
+        <form novalidate method="get" class="toolbar [&_.input]:h-8 [&_.input]:text-sm [&_.select]:h-8 [&_.select]:text-sm">
+            <button type="button" class="btn md:hidden" data-sheet-open="org-payment-filters" aria-expanded="false">
+                <i class="bi bi-funnel"></i> {% trans "Filtr" %} <span class="badge badge-sm badge-primary hidden" data-filter-count="org-payment-filters"></span>
+            </button>
+            <div class="filter-sheet" id="org-payment-filters" data-sheet tabindex="-1">
+            <div class="flex items-center justify-between md:hidden"><h2 class="font-semibold">{% trans "Filtr" %}</h2><button type="button" class="btn btn-ghost btn-square" data-sheet-close aria-label="{% trans "Yopish" %}"><i class="bi bi-x-lg"></i></button></div>
+            <div class="w-full sm:w-72">
+                <label for="{{ filter.form.doc_purchase.id_for_label }}" class="sr-only">{{ filter.form.doc_purchase.label }}</label>
+                {{ filter.form.doc_purchase }}
+            </div>
+            <label class="flex items-center gap-1 text-xs text-base-content/60 sm:w-36">{% trans "Turi" %}
+                {{ filter.form.payment_type }}</label>
+            <label class="flex items-center gap-1 text-xs text-base-content/60 sm:w-44">{% trans "dan" %}
+                {{ filter.form.added_at__gte }}</label>
+            <label class="flex items-center gap-1 text-xs text-base-content/60 sm:w-44">{% trans "gacha" %}
+                {{ filter.form.added_at__lte }}</label>
+            <button type="submit" class="btn btn-sm"><i class="bi bi-funnel"></i> {% trans "Qo'llash" %}</button>
+            {% if request.GET %}
+                <a href="/payments/organization/list" class="btn btn-sm btn-ghost"><i class="bi bi-x-lg"></i> {% trans "Tozalash" %}</a>
+            {% endif %}
+            </div>
+        </form>
+
+        <div class="m-list">
+            {% for object in object_list %}
+                <article class="m-card">
+                    <div class="m-card-main">
+                        <span class="m-card-row">
+                            <span class="m-card-title">{{ object.doc_purchase|default:"—" }}</span>
+                            {% if object.payment_type == "debt" %}
+                                <span class="badge badge-sm badge-soft badge-error gap-1 whitespace-nowrap"><i class="bi bi-arrow-up-right"></i>{% trans "Qarz" %}</span>
+                            {% else %}
+                                <span class="badge badge-sm badge-soft badge-success gap-1 whitespace-nowrap"><i class="bi bi-arrow-down-left"></i>{% trans "To'lov" %}</span>
+                            {% endif %}
+                        </span>
+                        <span class="m-card-row">
+                            <span class="m-card-meta">{{ object.added_at|date:"d.m.Y H:i" }}</span>
+                            {% if object.payment_type == "debt" %}
+                                <span class="m-card-value text-error">−{{ object.amount|floatformat:"2g" }}</span>
+                            {% else %}
+                                <span class="m-card-value text-success">+{{ object.amount|floatformat:"2g" }}</span>
+                            {% endif %}
+                        </span>
+                    </div>
+                    {% if object.doc_purchase_id or object.source == "manual" %}
+                        <div class="m-card-actions">
+                            {% if object.doc_purchase_id %}<a href="/document/purchase/update/{{ object.doc_purchase_id }}" class="btn btn-sm"><i class="bi bi-bag"></i> {% trans "Partiya" %}</a>{% endif %}
+                            {% if object.source == "manual" %}<a href="/payments/organization/update/{{ object.id }}" class="btn btn-sm"><i class="bi bi-pencil"></i> {% trans "Tahrirlash" %}</a>{% endif %}
+                        </div>
+                    {% endif %}
+                </article>
+            {% empty %}
+                <div class="m-card empty-state">
+                    <i class="bi bi-bank"></i>
+                    {% if request.GET %}{% trans "Filtr bo'yicha yozuv topilmadi." %}
+                        <a href="/payments/organization/list" class="btn btn-sm">{% trans "Filtrni tozalash" %}</a>
+                    {% else %}{% trans "Hali tashkilot to'lovi yo'q." %}{% endif %}
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="table-wrap max-md:hidden">
+            <table class="table table-sm table-data">
+                <thead>
+                <tr>
+                    <th scope="col">{% trans "Sotib olish (partiya)" %}</th>
+                    <th scope="col">{% trans "Turi" %}</th>
+                    <th scope="col" class="num">{% trans "Summa" %}</th>
+                    <th scope="col">{% trans "Sana" %}</th>
+                    <th scope="col" class="text-right">{% trans "Amallar" %}</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for object in object_list %}
+                    <tr>
+                        <td>
+                            {% if object.doc_purchase_id %}
+                                <a class="link link-primary" href="/document/purchase/update/{{ object.doc_purchase_id }}">{{ object.doc_purchase }}</a>
+                            {% else %}<span class="cell-muted">—</span>{% endif %}
+                        </td>
+                        <td>
+                            {% if object.payment_type == "debt" %}
+                                <span class="badge badge-sm badge-soft badge-error gap-1 whitespace-nowrap"><i class="bi bi-arrow-up-right"></i>{% trans "Qarz" %}</span>
+                            {% else %}
+                                <span class="badge badge-sm badge-soft badge-success gap-1 whitespace-nowrap"><i class="bi bi-arrow-down-left"></i>{% trans "To'lov" %}</span>
+                            {% endif %}
+                        </td>
+                        {% if object.payment_type == "debt" %}
+                            <td class="num text-error">−{{ object.amount|floatformat:"2g" }}</td>
+                        {% else %}
+                            <td class="num font-medium text-success">+{{ object.amount|floatformat:"2g" }}</td>
+                        {% endif %}
+                        <td class="cell-muted whitespace-nowrap">{{ object.added_at|date:"d.m.Y H:i" }}</td>
+                        <td>
+                            <div class="row-actions">
+                                {% if object.source == "manual" %}
+                                    <a href="/payments/organization/update/{{ object.id }}" class="btn btn-ghost btn-xs" title="{% trans "Summani tahrirlash" %}">
+                                        <i class="bi bi-pencil"></i> {% trans "Tahrirlash" %}
+                                    </a>
+                                {% else %}
+                                    <span class="cell-muted text-xs" title="{% trans "Avtomatik yozuv" %}">{% trans "avtomatik" %}</span>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="5">
+                            <div class="empty-state">
+                                <i class="bi bi-bank"></i>
+                                {% if request.GET %}{% trans "Filtr bo'yicha yozuv topilmadi." %}
+                                    <a href="/payments/organization/list" class="link link-primary">{% trans "Filtrni tozalash" %}</a>
+                                {% else %}{% trans "Hali tashkilot to'lovi yo'q." %}{% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include "widgets/pagination.html" %}
+    </main>
+{% endblock %}

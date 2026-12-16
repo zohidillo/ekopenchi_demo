@@ -1,0 +1,86 @@
+services:
+  web:
+    build:
+      context: .
+    container_name: "web"
+    restart: always
+    command: bash ./entrypoint.sh
+    volumes:
+      - .:/usr/src/app
+      - /var/www/ekopen-erp/media:/var/www/ekopen-erp/media
+      - ./static:/usr/src/app/static
+    ports:
+      - "8088:8088"
+    env_file:
+      - .env.dev
+    networks:
+      - my_network
+    depends_on:
+      db:
+        condition: service_healthy
+    mem_limit: 768m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  bot:
+    build:
+      context: .
+    container_name: "bot"
+    restart: unless-stopped
+    # the Telegram bot (long polling): customers menu, waybill PDFs, the 23:00 report; never gunicorn/collectstatic
+    command: python manage.py run_telegram_bot
+    volumes:
+      - .:/usr/src/app
+      - /var/www/ekopen-erp/media:/var/www/ekopen-erp/media
+    env_file:
+      - .env.dev
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.development
+    networks:
+      - my_network
+    depends_on:
+      db:
+        condition: service_healthy
+    mem_limit: 256m
+    # a getUpdates call waits up to 25 s; give it time to finish on "docker compose stop"
+    stop_grace_period: 40s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  db:
+    image: postgres:17-bookworm
+    container_name: "db"
+    restart: always
+    command: postgres -c shared_buffers=256MB -c effective_cache_size=1GB -c work_mem=4MB -c maintenance_work_mem=64MB -c max_connections=30
+    environment:
+      POSTGRES_DB: ekopen_db
+      POSTGRES_USER: server
+      POSTGRES_PASSWORD: 123
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    networks:
+      - my_network
+    mem_limit: 1g
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U server -d ekopen_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  my_network:
+
+volumes:
+  media_volume:
+  db_data:

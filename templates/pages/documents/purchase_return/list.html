@@ -1,0 +1,92 @@
+{% extends "home.html" %}
+{% load i18n %}
+
+{% load static %}
+{% load humanize %}
+
+{% block title %}{% trans "Xaridni qaytarish" %}{% endblock %}
+
+{% block main %}
+    <main class="page">
+        <div class="page-head">
+            <div>
+                <h1 class="page-title">{% trans "Xaridni qaytarish" %}</h1>
+                <p class="page-sub">{% trans "Yetkazib beruvchiga qaytarilgan mahsulotlar · jami" %} {{ page_obj.paginator.count|default:0 }} {% trans "ta hujjat" %}</p>
+            </div>
+            <div class="page-actions">
+                <a href="/document/purchase/list" class="btn btn-sm btn-ghost"><i class="bi bi-bag"></i> {% trans "Sotib olishlar" %}</a>
+                <a href="/document/purchase-return/create" class="btn btn-sm btn-primary"><i class="bi bi-box-arrow-left"></i> {% trans "Yangi qaytarish" %}</a>
+            </div>
+        </div>
+
+        <div class="m-list">
+            {% for object in object_list %}
+                <a class="m-card m-card-main" href="/document/purchase-return/update/{{ object.id }}">
+                    <span class="m-card-row">
+                        <span class="m-card-title">#{{ object.id }} · {{ object.doc_purchase|default:"—" }}</span>
+                        {% include "widgets/doc_status_badge.html" with doc=object %}
+                    </span>
+                    <span class="m-card-row">
+                        <span class="m-card-meta">{{ object.get_reason|default:"—" }}</span>
+                        <span class="m-card-value">{{ object.total_purchase_sum|floatformat:"2g" }}</span>
+                    </span>
+                    <span class="m-card-meta">{{ object.added_at|date:"d.m.Y H:i" }}</span>
+                </a>
+            {% empty %}
+                <div class="m-card empty-state">
+                    <i class="bi bi-box-arrow-left"></i>
+                    {% trans "Hali qaytarish yo'q." %}
+                    <a href="/document/purchase-return/create" class="btn btn-primary btn-sm mt-1"><i class="bi bi-box-arrow-left"></i> {% trans "Yangi qaytarish" %}</a>
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="table-wrap max-md:hidden">
+            <table class="table table-sm table-data">
+                <thead>
+                <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">{% trans "Partiya" %}</th>
+                    <th scope="col">{% trans "Sabab" %}</th>
+                    <th scope="col">{% trans "Holati" %}</th>
+                    <th scope="col" class="num">{% trans "Summa" %}</th>
+                    <th scope="col">{% trans "Sana" %}</th>
+                    <th scope="col" class="text-right">{% trans "Amallar" %}</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for object in object_list %}
+                    <tr>
+                        <td><a class="link link-primary font-medium" href="/document/purchase-return/update/{{ object.id }}">#{{ object.id }}</a></td>
+                        <td class="max-w-64 truncate" title="{{ object.doc_purchase|default:'' }}">{{ object.doc_purchase|default:"—" }}</td>
+                        <td>{{ object.get_reason|default:"—" }}</td>
+                        <td>{% include "widgets/doc_status_badge.html" with doc=object %}</td>
+                        <td class="num font-medium">{{ object.total_purchase_sum|floatformat:"2g" }}</td>
+                        <td class="cell-muted whitespace-nowrap">{{ object.added_at|date:"d.m.Y H:i" }}</td>
+                        <td>
+                            <div class="row-actions">
+                                {% if object.status == "completed" %}
+                                    <a href="/document/purchase-return/update/{{ object.id }}" class="btn btn-ghost btn-xs"><i class="bi bi-eye"></i> {% trans "Ko'rish" %}</a>
+                                {% else %}
+                                    <a href="/document/purchase-return/update/{{ object.id }}" class="btn btn-ghost btn-xs text-primary"><i class="bi bi-pencil"></i> {% trans "Davom ettirish" %}</a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="7">
+                            <div class="empty-state">
+                                <i class="bi bi-box-arrow-left"></i>
+                                {% trans "Hali qaytarish yo'q." %}
+                                <a href="/document/purchase-return/create" class="btn btn-primary btn-sm mt-1"><i class="bi bi-box-arrow-left"></i> {% trans "Yangi qaytarish" %}</a>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include "widgets/pagination.html" %}
+    </main>
+{% endblock %}

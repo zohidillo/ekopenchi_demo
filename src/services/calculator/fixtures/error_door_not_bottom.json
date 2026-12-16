@@ -1,0 +1,34 @@
+{
+ "name": "A door leaf that does not reach the bottom",
+ "construction": {
+  "v": 1,
+  "kind": "door",
+  "width": 900,
+  "height": 2000,
+  "qty": 1,
+  "root": {
+   "t": "split",
+   "dir": "h",
+   "sizes": [
+    1500,
+    500
+   ],
+   "items": [
+    {
+     "t": "leaf",
+     "open": "door_left",
+     "fill": "glass"
+    },
+    {
+     "t": "leaf",
+     "open": "fixed",
+     "fill": "panel"
+    }
+   ]
+  }
+ },
+ "error": {
+  "message": "Eshik tabaqasi pastgacha tushishi kerak (pastki qismda bo'lsin).",
+  "path": "root.items[0].open"
+ }
+}

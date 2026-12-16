@@ -1,0 +1,19 @@
+{
+ "name": "A door leaf in a window",
+ "construction": {
+  "v": 1,
+  "kind": "window",
+  "width": 900,
+  "height": 2000,
+  "qty": 1,
+  "root": {
+   "t": "leaf",
+   "open": "door_left",
+   "fill": "glass"
+  }
+ },
+ "error": {
+  "message": "Eshik tabaqasi faqat eshik yoki balkon blokida bo'ladi.",
+  "path": "root.open"
+ }
+}

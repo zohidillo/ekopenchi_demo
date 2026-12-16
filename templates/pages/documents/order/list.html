@@ -1,0 +1,219 @@
+{% extends "home.html" %}
+{% load i18n %}
+
+{% load static %}
+{% load humanize %}
+
+{% block title %}{% trans "Sotuvlar" %}{% endblock %}
+
+{% block main %}
+    <main class="page">
+        <div class="page-head">
+            <div>
+                <h1 class="page-title">{% trans "Sotuvlar" %}</h1>
+                <p class="page-sub">{% trans "Jami" %} {{ page_obj.paginator.count|default:0 }} {% trans "ta hujjat" %}</p>
+            </div>
+            <div class="page-actions">
+                <a href="/document/sales-return/create" class="btn btn-sm btn-ghost"><i class="bi bi-arrow-counterclockwise"></i> {% trans "Qaytarish" %}</a>
+                <a href="/document/sales/create" class="btn btn-sm btn-primary"><i class="bi bi-cart-plus"></i> {% trans "Yangi sotuv" %}</a>
+            </div>
+        </div>
+
+        {% with st=request.GET.status ps=request.GET.payment_status %}
+        <div class="toolbar">
+            <form novalidate method="get" class="flex min-w-0 flex-1 flex-wrap items-end gap-2 max-md:basis-full" role="search">
+                {% for key, value in request.GET.items %}
+                    {% if key != "waybill_number" and key != "page" and value %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endif %}
+                {% endfor %}
+                <label class="input input-sm w-full sm:w-72 max-md:w-auto max-md:min-w-48 max-md:flex-1">
+                    <i class="bi bi-search text-base-content/50"></i>
+                    <input type="search" name="waybill_number" data-search class="grow" placeholder="{% trans "Yuk xati raqami, masalan YX-12" %}"
+                           value="{{ request.GET.waybill_number|default:'' }}" aria-label="{% trans "Yuk xati raqami" %}">
+                    <kbd class="kbd kbd-xs">/</kbd>
+                </label>
+                <button type="submit" class="btn btn-sm">{% trans "Qidirish" %}</button>
+            </form>
+
+            <div class="join max-w-full overflow-x-auto" role="group" aria-label="{% trans "Tezkor filtr" %}">
+                <a href="?" class="btn btn-sm join-item {% if not st and not ps %}btn-active{% endif %}">{% trans "Barchasi" %}</a>
+                <a href="?status=pending" class="btn btn-sm join-item {% if st == 'pending' %}btn-active{% endif %}">{% trans "Qoralama" %}</a>
+                <a href="?status=completed" class="btn btn-sm join-item {% if st == 'completed' and not ps %}btn-active{% endif %}">{% trans "Sotilgan" %}</a>
+                <a href="?status=completed&payment_status=debt" class="btn btn-sm join-item {% if ps == 'debt' %}btn-active{% endif %}">{% trans "Qarzga" %}</a>
+                <a href="?status=completed&payment_status=overdue" class="btn btn-sm join-item {% if ps == 'overdue' %}btn-active{% endif %}">{% trans "Muddati o'tgan" %}</a>
+            </div>
+            <button type="button" class="btn btn-sm" onclick="document.getElementById('filterModal').showModal()">
+                <i class="bi bi-funnel"></i> {% trans "Filtr" %} <span class="badge badge-sm badge-primary hidden" data-filter-count="filterModal"></span>
+            </button>
+            {% if request.GET %}
+                <a href="/document/sales/list" class="btn btn-sm btn-ghost"><i class="bi bi-x-lg"></i> {% trans "Tozalash" %}</a>
+            {% endif %}
+        </div>
+        {% endwith %}
+
+        <dialog class="modal modal-bottom sm:modal-middle" id="filterModal" aria-labelledby="filterModalLabel">
+            <div class="modal-box w-11/12 max-w-2xl">
+                <div class="mb-3 flex items-center justify-between">
+                    <h2 class="font-semibold" id="filterModalLabel">{% trans "Filtr" %}</h2>
+                    <button type="button" class="btn btn-sm btn-circle btn-ghost" aria-label="{% trans "Yopish" %}"
+                            onclick="document.getElementById('filterModal').close()">✕</button>
+                </div>
+                <form novalidate method="get">
+                    <input type="hidden" name="waybill_number" value="{{ request.GET.waybill_number|default:'' }}">
+                    <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+                        <div class="field">
+                            <label for="id_customer" class="label">{{ filter.form.customer.label }}</label>
+                            {{ filter.form.customer }}
+                        </div>
+                        <div class="field">
+                            <label for="id_payment_method" class="label">{% trans "To'lov usuli" %}</label>
+                            {{ filter.form.payment_method }}
+                        </div>
+                        <div class="field">
+                            <label for="id_payment_status" class="label">{% trans "To'lov holati" %}</label>
+                            {{ filter.form.payment_status }}
+                        </div>
+                        <div class="field">
+                            <label for="id_status" class="label">{{ filter.form.status.label }}</label>
+                            {{ filter.form.status }}
+                        </div>
+                        <div class="field">
+                            <label for="id_added_at__gte" class="label">{{ filter.form.added_at__gte.label }}</label>
+                            {{ filter.form.added_at__gte }}
+                        </div>
+                        <div class="field">
+                            <label for="id_added_at__lte" class="label">{{ filter.form.added_at__lte.label }}</label>
+                            {{ filter.form.added_at__lte }}
+                        </div>
+                    </div>
+                    <div class="modal-action max-sm:flex-col-reverse max-sm:items-stretch">
+                        <a href="/document/sales/list" class="btn btn-sm btn-ghost">{% trans "Tozalash" %}</a>
+                        <button type="submit" class="btn btn-sm btn-primary">{% trans "Qo'llash" %}</button>
+                    </div>
+                </form>
+            </div>
+            <form novalidate method="dialog" class="modal-backdrop"><button>{% trans "yopish" %}</button></form>
+        </dialog>
+
+        <select class="select m-sort" data-sort-select aria-label="{% trans "Saralash" %}">
+            <option value="{% querystring o='-added_at' page=None %}" {% if sort_key == 'added_at' and sort_desc %}selected{% endif %}>{% trans "Saralash: sana (yangilari avval)" %}</option>
+            <option value="{% querystring o='added_at' page=None %}" {% if sort_key == 'added_at' and not sort_desc %}selected{% endif %}>{% trans "Saralash: sana (eskilari avval)" %}</option>
+            <option value="{% querystring o='-waybill_number' page=None %}" {% if sort_key == 'waybill_number' and sort_desc %}selected{% endif %}>{% trans "Saralash: yuk xati (oxirgisi avval)" %}</option>
+            <option value="{% querystring o='waybill_number' page=None %}" {% if sort_key == 'waybill_number' and not sort_desc %}selected{% endif %}>{% trans "Saralash: yuk xati (birinchisi avval)" %}</option>
+            <option value="{% querystring o='customer__first_name' page=None %}" {% if sort_key == 'customer__first_name' and not sort_desc %}selected{% endif %}>{% trans "Saralash: haridor (A–Z)" %}</option>
+            <option value="{% querystring o='-total_sum' page=None %}" {% if sort_key == 'total_sum' and sort_desc %}selected{% endif %}>{% trans "Saralash: summa (kattasi avval)" %}</option>
+            <option value="{% querystring o='-debt_amount' page=None %}" {% if sort_key == 'debt_amount' and sort_desc %}selected{% endif %}>{% trans "Saralash: qarz (kattasi avval)" %}</option>
+        </select>
+
+        <div class="m-list">
+            {% for object in object_list %}
+                <article class="m-card">
+                    <a class="m-card-main" href="/document/sales/update/{{ object.id }}">
+                        <span class="m-card-row">
+                            <span class="m-card-title">{{ object.waybill_number|default:_("Qoralama") }}</span>
+                            {% include "widgets/doc_status_badge.html" with doc=object %}
+                        </span>
+                        <span class="m-card-row">
+                            <span class="min-w-0 truncate">{{ object.customer.get_full_name|default:"—" }}</span>
+                            <span class="m-card-value">{{ object.total_sum|floatformat:"2g" }}</span>
+                        </span>
+                        <span class="m-card-meta">
+                            <span>{{ object.added_at|date:"d.m.Y H:i" }}</span>
+                            {% if object.status == "completed" %}
+                                {% include "widgets/payment_status_badge.html" with order=object %}
+                                {% if object.remaining_balance > 0 %}<span class="text-error">{% trans "Qarz" %} {{ object.remaining_balance|floatformat:"2g" }}</span>{% endif %}
+                            {% endif %}
+                        </span>
+                    </a>
+                    <div class="m-card-actions">
+                        {% if object.status == "completed" %}
+                            <a href="#" class="download-waybill btn btn-sm" data-order-id="{{ object.id }}"><i class="bi bi-file-earmark-pdf"></i> {% trans "Yuk xati (PDF)" %}</a>
+                        {% else %}
+                            <a href="/document/sales/update/{{ object.id }}" class="btn btn-sm text-primary"><i class="bi bi-pencil"></i> {% trans "Davom ettirish" %}</a>
+                        {% endif %}
+                    </div>
+                </article>
+            {% empty %}
+                <div class="m-card empty-state">
+                    <i class="bi bi-receipt"></i>
+                    {% if request.GET %}{% trans "Filtr bo'yicha sotuv topilmadi." %}
+                        <a href="/document/sales/list" class="btn btn-sm">{% trans "Filtrni tozalash" %}</a>
+                    {% else %}{% trans "Hali sotuv yo'q." %}
+                        <a href="/document/sales/create" class="btn btn-primary btn-sm mt-1"><i class="bi bi-cart-plus"></i> {% trans "Birinchi sotuv" %}</a>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="table-wrap max-md:hidden">
+            <table class="table table-sm table-data">
+                <thead>
+                <tr>
+                    {% include "widgets/sort_th.html" with key="waybill_number" label=_("Yuk xati") first="desc" %}
+                    {% include "widgets/sort_th.html" with key="customer__first_name" label=_("Haridor") %}
+                    <th scope="col">{% trans "Holati" %}</th>
+                    <th scope="col">{% trans "To'lov" %}</th>
+                    <th scope="col" class="num hidden wide:table-cell">{% trans "Miqdor" %}</th>
+                    {% include "widgets/sort_th.html" with key="total_sum" label=_("Summa") th_class="num" first="desc" %}
+                    {% include "widgets/sort_th.html" with key="debt_amount" label=_("Qarz") th_class="num" first="desc" %}
+                    {% include "widgets/sort_th.html" with key="added_at" label=_("Sana") first="desc" %}
+                    <th scope="col" class="hidden wide:table-cell">{% trans "Sotuvchi" %}</th>
+                    <th scope="col" class="text-right">{% trans "Amallar" %}</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for object in object_list %}
+                    <tr>
+                        <td class="whitespace-nowrap">
+                            <a class="link link-primary font-medium" href="/document/sales/update/{{ object.id }}">
+                                {{ object.waybill_number|default:_("Qoralama") }}
+                            </a>
+                        </td>
+                        <td class="max-w-56 truncate" title="{{ object.customer.get_full_name }}">{{ object.customer.get_full_name|default:"—" }}</td>
+                        <td>{% include "widgets/doc_status_badge.html" with doc=object %}</td>
+                        <td>
+                            {% if object.status == "completed" %}{% include "widgets/payment_status_badge.html" with order=object %}{% else %}<span class="cell-muted">—</span>{% endif %}
+                            <span class="cell-muted block text-xs">{{ object.get_payment_method|default:"" }}</span>
+                        </td>
+                        <td class="num hidden wide:table-cell">{{ object.get_all_total_quantity|floatformat:"-2" }}</td>
+                        <td class="num font-medium">{{ object.total_sum|floatformat:"2g" }}</td>
+                        <td class="num {% if object.status == 'completed' and object.remaining_balance > 0 %}text-error{% else %}cell-muted{% endif %}">{% if object.status == "completed" %}{{ object.remaining_balance|floatformat:"2g" }}{% else %}—{% endif %}</td>
+                        <td class="cell-muted whitespace-nowrap">{{ object.added_at|date:"d.m.Y H:i" }}</td>
+                        <td class="cell-muted hidden wide:table-cell">{{ object.created_by|default:"—" }}</td>
+                        <td>
+                            <div class="row-actions">
+                                {% if object.status == "completed" %}
+                                    <a href="#" class="download-waybill btn btn-ghost btn-xs" data-order-id="{{ object.id }}" title="{% trans "Yuk xatini olish (PDF)" %}">
+                                        <i class="bi bi-file-earmark-pdf"></i> PDF
+                                    </a>
+                                    {% include "widgets/telegram_send_button.html" with order_id=object.id state=object.tg_state btn_class="btn-ghost btn-xs" %}
+                                {% else %}
+                                    <a href="/document/sales/update/{{ object.id }}" class="btn btn-ghost btn-xs text-primary">
+                                        <i class="bi bi-pencil"></i> {% trans "Davom ettirish" %}
+                                    </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="10">
+                            <div class="empty-state">
+                                <i class="bi bi-receipt"></i>
+                                {% if request.GET %}{% trans "Filtr bo'yicha sotuv topilmadi." %}
+                                    <a href="/document/sales/list" class="link link-primary">{% trans "Filtrni tozalash" %}</a>
+                                {% else %}{% trans "Hali sotuv yo'q." %}
+                                    <a href="/document/sales/create" class="btn btn-primary btn-sm mt-1"><i class="bi bi-cart-plus"></i> {% trans "Birinchi sotuv" %}</a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            <input type="hidden" id="telegram-csrf" value="{{ csrf_token }}">
+        </div>
+        {% include "widgets/pagination.html" %}
+    </main>
+
+    {% include "widgets/order_actions_js.html" %}
+{% endblock %}

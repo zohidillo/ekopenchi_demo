@@ -1,0 +1,9 @@
+{% load i18n %}
+{% if row.status == "sent" %}
+    <span class="badge badge-sm badge-soft badge-success gap-1"><i class="bi bi-check2"></i>{% trans "Yuborildi" %} {{ row.sent_at|date:"H:i" }}</span>
+{% elif row.status == "pending" %}
+    <span class="badge badge-sm badge-soft badge-info gap-1"><i class="bi bi-hourglass-split"></i>{% trans "Navbatda" %}</span>
+{% else %}
+    <span class="badge badge-sm badge-soft badge-error gap-1" title="{{ row.last_error }}"><i class="bi bi-x"></i>{% trans "Yuborilmadi" %}</span>
+    <span class="cell-muted block text-xs">{{ row.last_error }}</span>
+{% endif %}

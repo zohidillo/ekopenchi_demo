@@ -1,0 +1,50 @@
+{% extends "home.html" %}
+{% load i18n %}
+
+{% load static %}
+
+{% block title %}{% trans "Sotish narxi" %} · {{ warehouse.product.name|default:_("Omborxona") }}{% endblock %}
+
+{% block main %}
+    <main class="page max-w-3xl">
+        <div class="breadcrumbs py-0 text-xs text-base-content/60" aria-label="{% trans "breadcrumb" %}">
+            <ul>
+                <li><a href="/home">{% trans "Bosh sahifa" %}</a></li>
+                <li><a href="/document/warehouse/list">{% trans "Omborxona" %}</a></li>
+                <li aria-current="page">{{ warehouse.product.name|default:_("Mahsulot") }}</li>
+            </ul>
+        </div>
+        <div class="page-head">
+            <div>
+                <h1 class="page-title">{{ warehouse.product.name|default:_("Mahsulot") }}</h1>
+                <p class="page-sub">{% trans "Faqat sotish narxi o'zgaradi; qoldiq sotib olish va sotuv hujjatlaridan hisoblanadi" %}</p>
+            </div>
+        </div>
+
+        <form method="POST" novalidate class="panel" data-dirty-guard>
+            {% csrf_token %}
+            <input type="hidden" name="product" value="{{ form.product.value }}">
+            <input type="hidden" name="quantity" value="{{ form.quantity.value }}">
+            <div class="panel-body form-grid md:grid-cols-3 xl:grid-cols-3">
+                <div class="field">
+                    <span class="label">{% trans "Mahsulot" %}</span>
+                    <div class="readout">{{ warehouse.product.name|default:"—" }}</div>
+                </div>
+                <div class="field">
+                    <span class="label">{% trans "Qoldiq" %}</span>
+                    <div class="readout justify-end tabular-nums">{{ warehouse.quantity|floatformat:"-2" }}</div>
+                </div>
+                <div class="field">
+                    <label for="id_sell_price" class="label">{% trans "Sotish narxi" %}</label>
+                    <input type="number" name="sell_price" id="id_sell_price" step="0.01" min="0" autofocus
+                           class="input input-sm w-full text-right" value="{{ form.sell_price.value|default_if_none:''|stringformat:'s' }}">
+                    {% for error in form.sell_price.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 border-t border-base-300 px-4 py-3">
+                <a href="/document/warehouse/list" class="btn btn-sm btn-ghost">{% trans "Bekor qilish" %}</a>
+                <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-floppy"></i> {% trans "Saqlash" %}</button>
+            </div>
+        </form>
+    </main>
+{% endblock %}

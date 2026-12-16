@@ -1,0 +1,34 @@
+{
+ "name": "Part sizes do not add up to the width",
+ "construction": {
+  "v": 1,
+  "kind": "window",
+  "width": 900,
+  "height": 1400,
+  "qty": 1,
+  "root": {
+   "t": "split",
+   "dir": "v",
+   "sizes": [
+    400,
+    450
+   ],
+   "items": [
+    {
+     "t": "leaf",
+     "open": "fixed",
+     "fill": "glass"
+    },
+    {
+     "t": "leaf",
+     "open": "fixed",
+     "fill": "glass"
+    }
+   ]
+  }
+ },
+ "error": {
+  "message": "Qismlar eni yig'indisi 90 sm bo'lishi kerak (hozir 85 sm).",
+  "path": "root.sizes"
+ }
+}

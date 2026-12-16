@@ -1,0 +1,14 @@
+{% extends "home.html" %}
+{% load i18n %}
+{% block title %}{% trans "Ko‘rish rejimi" %}{% endblock %}
+{% block main %}
+<main class="page">
+    <div class="page-head"><h1 class="page-title">{% trans "Ko‘rish rejimi" %}</h1></div>
+    <section class="panel max-w-xl">
+        <div class="panel-body">
+            <p class="mb-4">{{ detail }}</p>
+            <a href="{% url 'home' %}" class="btn btn-primary">{% trans "Bosh sahifa" %}</a>
+        </div>
+    </section>
+</main>
+{% endblock %}

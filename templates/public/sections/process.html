@@ -1,0 +1,20 @@
+<section id="jarayon" class="section" aria-labelledby="process-title">
+    <div class="wrap">
+        <p class="label text-brand-strong">4 qadam</p>
+        <h2 id="process-title" class="h-section mt-2">Qanday ishlaymiz</h2>
+        <div class="process-wrap mt-10" data-process>
+            <svg class="process-line" aria-hidden="true" focusable="false" preserveAspectRatio="none" viewBox="0 0 100 100">
+                <line class="track v" x1="50" y1="0" x2="50" y2="100" vector-effect="non-scaling-stroke"/>
+                <line class="track h" x1="0" y1="50" x2="100" y2="50" vector-effect="non-scaling-stroke"/>
+                <line class="draw-line v" x1="50" y1="0" x2="50" y2="100" pathLength="1" vector-effect="non-scaling-stroke"/>
+                <line class="draw-line h" x1="0" y1="50" x2="100" y2="50" pathLength="1" vector-effect="non-scaling-stroke"/>
+            </svg>
+            <ol class="process">
+            <li class="process-step"><span class="process-dot" style="--i: 0">{% include "public/partials/icon.html" with name="phone" %}</span><div><h3 class="h-card">1. Qo'ng'iroq yoki ariza</h3><p class="mt-1 text-muted">Qo'ng'iroq qiling yoki saytda ariza qoldiring — o'sha kuni javob beramiz.</p></div></li>
+            <li class="process-step"><span class="process-dot" style="--i: 1">{% include "public/partials/icon.html" with name="ruler" %}</span><div><h3 class="h-card">2. Bepul o'lchov</h3><p class="mt-1 text-muted">Usta uyingizga kelib o'lchaydi va aniq narxni aytadi.</p></div></li>
+            <li class="process-step"><span class="process-dot" style="--i: 2">{% include "public/partials/icon.html" with name="gear" %}</span><div><h3 class="h-card">3. Ishlab chiqarish (3–7 kun)</h3><p class="mt-1 text-muted">Ustaxonada o'lchamingizga qarab yasaymiz.</p></div></li>
+            <li class="process-step"><span class="process-dot" style="--i: 3">{% include "public/partials/icon.html" with name="shield" %}</span><div><h3 class="h-card">4. O'rnatish va kafolat</h3><p class="mt-1 text-muted">Bir kunda o'rnatamiz, tozalab ketamiz{% if site.warranty_years %}, {{ site.warranty_years }} yil kafolat{% endif %}.</p></div></li>
+            </ol>
+        </div>
+    </div>
+</section>

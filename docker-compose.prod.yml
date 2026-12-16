@@ -1,0 +1,150 @@
+# VPS (internet-facing): Caddy (HTTPS) -> web (gunicorn) -> db; bot (Telegram long polling).
+# Every command passes the env file, e.g.:
+#   docker compose --env-file .env.prod -f docker-compose.prod.yml up -d
+# Sized for 1 GB RAM / 1 vCPU; every limit can be changed in .env.prod. docs/VPS_DEPLOY.md is the runbook.
+name: ekopen
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+x-app: &app
+  build:
+    context: .
+    args:
+      PYTHON_IMAGE: python:3.11.14-bookworm
+      PG_CLIENT_VERSION: "17"
+  image: ekopen-web:prod
+  env_file:
+    - .env.prod
+  networks:
+    - ekopen
+  logging: *logging
+
+services:
+  caddy:
+    image: caddy:2.11.6-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      # work photos of the public site, served by Caddy itself (web and bot write them)
+      - public_media_data:/srv/public_media:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?SITE_DOMAIN is missing (run with --env-file .env.prod)}
+      PUBLIC_DOMAIN: ${PUBLIC_DOMAIN:?PUBLIC_DOMAIN is missing (run with --env-file .env.prod)}
+      ACME_EMAIL: ${ACME_EMAIL:?ACME_EMAIL is missing (run with --env-file .env.prod)}
+      # "internal" only for a local rehearsal (self-signed); the server uses Let's Encrypt (acme)
+      CADDY_TLS: ${CADDY_TLS:-acme}
+    networks:
+      - ekopen
+    depends_on:
+      - web
+    mem_limit: ${CADDY_MEM_LIMIT:-64m}
+    memswap_limit: ${CADDY_MEMSWAP_LIMIT:-128m}
+    logging: *logging
+
+  web:
+    <<: *app
+    restart: unless-stopped
+    command: bash ./entrypoint.sh
+    # no "ports": only Caddy reaches gunicorn, over the internal network
+    expose:
+      - "8088"
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.production
+      GUNICORN_WORKERS: ${GUNICORN_WORKERS:-1}
+      GUNICORN_THREADS: ${GUNICORN_THREADS:-4}
+      GUNICORN_TIMEOUT: ${GUNICORN_TIMEOUT:-120}
+      GUNICORN_MAX_REQUESTS: ${GUNICORN_MAX_REQUESTS:-500}
+      GUNICORN_MAX_REQUESTS_JITTER: ${GUNICORN_MAX_REQUESTS_JITTER:-50}
+      GUNICORN_FORWARDED_ALLOW_IPS: "*"
+      GUNICORN_ACCESS_LOGFILE: "-"
+    volumes:
+      - media_data:/var/www/ekopen-erp/media
+      - public_media_data:/var/www/ekopen-erp/public_media
+      # collected static files and their hash survive container re-creation (no collectstatic on every start)
+      - static_data:/usr/src/app/asserts
+      # backup_database writes here (host folder, git-ignored)
+      - ./deploy/backups:/backups
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null -H \"Host: $${SITE_DOMAIN}\" http://127.0.0.1:8088/healthz || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      # the first start runs collectstatic on one vCPU
+      start_period: 180s
+    mem_limit: ${WEB_MEM_LIMIT:-320m}
+    memswap_limit: ${WEB_MEMSWAP_LIMIT:-640m}
+
+  bot:
+    <<: *app
+    restart: unless-stopped
+    # Telegram long polling; one token works in one place only: the laptop bot must be stopped first
+    command: python manage.py run_telegram_bot
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.production
+    volumes:
+      - media_data:/var/www/ekopen-erp/media
+      # photos the usta sends to the bot are saved here
+      - public_media_data:/var/www/ekopen-erp/public_media
+    depends_on:
+      db:
+        condition: service_healthy
+      web:
+        condition: service_healthy
+    # a getUpdates call waits up to 25 s; give it time to finish on "docker compose stop"
+    stop_grace_period: 40s
+    mem_limit: ${BOT_MEM_LIMIT:-160m}
+    memswap_limit: ${BOT_MEMSWAP_LIMIT:-320m}
+
+  db:
+    image: postgres:17-bookworm
+    restart: unless-stopped
+    command: >-
+      postgres
+      -c shared_buffers=${PG_SHARED_BUFFERS:-64MB}
+      -c effective_cache_size=${PG_EFFECTIVE_CACHE_SIZE:-256MB}
+      -c work_mem=${PG_WORK_MEM:-2MB}
+      -c maintenance_work_mem=${PG_MAINTENANCE_WORK_MEM:-32MB}
+      -c max_connections=${PG_MAX_CONNECTIONS:-20}
+      -c wal_buffers=${PG_WAL_BUFFERS:-4MB}
+    # only the database variables, not the Django secrets
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB is missing (run with --env-file .env.prod)}
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER is missing (run with --env-file .env.prod)}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is missing (run with --env-file .env.prod)}
+    # no "ports": the database is never published
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    networks:
+      - ekopen
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    mem_limit: ${DB_MEM_LIMIT:-300m}
+    memswap_limit: ${DB_MEMSWAP_LIMIT:-600m}
+    logging: *logging
+
+networks:
+  ekopen:
+
+volumes:
+  pg_data:
+  media_data:
+  public_media_data:
+  static_data:
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,6 @@
+{% load i18n %}
+<span class="tooltip tooltip-bottom js-tg-tip max-sm:w-full" data-tip="{% if state == 'nocustomer' %}Sotuvda haridor ko'rsatilmagan{% elif state == 'none' %}Haridor hali botga ulanmagan{% elif state == 'blocked' %}Haridor botni bloklagan{% else %}Tekshirilmoqda…{% endif %}" data-hint="{% if state == 'nocustomer' %}Sotuvda haridor ko'rsatilmagan{% elif state == 'none' %}Haridor hali botga ulanmagan{% elif state == 'blocked' %}Haridor botni bloklagan{% endif %}">
+    <button type="button" class="js-send-telegram btn {{ btn_class }}" data-tg="{{ state }}" data-order-id="{{ order_id }}" disabled>
+        <i class="bi bi-telegram"></i>{% if label %} {% trans "Telegramga yuborish" %}{% else %}<span class="sr-only">{% trans "Telegramga yuborish" %}</span>{% endif %}
+    </button>
+</span>

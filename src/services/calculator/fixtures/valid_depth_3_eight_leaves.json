@@ -1,0 +1,121 @@
+{
+ "name": "Three split levels and the maximum of 8 leaves",
+ "construction": {
+  "v": 1,
+  "kind": "window",
+  "width": 2400,
+  "height": 1800,
+  "qty": 1,
+  "root": {
+   "t": "split",
+   "dir": "v",
+   "sizes": [
+    1200,
+    1200
+   ],
+   "items": [
+    {
+     "t": "split",
+     "dir": "h",
+     "sizes": [
+      900,
+      900
+     ],
+     "items": [
+      {
+       "t": "split",
+       "dir": "v",
+       "sizes": [
+        600,
+        600
+       ],
+       "items": [
+        {
+         "t": "leaf",
+         "open": "fixed",
+         "fill": "glass"
+        },
+        {
+         "t": "leaf",
+         "open": "tilt",
+         "fill": "glass"
+        }
+       ]
+      },
+      {
+       "t": "split",
+       "dir": "v",
+       "sizes": [
+        600,
+        600
+       ],
+       "items": [
+        {
+         "t": "leaf",
+         "open": "turn_left",
+         "fill": "glass"
+        },
+        {
+         "t": "leaf",
+         "open": "turn_right",
+         "fill": "glass"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "t": "split",
+     "dir": "h",
+     "sizes": [
+      900,
+      900
+     ],
+     "items": [
+      {
+       "t": "split",
+       "dir": "v",
+       "sizes": [
+        600,
+        600
+       ],
+       "items": [
+        {
+         "t": "leaf",
+         "open": "fixed",
+         "fill": "glass"
+        },
+        {
+         "t": "leaf",
+         "open": "fixed",
+         "fill": "glass"
+        }
+       ]
+      },
+      {
+       "t": "split",
+       "dir": "v",
+       "sizes": [
+        600,
+        600
+       ],
+       "items": [
+        {
+         "t": "leaf",
+         "open": "fixed",
+         "fill": "glass"
+        },
+        {
+         "t": "leaf",
+         "open": "fixed",
+         "fill": "glass"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "error": null
+}

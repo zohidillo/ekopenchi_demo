@@ -1,0 +1,294 @@
+{% extends "home.html" %}
+{% load i18n %}
+
+{% load static %}
+{% load humanize %}
+
+{% block title %}{% trans "Savdo hisoboti" %}{% endblock %}
+
+{% block main %}
+    <main class="page">
+        <div class="page-head">
+            <div>
+                <h1 class="page-title">{% trans "Savdo hisoboti" %}</h1>
+                <p class="page-sub">{{ year }}{% trans "-yil · yil, chorak va oy kesimida" %}</p>
+            </div>
+            <div class="page-actions no-print">
+                <button type="button" class="btn btn-sm btn-ghost" onclick="window.print()"><i class="bi bi-printer"></i> {% trans "Chop etish" %}</button>
+                <a href="/reports/customer" class="btn btn-sm"><i class="bi bi-bar-chart-line"></i> {% trans "Haridor hisoboti" %}</a>
+            </div>
+        </div>
+
+        <h2 class="section-label">{% trans "1. Umumiy savdo" %}</h2>
+        <div class="mb-5 grid grid-cols-1 gap-3 md:grid-cols-3">
+            <div class="kpi">
+                <span class="kpi-label"><i class="bi bi-calendar3"></i> {% trans "Shu yil" %}</span>
+                <span class="kpi-value">{{ sale_year }}<span class="money-suffix">{% trans "so'm" %}</span></span>
+                <span class="kpi-hint">{% trans "Sotilgan" %}: <b class="tabular-nums">{{ sale_quantity_year }}</b> {% trans "birlik" %}</span>
+            </div>
+            <div class="kpi">
+                <span class="kpi-label"><i class="bi bi-calendar3-week"></i> {% trans "Shu chorak" %}</span>
+                <span class="kpi-value">{{ sale_quarter }}<span class="money-suffix">{% trans "so'm" %}</span></span>
+                <span class="kpi-hint">{% trans "Sotilgan" %}: <b class="tabular-nums">{{ sale_quantity_quarter }}</b> {% trans "birlik" %}</span>
+            </div>
+            <div class="kpi">
+                <span class="kpi-label"><i class="bi bi-calendar-event"></i> {% trans "Shu oy" %}</span>
+                <span class="kpi-value">{{ sale_month }}<span class="money-suffix">{% trans "so'm" %}</span></span>
+                <span class="kpi-hint">{% trans "Sotilgan" %}: <b class="tabular-nums">{{ sale_quantity_month }}</b> {% trans "birlik" %}</span>
+            </div>
+        </div>
+
+        <section class="panel mb-5">
+            <div class="panel-head">
+                <h2 class="panel-title">{% trans "2. Oylar bo'yicha: harajat va tushum (" %}{{ year }})</h2>
+            </div>
+            <div class="erp-report-split">
+            <div class="panel-body">
+                <div class="relative h-72 max-md:aspect-[4/3] max-md:h-auto{% if erp_demo %} erp-report-chart{% endif %}">
+                    <div id="monthSkeleton" class="skeleton absolute inset-0"></div>
+                    <p role="status" id="monthError" class="empty-state absolute inset-0 hidden justify-center">
+                        <i class="bi bi-exclamation-circle"></i> {% trans "Grafik ma'lumotini yuklab bo'lmadi" %}
+                    </p>
+                    <canvas role="img" id="TimeSalesChart" aria-label="{% trans "Oylar bo'yicha harajat va tushum" %}"></canvas>
+                </div>
+            </div>
+            <div class="overflow-x-auto border-t border-base-300">
+                <table class="table table-sm table-data sticky-first">
+                    <thead>
+                    <tr>
+                        <th scope="col">{% trans "Oy" %}</th>
+                        <th scope="col" class="num">{% trans "Harajat (xarid), so'm" %}</th>
+                        <th scope="col" class="num">{% trans "Xarid miqdori" %}</th>
+                        <th scope="col" class="num">{% trans "Tushum (sotuv), so'm" %}</th>
+                        <th scope="col" class="num">{% trans "Sotuv miqdori" %}</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for obj in month_report %}
+                        <tr>
+                            <td data-month="{{ obj.month }}">{{ obj.month }}</td>
+                            <td class="num">{{ obj.total_purchase|default:0|floatformat:"2g" }}</td>
+                            <td class="num">{{ obj.total_purchase_quantity|default:0|floatformat:"-2" }}</td>
+                            <td class="num font-medium">{{ obj.total_sale|default:0|floatformat:"2g" }}</td>
+                            <td class="num">{{ obj.total_sale_quantity|default:0|floatformat:"-2" }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="5"><div class="empty-state"><i class="bi bi-calendar-x"></i>{% trans "Bu yil hali savdo yoki xarid yo'q" %}</div></td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        </section>
+
+        <section class="panel mb-5">
+            <div class="panel-head">
+                <h2 class="panel-title">{% trans "3. Kategoriyalar bo'yicha" %}</h2>
+                <div role="tablist" class="tabs tabs-box tabs-sm no-print">
+                    <button type="button" role="tab" class="tab tab-active" aria-selected="true" data-cat-mode="sum">{% trans "Summa (so'm)" %}</button>
+                    <button type="button" role="tab" class="tab" aria-selected="false" data-cat-mode="qty">{% trans "Miqdor" %}</button>
+                </div>
+            </div>
+            <div class="erp-report-split">
+            <div class="panel-body">
+                <div class="relative h-72 max-md:aspect-[4/3] max-md:h-auto{% if erp_demo %} erp-report-chart{% endif %}">
+                    <div id="catSkeleton" class="skeleton absolute inset-0"></div>
+                    <p role="status" id="catError" class="empty-state absolute inset-0 hidden justify-center">
+                        <i class="bi bi-exclamation-circle"></i> {% trans "Grafik ma'lumotini yuklab bo'lmadi" %}
+                    </p>
+                    <canvas role="img" id="CategoryChart" aria-label="{% trans "Kategoriyalar bo'yicha xarid va sotuv" %}"></canvas>
+                </div>
+            </div>
+            <div class="overflow-x-auto border-t border-base-300">
+                <table class="table table-sm table-data sticky-first">
+                    <thead>
+                    <tr>
+                        <th scope="col">{% trans "Kategoriya" %}</th>
+                        <th scope="col" class="num">{% trans "Sotib olingan" %}</th>
+                        <th scope="col" class="num">{% trans "Harajat, so'm" %}</th>
+                        <th scope="col" class="num">{% trans "Sotilgan" %}</th>
+                        <th scope="col" class="num">{% trans "Tushum, so'm" %}</th>
+                        <th scope="col" class="num">{% trans "Omborda" %}</th>
+                        <th scope="col" class="num">{% trans "Zahira, so'm" %}</th>
+                        <th scope="col" class="num">{% trans "Sotilgan, %" %}</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for obj in category %}
+                        <tr>
+                            <td class="font-medium">{{ obj.name }}</td>
+                            <td class="num">{{ obj.total_purchase_count|default:0 }}</td>
+                            <td class="num">{{ obj.purchase_total|default:0 }}</td>
+                            <td class="num">{{ obj.total_sold_count|default:0 }}</td>
+                            <td class="num font-medium">{{ obj.sold_total|default:0 }}</td>
+                            <td class="num">{{ obj.in_warehouse_count|default:0 }}</td>
+                            <td class="num">{{ obj.in_warehouse_price|default:0 }}</td>
+                            <td class="num">{{ obj.sold_percent|floatformat:2|default:0 }}%</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="8"><div class="empty-state"><i class="bi bi-tag"></i>{% trans "Kategoriyalar yo'q" %}</div></td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        </section>
+
+        <section class="panel mb-5">
+            <div class="panel-head">
+                <h2 class="panel-title">{% trans "4. Haridorlar bo'yicha savdo" %}</h2>
+                <a href="/reports/customer" class="link link-primary tap text-sm no-print">{% trans "Batafsil" %} <i class="bi bi-arrow-right-short"></i></a>
+            </div>
+            <div class="max-h-[32rem] overflow-auto">
+                <table class="table table-sm table-data sticky-first">
+                    <thead>
+                    <tr>
+                        <th scope="col" class="num w-14">{% trans "ID" %}</th>
+                        <th scope="col">{% trans "Haridor" %}</th>
+                        <th scope="col" class="num">{% trans "Jami xarid, so'm" %}</th>
+                        <th scope="col" class="num">{% trans "To'langan, so'm" %}</th>
+                        <th scope="col" class="num">{% trans "Qarz, so'm" %}</th>
+                        <th scope="col" class="num">{% trans "Qarz ulushi" %}</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for obj in customers %}
+                        <tr>
+                            <td class="num cell-muted">{{ obj.id }}</td>
+                            <td><a href="/customers/{{ obj.id }}" class="link link-hover tap">{{ obj.get_full_name }}</a></td>
+                            <td class="num font-medium">{{ obj.total_sale_sum|default:0|floatformat:"2g" }}</td>
+                            <td class="num">{{ obj.total_paid_sum|default:0|floatformat:"2g" }}</td>
+                            <td class="num {% if obj.total_debt_sum %}text-error{% else %}cell-muted{% endif %}">{{ obj.total_debt_sum|default:0|floatformat:"2g" }}</td>
+                            <td class="num">{{ obj.total_debt_percent|default:0|floatformat:"2g" }}%</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="6"><div class="empty-state"><i class="bi bi-people"></i>{% trans "Haridorlar yo'q" %}</div></td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script src="{% static 'vendor/chartjs/4.5.1/chart.umd.min.js' %}"></script>
+    <script>
+        (function () {
+            let colors = null;
+            const MONTHS = {
+                January: 'Yanvar', February: 'Fevral', March: 'Mart', April: 'Aprel', May: 'May', June: 'Iyun',
+                July: 'Iyul', August: 'Avgust', September: 'Sentabr', October: 'Oktabr', November: 'Noyabr',
+                December: 'Dekabr', Unknown: "Noma'lum"
+            };
+            const isDemo = document.documentElement.hasAttribute('data-erp-demo');
+            const months = Object.keys(MONTHS);
+            const monthFormat = new Intl.DateTimeFormat(document.documentElement.lang, {month: 'long', timeZone: 'UTC'});
+            function monthLabel(month) {
+                if (!isDemo) return MONTHS[month] || month;
+                const index = months.indexOf(month);
+                return index >= 0 && index < 12 ? monthFormat.format(new Date(Date.UTC(2020, index, 1))) : gettext("Noma'lum");
+            }
+            let categoryData = [];
+            let categoryChart, monthChart, monthData = null, categoryMode = 'sum';
+
+            function money(v) {
+                return Ekopen.fmt(v, 0);
+            }
+
+            function baseOptions(horizontal, unit) {
+                return {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: horizontal ? 'y' : 'x',
+                    interaction: {mode: 'index', intersect: false},
+                    plugins: {
+                        legend: {position: 'bottom', labels: {boxWidth: 12, usePointStyle: true}},
+                        tooltip: {callbacks: {label: ctx => `${ctx.dataset.label}: ${Ekopen.fmt(horizontal ? ctx.parsed.x : ctx.parsed.y, unit === gettext("so'm") ? 0 : 2)} ${unit}`}}
+                    },
+                    scales: {
+                        x: {beginAtZero: true, grid: {display: !horizontal ? false : true}, ticks: horizontal ? {callback: v => money(v)} : (window.innerWidth < 640 ? {maxTicksLimit: 6} : {})},
+                        y: {beginAtZero: true, grid: {display: horizontal ? false : true}, ticks: horizontal ? {} : {callback: v => money(v)}}
+                    }
+                };
+            }
+
+            function drawCategories(mode) {
+                categoryMode = mode;
+                colors = Ekopen.chartTheme(Chart);
+                const sum = mode !== 'qty';
+                const ctx = document.getElementById('CategoryChart').getContext('2d');
+                if (categoryChart) categoryChart.destroy();
+                categoryChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: categoryData.map(i => i.name),
+                        datasets: [
+                            {label: sum ? gettext("Harajat (xarid)") : gettext("Sotib olingan"), backgroundColor: colors.cost, borderRadius: 3,
+                             data: categoryData.map(i => Ekopen.parse(sum ? i.purchase_total : i.total_purchase_count))},
+                            {label: sum ? gettext("Tushum (sotuv)") : gettext("Sotilgan"), backgroundColor: colors.sales, borderRadius: 3,
+                             data: categoryData.map(i => Ekopen.parse(sum ? i.sold_total : i.total_sold_count))}
+                        ]
+                    },
+                    options: baseOptions(true, sum ? gettext("so'm") : '')
+                });
+            }
+
+            function drawMonths(data) {
+                monthData = data;
+                colors = Ekopen.chartTheme(Chart);
+                const ctx = document.getElementById('TimeSalesChart').getContext('2d');
+                if (monthChart) monthChart.destroy();
+                monthChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: data.map(i => monthLabel(i.month)),
+                        datasets: [
+                            {label: gettext("Harajat (xarid)"), data: data.map(i => Ekopen.parse(i.total_purchase)), backgroundColor: colors.cost, borderRadius: 3},
+                            {label: gettext("Tushum (sotuv)"), data: data.map(i => Ekopen.parse(i.total_sale)), backgroundColor: colors.sales, borderRadius: 3}
+                        ]
+                    },
+                    options: baseOptions(false, gettext("so'm"))
+                });
+            }
+
+            function load(url, skeleton, error, draw) {
+                $.ajax({url: url, type: 'GET', dataType: 'json'})
+                    .done(draw)
+                    .fail(() => document.getElementById(error).classList.remove('hidden'))
+                    .always(() => document.getElementById(skeleton).classList.add('hidden'));
+            }
+
+            $(function () {
+                document.querySelectorAll('[data-month]').forEach(td => { td.textContent = monthLabel(td.dataset.month); });
+
+                if (typeof Chart === 'undefined') {
+                    ['monthSkeleton', 'catSkeleton'].forEach(id => document.getElementById(id).classList.add('hidden'));
+                    ['monthError', 'catError'].forEach(id => document.getElementById(id).classList.remove('hidden'));
+                    return;
+                }
+
+                load('/api/report/sales/category/', 'catSkeleton', 'catError', data => {
+                    // only categories that moved this year: 20 empty rows make the bars unreadable
+                    categoryData = (data || []).filter(i =>
+                        Ekopen.parse(i.purchase_total) || Ekopen.parse(i.sold_total) ||
+                        Ekopen.parse(i.total_purchase_count) || Ekopen.parse(i.total_sold_count));
+                    drawCategories('sum');
+                });
+                load('/api/report/sales/month/', 'monthSkeleton', 'monthError', drawMonths);
+
+                // the theme was switched: same data, new colours
+                document.addEventListener('ekopen:theme', function () {
+                    if (categoryChart) drawCategories(categoryMode);
+                    if (monthData) drawMonths(monthData);
+                });
+
+                document.querySelectorAll('[data-cat-mode]').forEach(tab => tab.addEventListener('click', function () {
+                    document.querySelectorAll('[data-cat-mode]').forEach(t => {
+                        t.classList.toggle('tab-active', t === tab);
+                        t.setAttribute('aria-selected', t === tab ? 'true' : 'false');
+                    });
+                    if (categoryData.length) drawCategories(tab.dataset.catMode);
+                }));
+            });
+        })();
+    </script>
+{% endblock %}

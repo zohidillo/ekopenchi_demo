@@ -1,0 +1,115 @@
+{% extends "public/base.html" %}
+{% load static site_tags %}
+
+{% block title %}Plastik deraza va eshik narxini hisoblash — Andijon | {{ site.company_name }}{% endblock %}
+{% block description %}Deraza, eshik yoki balkon blokini tanlang, o'lchamini kiriting va chizmada o'zgartiring: taxminiy narx darhol chiqadi. {{ site.company_name }}, Andijon.{% endblock %}
+{% block og_title %}Plastik deraza va eshik narxini hisoblash — {{ site.company_name }}{% endblock %}
+{% block twitter_title %}Plastik deraza va eshik narxini hisoblash — {{ site.company_name }}{% endblock %}
+{% block call_bar %}{% endblock %}
+
+{% block content %}
+    <section class="site-calc mesh" aria-labelledby="calc-title"><div class="wrap pt-6 pb-4 md:pt-10">
+        <h1 id="calc-title" class="h-display">Deraza va eshik narxini hisoblash</h1>
+        <p class="lead mt-3">Modelni tanlang, o'lchamini kiriting va chizmada o'zgartiring — taxminiy narx pastda chiqadi.</p>
+        <noscript>
+            <p class="card mt-5 p-5">Kalkulyator ishlashi uchun JavaScript kerak. Narxni bilish uchun qo'ng'iroq qiling:
+                {% for phone in site.calc_phones %}<a class="link whitespace-nowrap" href="tel:{{ phone }}">{{ phone|uz_phone }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+        </noscript>
+
+        <div class="cz mt-5" data-calc>
+            <div class="cz-tabs" data-calc-tabs aria-label="Turi">
+                <button type="button" class="cz-tab" data-kind="window" aria-pressed="false">Deraza</button>
+                <button type="button" class="cz-tab" data-kind="door" aria-pressed="false">Eshik</button>
+                <button type="button" class="cz-tab" data-kind="balcony" aria-pressed="false">Balkon bloki</button>
+            </div>
+            <div class="cz-cards mt-3" data-calc-cards aria-label="Tayyor modellar"></div>
+
+            <div class="cz-body mt-4">
+                <div class="cz-sizes">
+                    <label class="cz-field"><span>Eni (sm)</span>
+                        <input class="cz-input" type="number" inputmode="numeric" min="{{ calc_limits.min_side|cm }}" max="{{ calc_limits.max_width|cm }}" step="1" data-calc-width aria-describedby="calc-limits"></label>
+                    <label class="cz-field"><span>Bo'yi (sm)</span>
+                        <input class="cz-input" type="number" inputmode="numeric" min="{{ calc_limits.min_side|cm }}" max="{{ calc_limits.max_height|cm }}" step="1" data-calc-height aria-describedby="calc-limits"></label>
+                    <div class="cz-field"><span id="calc-qty-label">Soni</span>
+                        <div class="cz-stepper" role="group" aria-labelledby="calc-qty-label">
+                            <button type="button" class="cz-btn" data-calc-qty-dec aria-label="Kamaytirish">−</button>
+                            <output data-calc-qty aria-live="polite">1</output>
+                            <button type="button" class="cz-btn" data-calc-qty-inc aria-label="Ko'paytirish">+</button>
+                        </div>
+                    </div>
+                    <p class="cz-hint col-span-2" id="calc-limits">Eni {{ calc_limits.min_side|cm }}–{{ calc_limits.max_width|cm }} sm, bo'yi {{ calc_limits.min_side|cm }}–{{ calc_limits.max_height|cm }} sm; har bir bo'lak kamida {{ calc_limits.min_leaf|cm }} sm.</p>
+                </div>
+
+                <div class="cz-stage">
+                    <div class="cz-toolbar mt-4 lg:mt-0">
+                        <button type="button" class="cz-btn" data-calc-undo disabled>{% include "public/partials/icon.html" with name="undo" %}Orqaga</button>
+                        <button type="button" class="cz-btn" data-calc-reset>{% include "public/partials/icon.html" with name="reset" %}Qaytadan</button>
+                        <button type="button" class="cz-btn" data-calc-copy>{% include "public/partials/icon.html" with name="link" %}Havolani nusxalash</button>
+                        <span class="cz-hint" data-calc-copied role="status"></span>
+                    </div>
+                    <div class="cz-draw" data-calc-draw>
+                        <svg class="cz-svg" data-calc-svg role="group" aria-label="Chizma"></svg>
+                    </div>
+                    <p class="cz-error" data-calc-error role="alert" hidden></p>
+                    <p class="cz-hint">Bo'lakni bosing: ochilishini tanlang, ikkiga bo'ling yoki birlashtiring. Impostni (bo'laklar orasidagi chiziqni) surib o'lchamini o'zgartiring.</p>
+                </div>
+
+                <div class="cz-price" data-calc-price-bar aria-live="polite">
+                    <div class="cz-price-top">
+                        <div class="min-w-0">
+                            <p class="cz-price-head text-sm"><span class="text-muted">Taxminiy narx:</span><span class="font-semibold" data-calc-status></span></p>
+                            <p class="cz-price-value" data-calc-price>—</p>
+                        </div>
+                        <div class="cz-price-actions">
+                            {% with phone=site.calc_phones|first %}
+                                {% if phone %}<a href="tel:{{ phone }}" class="btn {% if site.leads_enabled %}btn-indigo{% else %}btn-flame{% endif %}" aria-label="Qo'ng'iroq qilish">{% include "public/partials/icon.html" with name="phone" %}<span class="max-sm:sr-only">Qo'ng'iroq qilish</span></a>{% endif %}
+                            {% endwith %}
+                            {% if site.telegram_username %}<a href="{{ site.telegram_url }}" class="btn btn-indigo" rel="noopener" aria-label="Telegram">{% include "public/partials/icon.html" with name="telegram" %}<span class="max-sm:sr-only">Telegram</span></a>{% endif %}
+                        </div>
+                    </div>
+                    {% if site.leads_enabled %}
+                        <button type="button" class="btn btn-flame lead-open" data-lead-open aria-haspopup="dialog">Menga qo'ng'iroq qiling</button>
+                    {% endif %}
+                    <p class="mt-1 text-xs text-muted sm:text-sm">{{ site.calc_note }}
+                        {% for phone in site.calc_phones %}<a class="link whitespace-nowrap" href="tel:{{ phone }}">{{ phone|uz_phone }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+                </div>
+
+                <p class="cz-sheet-empty cz-hint" data-calc-sheet-empty>Chizmadagi bo'lakni tanlang: uning ochilishi, to'ldirilishi va o'lchami shu yerda o'zgaradi.</p>
+                {% include "public/partials/calc_sheet.html" %}
+            </div>
+        </div>
+    </div></section>
+
+    <section class="wrap section-tight" aria-labelledby="calc-how">
+        <h2 id="calc-how" class="h-section">Narx qanday hisoblanadi</h2>
+        <div class="prose-text mt-5 text-muted">
+            <p>Kalkulyator tanlangan model va siz kiritgan o'lcham bo'yicha kerakli profil, oyna, panel va furnitura miqdorini hisoblaydi. Profillar 6 metrlik bar bilan sotiladi, shuning uchun narx butun barlar bo'yicha olinadi — xuddi ustaxonada hisoblangandek.</p>
+            <p>Chiqadigan narx taxminiy: unga olib borish, eski romni olish va o'rnatish kirmaydi. Rang, laminatsiya yoki to'r kerak bo'lsa, usta joyida o'lchab, aniq narxni aytadi.</p>
+            <p>Bir xil buyumdan bir nechta kerak bo'lsa, "Soni"ni oshiring: profil barlari umumiy uzunlikka qarab hisoblanadi va bir dona uchun alohida yaxlitlanmaydi.</p>
+        </div>
+    </section>
+    {% if site.leads_enabled %}
+        <dialog class="lead-dialog" data-lead-dialog aria-labelledby="lead-title">
+            <div class="flex items-center justify-between gap-3">
+                <h2 id="lead-title" class="h-card">Menga qo'ng'iroq qiling</h2>
+                <button type="button" class="icon-btn" data-lead-close aria-label="Yopish">{% include "public/partials/icon.html" with name="close" %}</button>
+            </div>
+            <div class="cz lead-summary">
+                <svg class="cz-svg" data-lead-svg aria-hidden="true" focusable="false"></svg>
+                <div class="min-w-0">
+                    <p class="font-semibold" data-lead-model></p>
+                    <p class="text-muted" data-lead-size></p>
+                    <p class="font-bold" data-lead-price></p>
+                </div>
+            </div>
+            {% include "public/partials/lead_form.html" with source="calculator" prefix="calc-lead" label="Yuborish" %}
+        </dialog>
+    {% endif %}
+    {{ calc_config|json_script:"calc-config" }}
+{% endblock %}
+
+{% block after %}
+    <script src="{% static 'js/calc-model.js' %}" defer></script>
+    <script src="{% static 'js/calc.js' %}" defer></script>
+    {% if site.leads_enabled %}<script src="{% static 'js/lead.js' %}" defer></script>{% endif %}
+{% endblock %}

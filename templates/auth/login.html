@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% load static i18n %}
+
+{% block title %}{% trans "Kirish" %}{% endblock %}
+
+{% block content %}
+    <div class="{% if erp_demo %}erp-login{% else %}login-bg flex min-h-screen flex-col px-4 py-6{% endif %}">
+        <div class="{% if erp_demo %}erp-login-controls{% else %}flex justify-end gap-2{% endif %}">
+            {% if erp_demo %}{% include "widgets/demo_language.html" %}{% endif %}
+            <button type="button" class="theme-toggle btn btn-ghost btn-sm btn-square" data-theme-toggle
+                    title="{% trans "Qorong'i temaga o'tish" %}" aria-label="{% trans "Qorong'i temaga o'tish" %}">
+                <i class="bi bi-moon-stars text-base" aria-hidden="true"></i>
+                <i class="bi bi-sun text-base" aria-hidden="true"></i>
+            </button>
+        </div>
+
+        {% if erp_demo %}
+            <section class="erp-login-rail" aria-label="Ekopen ERP">
+                <div class="erp-login-brand"><span class="erp-brand-mark" aria-hidden="true">{% trans "E" %}</span> Ekopen ERP</div>
+                <div class="erp-login-geometry" aria-hidden="true"><span></span><span></span><span></span></div>
+                <p>{% trans "Savdo, ombor va moliya boshqaruvi" %}</p>
+            </section>
+            <main class="erp-login-frame">
+            {% else %}
+            <main class="m-auto grid w-full max-w-4xl overflow-hidden rounded-box border border-base-300 bg-base-100 lg:grid-cols-2">
+            <section class="hidden flex-col justify-between gap-8 bg-primary p-8 text-primary-content lg:flex" aria-label="Ekopen CRM">
+                <div class="flex flex-col gap-5">
+                    <span class="inline-flex w-fit rounded-box bg-base-100 p-2">
+                        <img src="{% static 'images/logo.jpg' %}" alt="Ekopen" class="h-8 w-auto">
+                    </span>
+                    <div>
+                        <h2 class="text-2xl font-semibold tracking-tight">Ekopen Chinobod</h2>
+                        <p class="mt-1 text-sm opacity-90">{% trans "Sotuv, ombor va qarzlar — bitta joyda." %}</p>
+                    </div>
+                </div>
+                <ul class="flex flex-col gap-3 text-sm">
+                    <li class="flex items-start gap-3">
+                        <i class="bi bi-lightning-charge mt-0.5 text-base" aria-hidden="true"></i>
+                        <span><b class="font-semibold">{% trans "Tez sotuv" %}</b><span class="block opacity-90">{% trans "F2 — yangi sotuv, Ctrl+K — istalgan bo'lim" %}</span></span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <i class="bi bi-wifi-off mt-0.5 text-base" aria-hidden="true"></i>
+                        <span><b class="font-semibold">{% trans "Internetsiz ishlaydi" %}</b><span class="block opacity-90">{% trans "Hamma narsa shu kompyuterda" %}</span></span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <i class="bi bi-shield-check mt-0.5 text-base" aria-hidden="true"></i>
+                        <span><b class="font-semibold">{% trans "Aniq hisob" %}</b><span class="block opacity-90">{% trans "Qarz, qoldiq va to'lovlar avtomatik" %}</span></span>
+                    </li>
+                </ul>
+            </section>
+            {% endif %}
+
+            <section class="{% if not erp_demo %}flex flex-col justify-center p-6 sm:p-8{% endif %}">
+                <div{% if not erp_demo %} class="mb-6 flex flex-col gap-1"{% endif %}>
+                    {% if not erp_demo %}<span class="mb-3 inline-flex w-fit rounded-box border border-base-300 bg-base-100 p-1.5 lg:hidden">
+                        <img src="{% static 'images/logo.jpg' %}" alt="Ekopen" class="h-7 w-auto">
+                    </span>{% endif %}
+                    <h1 class="text-xl font-semibold tracking-tight">{% trans "Tizimga kirish" %}</h1>
+                    {% if erp_demo %}
+                        <p class="erp-login-caption">{% trans "Demo roli orqali kirib, sintetik ma’lumotlar bilan ishlashni ko‘ring." %}</p>
+                    {% else %}<p class="text-sm text-base-content/60">{% trans "Login va parolingizni kiriting" %}</p>{% endif %}
+                </div>
+
+                {% if erp_demo %}
+                <form class="erp-demo-entry" method="post" novalidate action="{% url 'demo-login' %}">
+                    {% csrf_token %}
+                    <button class="btn btn-primary" type="submit" name="account" value="demo-operator"><i class="bi bi-person-workspace" aria-hidden="true"></i> {% trans "Operator sifatida kirish" %}<i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+                    <button class="btn" type="submit" name="account" value="demo-admin"><i class="bi bi-shield-check" aria-hidden="true"></i> {% trans "Administrator sifatida kirish" %}<i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+                </form>
+                <details class="erp-login-manual"{% if form.errors %} open{% endif %}>
+                    <summary>{% trans "Login va parol orqali kirish" %}</summary>
+                {% endif %}
+                <form method="post" novalidate id="login-form" class="flex flex-col gap-4">
+                    {% csrf_token %}
+                    {% if form.non_field_errors %}
+                        <div role="alert" class="alert alert-error alert-soft py-2 text-sm">
+                            <i class="bi bi-x-circle"></i>
+                            <span>{% trans "Login yoki parol noto'g'ri. Qaytadan urinib ko'ring." %}</span>
+                        </div>
+                    {% endif %}
+                    <div class="field">
+                        <label class="label" for="id_username">{% trans "Login" %}</label>
+                        <label class="input w-full {% if form.username.errors or form.non_field_errors %}input-error{% endif %}">
+                            <i class="bi bi-person text-base-content/50" aria-hidden="true"></i>
+                            <input type="text" name="username" id="id_username" required {% if not erp_demo %}autofocus{% endif %} class="grow"
+                                   autocomplete="username" autocapitalize="none" spellcheck="false"
+                                   placeholder="{% trans "Foydalanuvchi nomi" %}" value="{{ form.username.value|default_if_none:'' }}">
+                        </label>
+                        {% for error in form.username.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                    </div>
+                    <div class="field">
+                        <label class="label" for="id_password">{% trans "Parol" %}</label>
+                        <label class="input w-full {% if form.password.errors %}input-error{% endif %}">
+                            <i class="bi bi-lock text-base-content/50" aria-hidden="true"></i>
+                            <input type="password" name="password" id="id_password" required class="grow"
+                                   autocomplete="current-password" placeholder="••••••••">
+                            <button type="button" class="btn btn-ghost btn-xs btn-square" id="toggle-password"
+                                    aria-label="{% trans "Parolni ko'rsatish" %}" title="{% trans "Parolni ko'rsatish" %}" aria-pressed="false">
+                                <i class="bi bi-eye" aria-hidden="true"></i>
+                            </button>
+                        </label>
+                        {% for error in form.password.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                        <p class="field-hint hidden" id="caps-hint"><i class="bi bi-exclamation-triangle"></i> {% trans "Caps Lock yoqilgan" %}</p>
+                    </div>
+                    <button type="submit" class="btn btn-primary mt-1 w-full"><i class="bi bi-box-arrow-in-right"></i> {% trans "Kirish" %}</button>
+                </form>
+
+                {% if erp_demo %}
+                </details>
+                <div class="erp-login-footer">
+                    <span>{% trans "Demo ma’lumotlari" %}</span>
+                    <a href="{% url 'schema-swagger-ui' %}">Mobile API <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+                </div>
+                {% else %}<p class="mt-6 text-center text-xs text-base-content/50">{% trans "Ekopen CRM · internetsiz ham ishlaydi" %}</p>{% endif %}
+            </section>
+        </main>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const user = document.getElementById('id_username');
+            const password = document.getElementById('id_password');
+            const eye = document.getElementById('toggle-password');
+            const caps = document.getElementById('caps-hint');
+            // a returning user with the login already filled goes straight to the password
+            if (user.value && password.getClientRects().length) password.focus();
+            eye.addEventListener('click', function () {
+                const show = password.type === 'password';
+                password.type = show ? 'text' : 'password';
+                eye.setAttribute('aria-pressed', show ? 'true' : 'false');
+                eye.setAttribute('aria-label', show ? gettext("Parolni yashirish") : gettext("Parolni ko'rsatish"));
+                eye.title = eye.getAttribute('aria-label');
+                eye.querySelector('.bi').className = show ? 'bi bi-eye-slash' : 'bi bi-eye';
+                password.focus();
+            });
+            password.addEventListener('keyup', e => {
+                caps.classList.toggle('hidden', !(e.getModifierState && e.getModifierState('CapsLock')));
+            });
+        });
+    </script>
+{% endblock %}

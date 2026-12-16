@@ -1,0 +1,20 @@
+{
+ "name": "An unknown key in a leaf",
+ "construction": {
+  "v": 1,
+  "kind": "window",
+  "width": 900,
+  "height": 1400,
+  "qty": 1,
+  "root": {
+   "t": "leaf",
+   "open": "fixed",
+   "fill": "glass",
+   "price": 1
+  }
+ },
+ "error": {
+  "message": "Noma'lum maydon: price.",
+  "path": "root.price"
+ }
+}

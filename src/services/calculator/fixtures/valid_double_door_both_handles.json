@@ -1,0 +1,31 @@
+{
+ "name": "Double door: both leaves open, both have handles",
+ "construction": {
+  "v": 1,
+  "kind": "door",
+  "width": 900,
+  "height": 1900,
+  "qty": 1,
+  "root": {
+   "t": "split",
+   "dir": "v",
+   "sizes": [
+    450,
+    450
+   ],
+   "items": [
+    {
+     "t": "leaf",
+     "open": "door_left",
+     "fill": "glass"
+    },
+    {
+     "t": "leaf",
+     "open": "door_right",
+     "fill": "glass"
+    }
+   ]
+  }
+ },
+ "error": null
+}

@@ -1,0 +1,12 @@
+{% if site.service_items %}
+<section id="xizmatlar" class="section-tight" aria-labelledby="xizmatlar-title">
+    <div class="wrap">
+        <h2 id="xizmatlar-title" class="h-section">Xizmatlar</h2>
+        <ul class="services reveal-stagger mt-8">
+            {% for text, icon in site.service_items %}
+                <li class="service" style="--i: {{ forloop.counter0 }}"><span class="service-icon">{% include "public/partials/icon.html" with name=icon %}</span><span>{{ text }}</span></li>
+            {% endfor %}
+        </ul>
+    </div>
+</section>
+{% endif %}

@@ -1,0 +1,20 @@
+{
+ "name": "An unknown top-level key",
+ "construction": {
+  "v": 1,
+  "kind": "window",
+  "width": 900,
+  "height": 1400,
+  "qty": 1,
+  "root": {
+   "t": "leaf",
+   "open": "fixed",
+   "fill": "glass"
+  },
+  "color": "white"
+ },
+ "error": {
+  "message": "Noma'lum maydon: color.",
+  "path": "color"
+ }
+}

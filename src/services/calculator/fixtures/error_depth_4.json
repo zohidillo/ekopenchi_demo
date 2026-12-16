@@ -1,0 +1,79 @@
+{
+ "name": "Four nested split levels",
+ "construction": {
+  "v": 1,
+  "kind": "window",
+  "width": 2000,
+  "height": 2000,
+  "qty": 1,
+  "root": {
+   "t": "split",
+   "dir": "v",
+   "sizes": [
+    1000,
+    1000
+   ],
+   "items": [
+    {
+     "t": "split",
+     "dir": "h",
+     "sizes": [
+      1000,
+      1000
+     ],
+     "items": [
+      {
+       "t": "split",
+       "dir": "v",
+       "sizes": [
+        500,
+        500
+       ],
+       "items": [
+        {
+         "t": "split",
+         "dir": "h",
+         "sizes": [
+          500,
+          500
+         ],
+         "items": [
+          {
+           "t": "leaf",
+           "open": "fixed",
+           "fill": "glass"
+          },
+          {
+           "t": "leaf",
+           "open": "fixed",
+           "fill": "glass"
+          }
+         ]
+        },
+        {
+         "t": "leaf",
+         "open": "fixed",
+         "fill": "glass"
+        }
+       ]
+      },
+      {
+       "t": "leaf",
+       "open": "fixed",
+       "fill": "glass"
+      }
+     ]
+    },
+    {
+     "t": "leaf",
+     "open": "fixed",
+     "fill": "glass"
+    }
+   ]
+  }
+ },
+ "error": {
+  "message": "Bo'lish chuqurligi 3 darajadan oshmasin.",
+  "path": "root.items[0].items[0].items[0]"
+ }
+}

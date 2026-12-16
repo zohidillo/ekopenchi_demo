@@ -1,0 +1,305 @@
+{% extends "home.html" %}
+{% load i18n %}
+
+{% load static %}
+{% load humanize %}
+
+{% block title %}{% if payment %}{% trans "To'lovni tahrirlash" %}{% else %}{% trans "To'lov qabul qilish" %}{% endif %}{% endblock %}
+
+{% block main %}
+    <main class="page">
+        <div class="breadcrumbs py-0 text-xs text-base-content/60" aria-label="{% trans "breadcrumb" %}">
+            <ul>
+                <li><a href="/home">{% trans "Bosh sahifa" %}</a></li>
+                <li><a href="/payments/customer/list">{% trans "Haridor to'lovlari" %}</a></li>
+                <li aria-current="page">{% if payment %}{% trans "Tahrirlash" %}{% else %}{% trans "To'lov qabul qilish" %}{% endif %}</li>
+            </ul>
+        </div>
+
+        <div class="page-head">
+            <div>
+                <h1 class="page-title">{% if payment %}{% trans "To'lovni tahrirlash" %}{% else %}{% trans "To'lov qabul qilish" %}{% endif %}</h1>
+                <p class="page-sub">
+                    {% if payment %}{% trans "Faqat summani o'zgartirish mumkin; haridor va buyurtma o'zgarmaydi" %}
+                    {% else %}{% trans "Haridor → qaysi qarz uchun → summa →" %} <kbd class="kbd kbd-xs">{% trans "Saqlash" %}</kbd>{% endif %}
+                </p>
+            </div>
+        </div>
+
+        <form id="payment-form" method="POST" novalidate data-dirty-guard class="{% if erp_demo %}max-w-6xl{% else %}max-w-3xl{% endif %}">
+            {% csrf_token %}
+            {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+            {% if form.non_field_errors %}
+                <div role="alert" class="alert alert-error mb-4 py-2 text-sm">
+                    <i class="bi bi-x-circle"></i><span>{{ form.non_field_errors|join:" " }}</span>
+                </div>
+            {% endif %}
+
+            {% if erp_demo %}<div class="erp-payment-layout">{% endif %}
+            <section class="panel mb-4">
+                <div class="panel-head"><h2 class="panel-title">{% trans "Haridor" %}</h2></div>
+                <div class="panel-body">
+                    {% if payment %}
+                        <div class="readout">{{ payment.customer.get_full_name }}</div>
+                        <p class="field-hint mt-1">{% trans "Hozirgi umumiy qarzi" %}: {{ payment.customer.get_total_debt|floatformat:"2g" }} {% trans "so'm" %}</p>
+                        <input type="hidden" id="customer" value="{{ payment.customer.id }}"
+                               data-debt="{{ payment.customer.get_total_debt|stringformat:'s' }}">
+                    {% else %}
+                        <div class="field">
+                            <label for="customer-search" class="label">{% trans "Haridor" %} <span class="text-error">*</span></label>
+                            <div class="combo">
+                                <input type="search" id="customer-search" class="input w-full"
+                                       placeholder="{% trans "Ism, familiya yoki telefon (kamida 2 harf)…" %}"
+                                       value="{% if form.instance.customer_id %}{{ form.instance.customer.get_full_name }}{% endif %}">
+                                <input type="hidden" id="customer" name="customer"
+                                       value="{{ form.customer.value|default_if_none:'' }}"
+                                       data-debt="{% if form.instance.customer_id %}{{ form.instance.customer.get_total_debt|stringformat:'s' }}{% endif %}">
+                            </div>
+                            {% for error in form.customer.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                            <p class="field-hint max-sm:text-lg max-sm:font-semibold" id="customer-hint">
+                                {% if form.instance.customer_id %}{% trans "Umumiy qarzi" %}: {{ form.instance.customer.get_total_debt|floatformat:"2g" }} {% trans "so'm" %}{% else %}{% trans "Haridorni ro'yxatdan tanlang" %}{% endif %}
+                            </p>
+                        </div>
+                    {% endif %}
+                </div>
+            </section>
+
+            <section class="panel mb-4">
+                <div class="panel-head">
+                    <h2 class="panel-title">{% trans "Qaysi qarz uchun" %}</h2>
+                    <span id="orders-state" class="text-xs text-base-content/55"></span>
+                </div>
+                <div class="panel-body">
+                    {% if payment %}
+                        <div class="readout">
+                            {% if payment.doc_order %}{% trans "Buyurtma" %} {{ payment.doc_order.waybill_number }}
+                                {% trans "· qoldiq" %} {{ payment.doc_order.remaining_balance|floatformat:"2g" }} {% trans "so'm" %}
+                            {% elif payment.old_debt %}{% trans "Eski / qo'lda qo'shilgan qarz" %}
+                            {% else %}—{% endif %}
+                        </div>
+                        {% if payment.doc_order %}
+                            <input type="hidden" id="edit-limit" value="{{ payment.doc_order.remaining_balance|stringformat:'s' }}">
+                        {% endif %}
+                    {% else %}
+                        <div id="targets" class="flex flex-col gap-2" role="radiogroup" aria-label="{% trans "Qaysi qarz uchun" %}">
+                            <p class="empty-state py-4" id="targets-empty"><i class="bi bi-person"></i>{% trans "Avval haridorni tanlang" %}</p>
+                        </div>
+                        <input type="checkbox" id="old-debt" name="old_debt" class="hidden" tabindex="-1" aria-hidden="true"
+                               {% if form.old_debt.value %}checked{% endif %}>
+                        <input type="hidden" id="initial-doc-order" value="{{ form.doc_order.value|default_if_none:'' }}">
+                        {% for error in form.doc_order.errors %}<p class="field-error mt-1">{{ error }}</p>{% endfor %}
+                    {% endif %}
+                </div>
+            </section>
+
+            <section class="panel mb-4{% if erp_demo %} erp-payment-amount{% endif %}">
+                <div class="panel-head"><h2 class="panel-title">{% trans "To'lanayotgan summa" %}</h2></div>
+                <div class="panel-body">
+                    <div class="field max-w-md">
+                        <label for="amount" class="label">{% trans "To'lanayotgan summa" %} <span class="text-error">*</span></label>
+                        <div class="join w-full">
+                            <input type="number" id="amount" name="amount" min="0" step="0.01" placeholder="0.00" inputmode="decimal"
+                                   class="input join-item w-full text-right text-lg {% if form.amount.errors %}input-error{% endif %}"
+                                   value="{% if form.amount.value %}{{ form.amount.value|stringformat:'s' }}{% endif %}">
+                            <button type="button" id="fill-full" class="btn join-item" disabled title="{% trans "Qolgan qarzni to'liq to'lash" %}">{% trans "To'liq" %}</button>
+                        </div>
+                        {% for error in form.amount.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                        <p id="debt-warning" class="field-error hidden" role="status"></p>
+                    </div>
+
+                    <div class="mt-4 grid max-w-md grid-cols-1 gap-1 rounded-box bg-base-200 p-3 text-sm">
+                        <div class="summary-row"><span>{% trans "Tanlangan qarz" %}</span><span class="num" id="sum-limit">—</span></div>
+                        <div class="summary-row"><span>{% trans "To'lovdan keyin qoladi" %}</span><span class="num font-semibold" id="sum-after">—</span></div>
+                        <div class="summary-row text-base-content/65"><span>{% trans "Haridorning umumiy qarzi keyin" %}</span><span class="num" id="sum-total-after">—</span></div>
+                    </div>
+                </div>
+            </section>
+
+            {% if erp_demo %}</div>{% endif %}
+            <div class="action-bar mx-0 rounded-box border md:mx-0 md:px-4">
+                <a href="{{ next_url|default:'/payments/customer/list' }}" class="btn btn-sm btn-ghost">{% trans "Bekor qilish" %}</a>
+                <button type="submit" id="submit-button" class="btn btn-primary">
+                    <i class="bi bi-check2-circle"></i> {% if payment %}{% trans "O'zgarishni saqlash" %}{% else %}{% trans "To'lovni saqlash" %}{% endif %}
+                </button>
+            </div>
+        </form>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const form = document.getElementById('payment-form');
+            const customerId = document.getElementById('customer');
+            const customerSearch = document.getElementById('customer-search');
+            const customerHint = document.getElementById('customer-hint');
+            const targets = document.getElementById('targets');
+            const ordersState = document.getElementById('orders-state');
+            const oldDebt = document.getElementById('old-debt');
+            const amount = document.getElementById('amount');
+            const fillFull = document.getElementById('fill-full');
+            const warning = document.getElementById('debt-warning');
+            const editing = {{ payment|yesno:"true,false" }};
+            const oldAmount = {% if payment %}{{ payment.amount|stringformat:'s' }}{% else %}0{% endif %};
+            let limit = null;   // largest allowed amount for the chosen target
+
+            function customerDebt() {
+                return Number(customerId.dataset.debt) || 0;
+            }
+
+            function setWarning(text) {
+                warning.textContent = text || '';
+                warning.classList.toggle('hidden', !text);
+                amount.classList.toggle('input-error', !!text);
+            }
+
+            function refresh() {
+                const value = Ekopen.parse(amount.value);
+                fillFull.disabled = !(limit > 0);
+                document.getElementById('sum-limit').textContent = limit === null ? '—' : Ekopen.fmt(limit);
+                if (limit === null) {
+                    document.getElementById('sum-after').textContent = '—';
+                } else {
+                    const after = limit - value;
+                    const el = document.getElementById('sum-after');
+                    el.textContent = Ekopen.fmt(Math.max(after, 0));
+                    el.classList.toggle('text-success', after <= 0.001 && value > 0);
+                }
+                document.getElementById('sum-total-after').textContent = customerId.value
+                    ? Ekopen.fmt(customerDebt() - value + (editing ? oldAmount : 0)) : '—';
+                if (limit !== null && value > limit + 0.001) {
+                    setWarning(Ekopen.formatMessage("Summa qoldiq qarzdan (%(limit)s) oshmasligi kerak.", {limit: Ekopen.fmt(limit)}));
+                } else {
+                    setWarning('');
+                }
+            }
+
+            function chooseTarget(radio) {
+                if (!radio) {
+                    limit = null;
+                } else {
+                    oldDebt.checked = radio.dataset.oldDebt === '1';
+                    limit = Number(radio.dataset.limit) || 0;
+                }
+                refresh();
+            }
+
+            function renderTargets(orders, selected) {
+                const debt = customerDebt();
+                let html = '';
+                orders.forEach(order => {
+                    const debtLeft = Number(order.remaining_balances) || 0;
+                    html += `<label class="flex cursor-pointer items-center gap-3 rounded-field border border-base-300 px-3 py-2 hover:bg-base-200 has-[:checked]:border-primary has-[:checked]:bg-primary/5">
+                        <input type="radio" class="size-4 accent-primary" name="doc_order" value="${order.id}"
+                               data-limit="${debtLeft}" ${String(order.id) === selected ? 'checked' : ''}>
+                        <span class="flex-1 text-sm">${gettext("Buyurtma")} ${Ekopen.escape(order.name)}</span>
+                        <span class="num text-sm">${gettext("qoldiq")} <b>${Ekopen.fmt(debtLeft)}</b></span></label>`;
+                });
+                html += `<label class="flex cursor-pointer items-center gap-3 rounded-field border border-dashed border-base-300 px-3 py-2 hover:bg-base-200 has-[:checked]:border-primary has-[:checked]:bg-primary/5">
+                    <input type="radio" class="size-4 accent-primary" name="doc_order" value="" data-old-debt="1"
+                           data-limit="${debt}" ${oldDebt.checked ? 'checked' : ''}>
+                    <span class="flex-1 text-sm">${gettext("Eski / qo'lda qo'shilgan qarz")} <span class="field-hint block">${gettext("buyurtmaga bog'lanmagan qarzni kamaytiradi")}</span></span>
+                    <span class="num text-sm">${gettext("umumiy")} <b>${Ekopen.fmt(debt)}</b></span></label>`;
+                targets.innerHTML = html;
+                ordersState.textContent = orders.length ? Ekopen.formatMessage("Qarzdor buyurtmalar: %(count)s", {count: orders.length}) : gettext("Qarzdor buyurtma yo'q");
+                const checked = targets.querySelector('input:checked');
+                if (!checked && orders.length === 1) targets.querySelector('input').checked = true;
+                chooseTarget(targets.querySelector('input:checked'));
+            }
+
+            function loadOrders(id, selected) {
+                targets.innerHTML = '<div class="skeleton h-10 w-full"></div><div class="skeleton h-10 w-full"></div>';
+                ordersState.textContent = gettext("Yuklanmoqda…");
+                Ekopen.getJSON(`/api/sales/list/?customer=${encodeURIComponent(id)}`)
+                    .then(data => renderTargets(Array.isArray(data) ? data : (data.results || []), selected))
+                    .catch(err => {
+                        if (err.data) Ekopen.showErrors(null, err.data);
+                        targets.innerHTML = '<p class="field-error">${gettext("Buyurtma")}larni yuklab bo\'lmadi. Server bilan aloqani tekshiring.</p>';
+                        ordersState.textContent = '';
+                    });
+            }
+
+            if (editing) {
+                const edit = document.getElementById('edit-limit');
+                // the saved amount is already inside the debt: it may be entered again
+                limit = (edit ? Number(edit.value) : customerDebt()) + oldAmount;
+                refresh();
+            } else {
+                targets.addEventListener('change', e => {
+                    if (e.target.name === 'doc_order') chooseTarget(e.target);
+                });
+
+                Ekopen.combo(customerSearch, {
+                    minChars: 2,
+                    delay: 250,
+                    empty: gettext("Haridor topilmadi"),
+                    load: q => Ekopen.searchCustomers(q).then(rows => rows.slice(0, 30).map(c => ({
+                        id: c.id,
+                        label: c.name,
+                        meta: [c.phone, `${gettext("Qarz")}: ${Ekopen.fmt(c.debt)}`].filter(Boolean).join(' · '),
+                        debt: c.debt,
+                    }))),
+                    onPick: item => {
+                        customerId.value = item.id;
+                        customerId.dataset.debt = item.debt;
+                        customerSearch.value = item.label;
+                        customerSearch.classList.remove('input-error');
+                        customerHint.textContent = item.debt > 0
+                            ? `${gettext("Umumiy qarzi")}: ${Ekopen.fmt(item.debt)} ${gettext("so'm")}`
+                            : gettext("Bu haridorning qarzi yo'q");
+                        oldDebt.checked = false;
+                        form.dataset.dirty = '1';
+                        loadOrders(item.id, '');
+                        amount.focus();
+                    },
+                });
+                customerSearch.addEventListener('input', () => {
+                    if (!customerId.value) return;
+                    customerId.value = '';
+                    targets.innerHTML = `<p class="empty-state py-4"><i class="bi bi-person" aria-hidden="true"></i>${gettext("Avval haridorni tanlang")}</p>`;
+                    ordersState.textContent = '';
+                    customerHint.textContent = gettext("Haridorni ro'yxatdan tanlang");
+                    chooseTarget(null);
+                });
+
+                if (customerId.value) {
+                    loadOrders(customerId.value, document.getElementById('initial-doc-order').value);
+                } else {
+                    customerSearch.focus();
+                }
+            }
+
+            amount.addEventListener('input', refresh);
+            fillFull.addEventListener('click', () => {
+                if (limit > 0) {
+                    amount.value = limit.toFixed(2);
+                    form.dataset.dirty = '1';
+                    refresh();
+                }
+            });
+
+            form.addEventListener('submit', function (e) {
+                let problem = null;
+                let focus = amount;
+                if (!editing && !customerId.value) {
+                    problem = gettext("Haridorni tanlang.");
+                    focus = customerSearch;
+                    customerSearch.classList.add('input-error');
+                } else if (!editing && !targets.querySelector('input:checked')) {
+                    problem = gettext("To'lov qaysi buyurtma uchun ekanini tanlang yoki \"Eski qarz\"ni belgilang.");
+                    focus = targets.querySelector('input') || amount;
+                } else if (!(Ekopen.parse(amount.value) > 0)) {
+                    problem = gettext("Summa 0 dan katta bo'lishi kerak.");
+                    setWarning(problem);
+                } else if (limit !== null && Ekopen.parse(amount.value) > limit + 0.001) {
+                    problem = Ekopen.formatMessage("Summa qoldiq qarzdan (%(limit)s) oshmasligi kerak.", {limit: Ekopen.fmt(limit)});
+                }
+                if (problem) {
+                    e.preventDefault();
+                    Ekopen.toast(problem, 'error');
+                    focus.focus();
+                }
+            });
+
+            refresh();
+        });
+    </script>
+{% endblock %}

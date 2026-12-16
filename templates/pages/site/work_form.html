@@ -1,0 +1,108 @@
+{% extends "home.html" %}
+
+{% block title %}{% if object.pk %}Sayt · Ish: tahrirlash{% else %}Sayt · Yangi ish{% endif %}{% endblock %}
+
+{% block main %}
+    <main class="page">
+        <div class="breadcrumbs py-0 text-xs text-base-content/60" aria-label="breadcrumb">
+            <ul>
+                <li><a href="/home">Bosh sahifa</a></li>
+                <li><a href="/site/works/">Saytdagi ishlar</a></li>
+                <li aria-current="page">{% if object.pk %}Tahrirlash{% else %}Yangi{% endif %}</li>
+            </ul>
+        </div>
+        <div class="page-head">
+            <div>
+                <h1 class="page-title">{% if object.pk %}Ish: {{ object.title }}{% else %}Yangi ish{% endif %}</h1>
+                <p class="page-sub">Sarlavha, turi, tavsif va rasmlar. Narx ixtiyoriy: saytda faqat "Sayt sozlamalari"da yoqilganda ko'rinadi.</p>
+            </div>
+            {% if object.pk %}
+                <div class="page-actions">
+                    {% if object.is_published and photos %}
+                        <a href="{{ public_site_url }}{{ object.get_absolute_url }}" target="_blank" rel="noopener" class="btn btn-sm"><i class="bi bi-box-arrow-up-right"></i> Saytda ko'rish</a>
+                    {% elif not photos %}
+                        <span class="badge badge-soft badge-warning gap-1"><i class="bi bi-exclamation-triangle"></i>Rasmsiz: saytda ko'rinmaydi</span>
+                    {% else %}
+                        <span class="badge badge-ghost gap-1"><i class="bi bi-eye-slash"></i>Yashirin</span>
+                    {% endif %}
+                    <form novalidate method="post" action="/site/works/{{ object.pk }}/delete/">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm text-error" data-confirm="&quot;{{ object.title }}&quot; ishi va uning rasmlari o'chirilsinmi?"><i class="bi bi-trash"></i> O'chirish</button>
+                    </form>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="grid grid-cols-1 items-start gap-5 xl:grid-cols-5">
+            <form action="" method="POST" enctype="multipart/form-data" novalidate data-dirty-guard class="panel xl:col-span-2">
+                {% csrf_token %}
+                <div class="panel-body flex flex-col gap-4">
+                    {% if form.non_field_errors %}
+                        <div role="alert" class="alert alert-error alert-soft py-2 text-sm">
+                            <i class="bi bi-x-circle"></i>
+                            <div>{% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}</div>
+                        </div>
+                    {% endif %}
+                    {% for field in form.visible_fields %}
+                        {% if field.field.widget.input_type == "checkbox" %}
+                            <label class="flex cursor-pointer items-start gap-3">
+                                {{ field }}
+                                <span class="min-w-0">
+                                    <span class="font-medium">{{ field.label }}</span>
+                                    <span class="field-hint block">{{ field.help_text }}</span>
+                                </span>
+                            </label>
+                        {% else %}
+                            <div class="field">
+                                <label class="label" for="{{ field.id_for_label }}">
+                                    {{ field.label }}{% if field.field.required or field.name == "photos" and not object.pk %} <span class="text-error">*</span>{% endif %}
+                                </label>
+                                {{ field }}
+                                {% if field.help_text %}<p class="field-hint">{{ field.help_text }}</p>{% endif %}
+                                {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                <div class="flex items-center justify-end gap-2 border-t border-base-300 px-4 py-3">
+                    <a href="/site/works/" class="btn btn-sm btn-ghost">Bekor qilish</a>
+                    <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-check2"></i> Saqlash</button>
+                </div>
+            </form>
+
+            {% if object.pk %}
+                <section class="panel xl:col-span-3" id="rasmlar">
+                    <div class="panel-head"><h2 class="panel-title">Rasmlar ({{ photos|length }})</h2></div>
+                    {% if photos %}
+                        <ul class="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 lg:grid-cols-3">
+                            {% for photo in photos %}
+                                <li class="flex flex-col gap-2 rounded-box border border-base-300 p-2">
+                                    <a href="{{ photo.image_large.url }}" target="_blank" rel="noopener">
+                                        <img src="{{ photo.image_small.url }}" alt="{{ object.title }}, {{ forloop.counter }}-rasm" width="480"
+                                             height="360" loading="lazy" class="aspect-[4/3] w-full rounded-field bg-base-200 object-cover">
+                                    </a>
+                                    <div class="flex flex-wrap items-center gap-1">
+                                        <form novalidate method="post" action="/site/works/photos/{{ photo.id }}/" class="flex flex-wrap items-center gap-1">
+                                            {% csrf_token %}
+                                            <button type="submit" name="action" value="left" class="btn btn-xs btn-square" aria-label="Chapga surish" title="Chapga"{% if forloop.first %} disabled{% endif %}>←</button>
+                                            <button type="submit" name="action" value="right" class="btn btn-xs btn-square" aria-label="O'ngga surish" title="O'ngga"{% if forloop.last %} disabled{% endif %}>→</button>
+                                            {% if photo.is_cover %}
+                                                <span class="badge badge-sm badge-soft badge-primary gap-1"><i class="bi bi-star-fill"></i>Muqova</span>
+                                            {% else %}
+                                                <button type="submit" name="action" value="cover" class="btn btn-xs"><i class="bi bi-star"></i> Muqova qilish</button>
+                                            {% endif %}
+                                            <button type="submit" name="action" value="delete" class="btn btn-xs text-error ml-auto" aria-label="O'chirish" title="O'chirish"
+                                                    data-confirm="Bu rasm o'chirilsinmi?"><i class="bi bi-trash"></i> O'chirish</button>
+                                        </form>
+                                    </div>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <div class="empty-state p-4"><i class="bi bi-images"></i>Rasm yo'q: chapdagi formadan yuklang. Rasmsiz ish saytda ko'rinmaydi.</div>
+                    {% endif %}
+                </section>
+            {% endif %}
+        </div>
+    </main>
+{% endblock %}

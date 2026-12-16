@@ -1,0 +1,5 @@
+{% load i18n %}
+<button type="button" class="sheet-open-row" data-sheet-open="purchase-summary" aria-expanded="false" aria-controls="purchase-summary">
+    <span data-sheet-status>{% with name=doc_purchase_form.supplier.value %}{% if name %}<b>{{ name }}</b>{% else %}<span class="text-base-content/72">{% trans "Kiritilmagan" %}</span>{% endif %}{% endwith %}</span>
+    <span class="flex-none font-medium text-primary">{% if doc_purchase %}{% trans "Yetkazib beruvchi, to'lov" %}{% else %}{% trans "Yetkazib beruvchi" %}{% endif %} <i class="bi bi-chevron-up"></i></span>
+</button>

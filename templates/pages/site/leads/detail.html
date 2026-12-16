@@ -1,0 +1,165 @@
+{% extends "home.html" %}
+{% load static site_tags %}
+
+{% block title %}Sayt · Ariza #{{ lead.id }}{% endblock %}
+
+{% block main %}
+    <main class="page">
+        <div class="breadcrumbs py-0 text-xs text-base-content/60" aria-label="breadcrumb">
+            <ul>
+                <li><a href="/home">Bosh sahifa</a></li>
+                <li><a href="/site/leads/">Arizalar</a></li>
+                <li aria-current="page">#{{ lead.id }}</li>
+            </ul>
+        </div>
+        <div class="page-head">
+            <div>
+                <h1 class="page-title flex flex-wrap items-center gap-2">Ariza #{{ lead.id }}: {{ lead.name }} {% include "pages/site/leads/status_badge.html" %}</h1>
+                <p class="page-sub">{{ lead.added_at|date:"d.m.Y H:i" }} · {% if lead.work_id %}Ish: <a class="link" href="{{ public_site_url }}{{ lead.work.get_absolute_url }}" target="_blank" rel="noopener">{{ lead.work.title }}</a>{% else %}{{ lead.get_source_display }}{% endif %}{% if lead.status_changed_by %} · {{ lead.get_status_display }}: {{ lead.status_changed_by }}, {{ lead.status_changed_at|date:"d.m.Y H:i" }}{% endif %}</p>
+            </div>
+            <div class="page-actions">
+                <form novalidate method="post" action="/site/leads/{{ lead.id }}/delete/">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm text-error" data-confirm="Ariza #{{ lead.id }} ({{ lead.name }}) butunlay o'chirilsinmi? Ism, telefon va chizma qaytarib bo'lmaydi."><i class="bi bi-trash"></i> O'chirish</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 items-start gap-5 xl:grid-cols-5">
+            <div class="flex flex-col gap-5 xl:col-span-3">
+                {% if lead.construction %}
+                    <section class="panel" aria-labelledby="drawing-title">
+                        <div class="panel-head">
+                            <h2 class="panel-title" id="drawing-title">Chizma: {{ lead.model_label }}, {{ lead.size_text }}</h2>
+                            <a href="/site/leads/{{ lead.id }}/drawing.png" download="ariza-{{ lead.id }}.png" class="btn btn-sm btn-ghost"><i class="bi bi-download"></i> Rasmni yuklab olish</a>
+                        </div>
+                        <div class="panel-body cz">
+                            <svg class="cz-svg max-h-[28rem] w-full" data-calc-view="{{ construction_json }}" role="img" aria-label="Chizma: {{ lead.model_label }}, {{ lead.size_text }}"></svg>
+                        </div>
+                    </section>
+                    <section class="panel" aria-labelledby="price-title">
+                        <div class="panel-head"><h2 class="panel-title" id="price-title">Narx</h2></div>
+                        <div class="panel-body">
+                            <dl class="grid grid-cols-1 gap-3 sm:grid-cols-2 [&_dd]:text-lg [&_dd]:font-bold [&_dt]:text-sm [&_dt]:text-base-content/70">
+                                <div><dt>Ariza paytida</dt><dd>{% if lead.estimate_price is not None %}{{ lead.estimate_price|money }} so'm{% else %}Narx aniqlanmagan{% endif %}</dd></div>
+                                <div><dt>Hozirgi narx</dt><dd data-current-price>{% if current_price is not None %}{{ current_price|money }} so'm{% else %}Narx aniqlanmagan{% endif %}</dd></div>
+                            </dl>
+                            {% if price_changed %}<p class="alert alert-warning alert-soft mt-3 py-2 text-sm"><i class="bi bi-exclamation-triangle"></i> Narxlar o'zgargan: mijozga yangi narxni ayting.</p>{% endif %}
+                            <a href="{{ lead.calc_test_url }}" class="btn btn-sm btn-primary mt-4"><i class="bi bi-calculator"></i> Sinab ko'rish'da ochish</a>
+                        </div>
+                    </section>
+                {% endif %}
+
+                <section class="panel" aria-labelledby="deliveries-title">
+                    <div class="panel-head"><h2 class="panel-title" id="deliveries-title">Botga yuborilishi</h2></div>
+                    <div class="table-wrap rounded-none border-0">
+                        <table class="table table-sm table-data">
+                            <thead>
+                            <tr>
+                                <th scope="col">Kimga</th>
+                                <th scope="col">Holati</th>
+                                <th scope="col" class="num">Urinish</th>
+                                <th scope="col">Oxirgi xato</th>
+                                <th scope="col">Yuborilgan</th>
+                                <th scope="col" class="text-right">Amal</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {% for delivery in lead.deliveries.all %}
+                                <tr>
+                                    <td class="font-medium">{{ delivery.recipient.name }}</td>
+                                    <td>
+                                        {% if delivery.status == "sent" %}<span class="badge badge-sm badge-soft badge-success">{{ delivery.get_status_display }}</span>
+                                        {% elif delivery.status == "pending" %}<span class="badge badge-sm badge-soft badge-info">{{ delivery.get_status_display }}</span>
+                                        {% else %}<span class="badge badge-sm badge-soft badge-warning">{{ delivery.get_status_display }}</span>{% endif %}
+                                    </td>
+                                    <td class="num">{{ delivery.attempts }}</td>
+                                    <td class="text-sm">{% if delivery.last_error %}<span class="text-error">{{ delivery.last_error }}</span>{% else %}<span class="cell-muted">—</span>{% endif %}</td>
+                                    <td class="cell-muted whitespace-nowrap">{% if delivery.sent_at %}{{ delivery.sent_at|date:"d.m.Y H:i" }}{% else %}—{% endif %}</td>
+                                    <td>
+                                        {% if delivery.status == "failed" or delivery.status == "blocked" %}
+                                            <form novalidate method="post" action="/site/leads/{{ lead.id }}/deliveries/{{ delivery.id }}/resend/" class="text-right">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-ghost btn-xs"><i class="bi bi-arrow-repeat"></i> Qayta yuborish</button>
+                                            </form>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr><td colspan="6"><div class="empty-state"><i class="bi bi-telegram"></i>Botga yuborilmadi: arizalar oladigan xodim belgilanmagan edi. <a class="link link-primary" href="/settings/telegram">Sozlamalar → Telegram</a></div></td></tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <div class="flex flex-col gap-5 xl:col-span-2">
+                <section class="panel" aria-labelledby="contact-title">
+                    <div class="panel-head"><h2 class="panel-title" id="contact-title">Mijoz</h2></div>
+                    <div class="panel-body flex flex-col gap-3">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <a href="tel:{{ lead.phone }}" class="btn btn-sm btn-primary"><i class="bi bi-telephone"></i> {{ lead.phone|uz_phone }}</a>
+                            <button type="button" class="btn btn-sm" data-copy="{{ lead.phone }}"><i class="bi bi-clipboard"></i> Nusxalash</button>
+                            <span class="text-sm text-success" data-copied role="status"></span>
+                        </div>
+                        {% if lead.comment %}<p class="whitespace-pre-line rounded-box bg-base-200 p-3 text-sm">{{ lead.comment }}</p>{% endif %}
+                        <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm [&_dt]:text-base-content/60">
+                            <dt>Manba</dt><dd>{{ lead.get_source_display }}</dd>
+                            <dt>Sana</dt><dd>{{ lead.added_at|date:"d.m.Y H:i" }}</dd>
+                            <dt>IP izi</dt><dd><code title="Bir xil iz — bir xil qurilmadan yuborilgan">{{ lead.ip_hash|slice:":8" }}</code></dd>
+                            <dt>Brauzer</dt><dd class="break-all">{{ lead.user_agent|default:"—" }}</dd>
+                        </dl>
+                        <div class="border-t border-base-300 pt-3">
+                            {% if lead.customer %}
+                                <p class="text-sm">Haridor: <a class="link link-primary font-medium" href="/customers/{{ lead.customer.id }}">{{ lead.customer.get_full_name|default:lead.customer.id }}</a></p>
+                            {% elif same_phone %}
+                                <form novalidate method="post" action="/site/leads/{{ lead.id }}/customer/" class="flex flex-wrap items-center gap-2">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="customer_id" value="{{ same_phone.id }}">
+                                    <span class="text-sm">Bu raqamli haridor bor: <a class="link link-primary font-medium" href="/customers/{{ same_phone.id }}">{{ same_phone.get_full_name|default:same_phone.id }}</a></span>
+                                    <button type="submit" class="btn btn-sm"><i class="bi bi-link-45deg"></i> Bog'lash</button>
+                                </form>
+                            {% else %}
+                                <a href="{{ new_customer_url }}" class="btn btn-sm"><i class="bi bi-person-plus"></i> Haridor qilish</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </section>
+
+                <section class="panel" aria-labelledby="status-title">
+                    <div class="panel-head"><h2 class="panel-title" id="status-title">Holati</h2>{% include "pages/site/leads/status_badge.html" %}</div>
+                    <div class="panel-body flex flex-col gap-4">
+                        <div class="flex flex-wrap gap-2">
+                            {% for value, label in statuses %}
+                                <form novalidate method="post" action="/site/leads/{{ lead.id }}/status/">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="status" value="{{ value }}">
+                                    <button type="submit" class="btn btn-sm{% if value == 'rejected' %} text-error{% endif %}"{% if value == "rejected" %} data-confirm="Ariza bekor qilinsinmi?"{% endif %}>{{ label }}</button>
+                                </form>
+                            {% endfor %}
+                        </div>
+                        <form novalidate method="post" action="/site/leads/{{ lead.id }}/note/" class="flex flex-col gap-2">
+                            {% csrf_token %}
+                            <label class="label" for="{{ note_form.admin_note.id_for_label }}">{{ note_form.admin_note.label }}</label>
+                            {{ note_form.admin_note }}
+                            <p class="field-hint">{{ note_form.admin_note.help_text }}</p>
+                            <button type="submit" class="btn btn-sm btn-primary self-start"><i class="bi bi-check2"></i> Saqlash</button>
+                        </form>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+    {% if lead.construction %}
+        <script src="{% static 'js/calc-model.js' %}" defer></script>
+        <script src="{% static 'js/calc.js' %}" defer></script>
+    {% endif %}
+    <script>
+        document.addEventListener('click', function (e) {
+            var button = e.target.closest('[data-copy]'), status = document.querySelector('[data-copied]');
+            if (!button || !navigator.clipboard) return;
+            navigator.clipboard.writeText(button.getAttribute('data-copy')).then(function () { status.textContent = 'Nusxalandi'; });
+        });
+    </script>
+{% endblock %}

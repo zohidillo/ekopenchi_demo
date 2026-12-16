@@ -1,0 +1,2403 @@
+# Ekopen ERP portfolio interface
+msgid ""
+msgstr ""
+"Project-Id-Version: Ekopen ERP\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "#"
+msgstr "#"
+
+msgid "(ixtiyoriy)"
+msgstr "необязательно"
+
+msgid "+ yangi haridor"
+msgstr "+ Новый клиент"
+
+msgid "-yil savdosi, qarz va zahira bugungi holatda"
+msgstr ": продажи, задолженность и остатки на сегодня"
+
+msgid "-yil · yil, chorak va oy kesimida"
+msgstr "г. · по году, кварталам и месяцам"
+
+msgid ". Xabarlar bormaydi; u botga qayta yozsa o'zi tiklanadi."
+msgstr ". Доставка возобновится, когда клиент снова напишет боту."
+
+msgid "1. Buyurtma"
+msgstr "1. Заказ"
+
+msgid "1. Haridor"
+msgstr "1. Клиент"
+
+msgid "1. Top haridorlar (shu yil)"
+msgstr "Крупнейшие клиенты за год"
+
+msgid "1. Umumiy savdo"
+msgstr "Продажи за период"
+
+msgid "2. Oylar bo'yicha: harajat va tushum ("
+msgstr "Закупки и продажи по месяцам ("
+
+msgid "2. Qarzdor haridorlar"
+msgstr "Задолженность клиентов"
+
+msgid "2. Qaysi qarz uchun"
+msgstr "2. В счёт какого долга"
+
+msgid "2. Qaytariladigan mahsulotlar"
+msgstr "2. Товары к возврату"
+
+msgid "3. Kategoriyalar bo'yicha"
+msgstr "Закупки и продажи по категориям"
+
+msgid "3. Summa"
+msgstr "3. Сумма"
+
+msgid "30 kun"
+msgstr "30 дней"
+
+msgid "4. Haridorlar bo'yicha savdo"
+msgstr "4. Продажи по клиентам"
+
+msgid "7 oy"
+msgstr "7 месяцев"
+
+msgid "Admin"
+msgstr "Администратор"
+
+msgid "Administrator"
+msgstr "Администратор"
+
+msgid "Administrator sifatida kirish"
+msgstr "Войти как администратор"
+
+msgid "Almashtirish"
+msgstr "Заменить"
+
+msgid "Amallar"
+msgstr "Действия"
+
+msgid "Aniq hisob"
+msgstr "Точный учёт"
+
+msgid "Arizalar"
+msgstr "Заявки"
+
+msgid "Asosiy mazmunga o‘tish"
+msgstr "Перейти к содержимому"
+
+msgid "Asosiy menyu"
+msgstr "Главное меню"
+
+msgid "avtomatik"
+msgstr "автоматически"
+
+msgid "Avtomatik yozuv"
+msgstr "Автоматическая запись"
+
+msgid "Avtomatik yozuv: tuzatish uchun qaytarish hujjati yoki yangi to'lovdan foydalaning"
+msgstr "Автоматическая запись. Для корректировки оформите возврат или новый платёж"
+
+msgid "Avval buyurtma qarzi yopiladi, ortgani haridorga qaytariladi"
+msgstr "Сначала погашается долг по заказу, остаток возвращается клиенту"
+
+msgid "Avval haridorni tanlang"
+msgstr "Сначала выберите клиента"
+
+msgid "Avval o'ngda partiyani tanlang"
+msgstr "Сначала выберите партию справа"
+
+msgid "Avval yuk xati raqamini kiriting"
+msgstr "Сначала введите номер накладной"
+
+msgid "Avvalgi qarz"
+msgstr "Предыдущая задолженность"
+
+msgid "Barcha holatlar"
+msgstr "Все статусы"
+
+msgid "Barcha kategoriyalar"
+msgstr "Все категории"
+
+msgid "Barchasi"
+msgstr "Все"
+
+msgid "Batafsil"
+msgstr "Подробнее"
+
+msgid "Bekor qilish"
+msgstr "Отмена"
+
+msgid "Bekor qilish (Esc)"
+msgstr "Отмена (Esc)"
+
+msgid "Bir to'lovda ham buyurtma, ham eski qarz tanlab bo'lmaydi."
+msgstr "Выберите либо заказ, либо ранее возникший долг."
+
+msgid "Birinchi haridor"
+msgstr "Первый клиент"
+
+msgid "Birinchi mahsulot"
+msgstr "Первый товар"
+
+msgid "Birinchi sahifa"
+msgstr "Первая страница"
+
+msgid "Birinchi sotib olish"
+msgstr "Первая закупка"
+
+msgid "Birinchi sotuv"
+msgstr "Первая продажа"
+
+msgid "birlik"
+msgstr "ед."
+
+msgid "Birozdan so‘ng qayta urinib ko‘ring."
+msgstr "Повторите попытку через некоторое время."
+
+msgid "Bizga qaytishi kerak bo'lgan pul"
+msgstr "К получению от клиентов"
+
+msgid "Bizga to'lashi kerak"
+msgstr "К получению"
+
+msgid "Bloklagan"
+msgstr "Заблокировал"
+
+msgid "Bo'lim, amal yoki haridor ismi…"
+msgstr "Раздел, действие или имя клиента…"
+
+msgid "Bosh sahifa"
+msgstr "Обзор"
+
+msgid "Boshlanish sanasi"
+msgstr "Начальная дата"
+
+msgid "Boshqa amallar"
+msgstr "Другие действия"
+
+msgid "bosing — buyurtmadagi mahsulotlar chiqadi"
+msgstr ", чтобы загрузить позиции заказа"
+
+msgid "Botni bloklagan"
+msgstr "Бот заблокирован"
+
+msgid "breadcrumb"
+msgstr "Навигация по разделу"
+
+msgid "Bu amal demoda o‘chirilgan."
+msgstr "Это действие отключено в деморежиме."
+
+msgid "Bu amal uchun ruxsat yo'q."
+msgstr "У вас нет разрешения на это действие."
+
+msgid "Bu buyurtma tanlangan haridorga tegishli emas."
+msgstr "Этот заказ принадлежит другому клиенту."
+
+msgid "Bu foydalanuvchi o'chirib qo'yilgan. Administratorga murojaat qiling."
+msgstr "Учётная запись отключена. Обратитесь к администратору."
+
+msgid "Bu hisob"
+msgstr "Этот аккаунт"
+
+msgid "Bu mahsulot qaytarilayotgan buyurtmada yo'q."
+msgstr "Товар отсутствует в заказе, по которому оформляется возврат."
+
+msgid "Bu maydonni to'ldiring."
+msgstr "Заполните это поле."
+
+msgid "Bu so'rov turi qo'llanmaydi."
+msgstr "Метод запроса не поддерживается."
+
+msgid "Bu Telegram filtri bo'yicha haridor topilmadi."
+msgstr "По этому фильтру Telegram клиенты не найдены."
+
+msgid "Bu xarid bo'yicha qarz topilmadi."
+msgstr "Задолженность по этой закупке не найдена."
+
+msgid "Bu yil hali savdo yoki xarid yo'q"
+msgstr "За этот год пока нет продаж и закупок"
+
+msgid "Bu yil hali sotuv yo'q"
+msgstr "За этот год пока нет продаж"
+
+msgid "Bugun"
+msgstr "Сегодня"
+
+msgid "Bugun kelgan pul"
+msgstr "Поступления за сегодня"
+
+msgid "Bugun qaytarildi"
+msgstr "Возвраты за сегодня"
+
+msgid "Bugungi kassa,"
+msgstr "Касса за сегодня,"
+
+msgid "Bugungi ko‘rsatkichlar"
+msgstr "Показатели за сегодня"
+
+msgid "Bugungi pul tushumi"
+msgstr "Поступления за сегодня"
+
+msgid "Bugungi savdo"
+msgstr "Продажи за сегодня"
+
+msgid "Bunday haridor topilmadi."
+msgstr "Клиент не найден."
+
+msgid "Buyurtma"
+msgstr "Заказ"
+
+msgid "Buyurtma qarzi"
+msgstr "Долг по заказу"
+
+msgid "Buyurtma summasi"
+msgstr "Сумма заказа"
+
+msgid "Buyurtma topilmadi."
+msgstr "Заказ не найден."
+
+msgid "Buyurtmalar"
+msgstr "Заказы"
+
+msgid "Buyurtmalar topilmadi"
+msgstr "Заказы не найдены"
+
+msgid "Buyurtmalari"
+msgstr "Заказы"
+
+msgid "Caps Lock yoqilgan"
+msgstr "Включён Caps Lock"
+
+msgid "Category"
+msgstr "Категория"
+
+msgid "Chiqish"
+msgstr "Выйти"
+
+msgid "Chop etish"
+msgstr "Печать"
+
+msgid "CRMdan tashqarida olingan narsalar uchun haridor qarzi · xato yozuvni o'chirib, qaytadan qo'shing"
+msgstr "Долг клиента по операциям вне ERP. Ошибочную запись можно заменить новой"
+
+msgid "da"
+msgstr "в"
+
+msgid "dan"
+msgstr "из"
+
+msgid "Davom ettirish"
+msgstr "Продолжить"
+
+msgid "Del"
+msgstr "Del"
+
+msgid "Demo hisoblarida parolni o‘zgartirib bo‘lmaydi."
+msgstr "Пароль демонстрационной учётной записи изменить нельзя."
+
+msgid "Demo hujjati"
+msgstr "Демонстрационный документ"
+
+msgid "Demo ma’lumotlari"
+msgstr "Демонстрационные данные"
+
+msgid "Demo rejimida qarz to‘lovlarini ERP orqali kiriting."
+msgstr "В деморежиме вносите платежи по задолженности через ERP."
+
+msgid "Demo roli orqali kirib, sintetik ma’lumotlar bilan ishlashni ko‘ring."
+msgstr "Выберите роль, чтобы познакомиться с системой на демонстрационных данных."
+
+msgid "Demo tayyorlanmoqda"
+msgstr "Демо подготавливается"
+
+msgid "Diagramma davri"
+msgstr "Период графика"
+
+msgid "E"
+msgstr "E"
+
+msgid "Ekopen CRM · internetsiz ham ishlaydi"
+msgstr "Ekopen CRM · работает без интернета"
+
+msgid "Eng ko'p xarid qilgan haridorlar"
+msgstr "Клиенты с наибольшим объёмом закупок"
+
+msgid "Eski hisob botdan uziladi."
+msgstr "Предыдущий аккаунт будет отвязан от бота."
+
+msgid "Eski qarz"
+msgstr "Ранее возникший долг"
+
+msgid "F2 — yangi sotuv, Ctrl+K — istalgan bo'lim"
+msgstr "F2 — новая продажа, Ctrl+K — поиск раздела"
+
+msgid "Familiya"
+msgstr "Фамилия"
+
+msgid "Faqat qarzi qolgan sotib olishlar ko'rsatiladi"
+msgstr "Показаны только закупки с неоплаченным остатком"
+
+msgid "Faqat sotish narxi o'zgaradi; qoldiq sotib olish va sotuv hujjatlaridan hisoblanadi"
+msgstr "Меняется только цена продажи. Остаток рассчитывается по документам закупки и продажи"
+
+msgid "Faqat summani o'zgartirish mumkin; haridor va buyurtma o'zgarmaydi"
+msgstr "Можно изменить сумму платежа. Клиент и заказ сохраняются"
+
+msgid "Faqat yakunlangan buyurtmaning yuk xatini yuborish mumkin."
+msgstr "Накладную можно отправить только по проведённому заказу."
+
+msgid "Filtr"
+msgstr "Фильтр"
+
+msgid "Filtr bo'yicha hujjat topilmadi."
+msgstr "Документы по заданным фильтрам не найдены."
+
+msgid "Filtr bo'yicha mahsulot topilmadi."
+msgstr "Товары по заданным фильтрам не найдены."
+
+msgid "Filtr bo'yicha qarz topilmadi."
+msgstr "Задолженность по заданным фильтрам не найдена."
+
+msgid "Filtr bo'yicha sotuv topilmadi."
+msgstr "Продажи по заданным фильтрам не найдены."
+
+msgid "Filtr bo'yicha yozuv topilmadi."
+msgstr "Записи по заданным фильтрам не найдены."
+
+msgid "Filtrlash"
+msgstr "Фильтры"
+
+msgid "Filtrni tozalash"
+msgstr "Сбросить фильтры"
+
+msgid "Firma yoki shaxs nomi"
+msgstr "Компания или имя поставщика"
+
+msgid "Foydalanuvchi nomi"
+msgstr "Имя пользователя"
+
+msgid "gacha"
+msgstr "до"
+
+msgid "Grafik ma'lumotini yuklab bo'lmadi"
+msgstr "Не удалось загрузить данные графика"
+
+msgid "Ha"
+msgstr "Да"
+
+msgid "Hali buyurtma yo'q"
+msgstr "Заказов пока нет"
+
+msgid "Hali haridor yo'q."
+msgstr "Пока нет клиентов."
+
+msgid "Hali mahsulot yo'q."
+msgstr "Пока нет товаров."
+
+msgid "Hali qaytarish yo'q."
+msgstr "Пока нет возвратов."
+
+msgid "Hali sotib olish yo'q."
+msgstr "Пока нет закупок."
+
+msgid "Hali sotuv yo'q"
+msgstr "Пока нет продаж"
+
+msgid "Hali sotuv yo'q."
+msgstr "Пока нет продаж."
+
+msgid "Hali tashkilot to'lovi yo'q."
+msgstr "Пока нет платежей поставщикам."
+
+msgid "Hali to'lov yo'q."
+msgstr "Пока нет платежей."
+
+msgid "hali yo'q"
+msgstr "пока нет"
+
+msgid "Hali yozuv yo'q."
+msgstr "Пока нет записей."
+
+msgid "Hamma narsa shu kompyuterda"
+msgstr "Приложение доступно по локальной сети"
+
+msgid "Hammasi"
+msgstr "Все"
+
+msgid "Har bir qatorda mahsulot tanlangan bo'lishi kerak."
+msgstr "Выберите товар в каждой строке."
+
+msgid "Harajat (xarid), so'm"
+msgstr "Расходы на закупки, сум"
+
+msgid "Harajat, so'm"
+msgstr "Расходы, сум"
+
+msgid "Harid"
+msgstr "Закупка"
+
+msgid "Haridni tanlang"
+msgstr "Выберите закупку"
+
+msgid "Haridor"
+msgstr "Клиент"
+
+msgid "Haridor botga"
+msgstr "Клиент отправит боту"
+
+msgid "Haridor botga ulangan: yuk xati uning o'ziga boradi"
+msgstr "Клиент подключён. Накладная будет доставлена ему в Telegram"
+
+msgid "Haridor botni bloklagan"
+msgstr "Клиент заблокировал бота"
+
+msgid "Haridor botni bloklagan: xabarlar bormaydi"
+msgstr "Клиент заблокировал бота, доставка приостановлена"
+
+msgid "Haridor filtrini olib tashlash"
+msgstr "Удалить фильтр по клиенту"
+
+msgid "Haridor hali botga ulanmagan"
+msgstr "Клиент ещё не подключил бота"
+
+msgid "Haridor hisoboti"
+msgstr "Отчёт по клиентам"
+
+msgid "Haridor qaytargan mahsulotlar · jami"
+msgstr "Товары, возвращённые клиентами · всего"
+
+msgid "Haridor sahifasi"
+msgstr "Карточка клиента"
+
+msgid "Haridor tanlanmagan"
+msgstr "Клиент не выбран"
+
+msgid "Haridor to'lovlari"
+msgstr "Платежи клиентов"
+
+msgid "Haridor va to'lov"
+msgstr "Клиент и оплата"
+
+msgid "Haridor → qaysi qarz uchun → summa →"
+msgstr "Клиент → назначение → сумма →"
+
+msgid "Haridor: tahrirlash"
+msgstr "Редактирование клиента"
+
+msgid "Haridorga ayting: Telegramda"
+msgstr "Попросите клиента в Telegram"
+
+msgid "Haridorga hali Telegram xabari yuborilmagan"
+msgstr "Клиенту пока не отправлялись сообщения в Telegram"
+
+msgid "Haridorga pul"
+msgstr "Клиенту"
+
+msgid "Haridorga pul qaytariladi"
+msgstr "К возврату клиенту"
+
+msgid "Haridorga pul qaytarildi"
+msgstr "Возвращено клиенту"
+
+msgid "Haridorlar"
+msgstr "Клиенты"
+
+msgid "Haridorlar qarzi"
+msgstr "Долги клиентов"
+
+msgid "Haridorlar qaytargan mahsulotlar"
+msgstr "Товары, возвращённые клиентами"
+
+msgid "Haridorlar ro'yxati"
+msgstr "Список клиентов"
+
+msgid "Haridorlar yo'q"
+msgstr "Клиентов нет"
+
+msgid "Haridorni botga faqat administrator ulay oladi."
+msgstr "Подключить клиента к боту может администратор."
+
+msgid "Haridorni botga faqat administrator ulay oladi. Siz so'rovlarni ko'rishingiz mumkin."
+msgstr "Подключить клиента к боту может администратор. Вам доступны заявки."
+
+msgid "Haridorni qidirish"
+msgstr "Поиск клиента"
+
+msgid "Haridorni ro'yxatdan tanlang"
+msgstr "Выберите клиента из списка"
+
+msgid "Haridorni tanlang"
+msgstr "Выберите клиента"
+
+msgid "Haridorni tanlang."
+msgstr "Выберите клиента."
+
+msgid "Haridorning oldingi qarzi"
+msgstr "Предыдущий долг клиента"
+
+msgid "Haridorning umumiy qarzi"
+msgstr "Общий долг клиента"
+
+msgid "Haridorning umumiy qarzi keyin"
+msgstr "Общий долг после операции"
+
+msgid "Hisob ma’lumotlari"
+msgstr "Данные учётной записи"
+
+msgid "Hisob-kitob"
+msgstr "Расчёт"
+
+msgid "Hisobotlar"
+msgstr "Отчёты"
+
+msgid "Holat"
+msgstr "Статус"
+
+msgid "Holati"
+msgstr "Статус"
+
+msgid "Hozirgi qarzi"
+msgstr "Текущий долг"
+
+msgid "Hozirgi umumiy qarzi"
+msgstr "Общая задолженность"
+
+msgid "Hujjat bo‘yicha qoldiq"
+msgstr "Остаток по документу"
+
+msgid "ID"
+msgstr "ID"
+
+msgid "Interfeys tili"
+msgstr "Язык интерфейса"
+
+msgid "Internet yo'q"
+msgstr "Нет интернета"
+
+msgid "Internet yo'q — bosilsa yuk xati navbatga qo'yiladi, internet kelganda yuboriladi"
+msgstr "Нет интернета. Накладная будет отправлена после восстановления связи"
+
+msgid "Internet yo'q — yuk xati navbatga qo'yildi, internet kelganda yuboriladi."
+msgstr "Нет интернета. Накладная будет отправлена после восстановления связи."
+
+msgid "Internetsiz ishlaydi"
+msgstr "Работает без интернета"
+
+msgid "Ishlar"
+msgstr "Работы"
+
+msgid "Ism"
+msgstr "Имя"
+
+msgid "Ism va telefon raqami — sotuvda shu bo'yicha qidiriladi."
+msgstr "Имя и телефон используются для поиска клиента при продаже."
+
+msgid "Ism, familiya yoki telefon"
+msgstr "Имя, фамилия или телефон"
+
+msgid "Ism, familiya yoki telefon (kamida 2 harf)…"
+msgstr "Имя, фамилия или телефон (от 2 символов)…"
+
+msgid "Ism, familiya yoki telefon…"
+msgstr "Имя, фамилия или телефон…"
+
+msgid "Ismni kiriting."
+msgstr "Введите имя."
+
+msgid "Ismsiz"
+msgstr "Без имени"
+
+msgid "Ismsiz hisob"
+msgstr "Учётная запись без имени"
+
+msgid "Izoh"
+msgstr "Примечание"
+
+msgid "Izoh majburiy: nima olingani va qayerdan ekanini yozing."
+msgstr "Укажите в комментарии, что и у кого приобретено."
+
+msgid "Jami"
+msgstr "Итого"
+
+msgid "Jami (filtr bo'yicha)"
+msgstr "Итого по фильтру"
+
+msgid "Jami summa"
+msgstr "Общая сумма"
+
+msgid "Jami summani to'liq to'lash"
+msgstr "Оплатить всю сумму"
+
+msgid "Jami xarid, so'm"
+msgstr "Всего закупок, сум"
+
+msgid "Jami:"
+msgstr "Итого:"
+
+msgid "Jo‘natuvchi"
+msgstr "Отправитель"
+
+msgid "Kalkulyator"
+msgstr "Калькулятор"
+
+msgid "kam"
+msgstr "мало"
+
+msgid "Kam qolgan (≤5)"
+msgstr "Малый остаток (≤ 5)"
+
+msgid "Kam qolgan mahsulot"
+msgstr "Позиций с малым остатком"
+
+msgid "Kam qolgan mahsulot yo‘q"
+msgstr "Позиций с малым остатком нет"
+
+msgid "Kamida"
+msgstr "Не менее"
+
+msgid "Kamida %(limit_value)d ta belgi bo'lishi kerak (hozir %(show_value)d ta)."
+msgstr "Минимум %(limit_value)d симв. (сейчас %(show_value)d)."
+
+msgid "Kamida 2 harf yozing"
+msgstr "Введите не менее 2 символов"
+
+msgid "Kategoriya"
+msgstr "Категория"
+
+msgid "Kategoriya: tahrirlash"
+msgstr "Редактирование категории"
+
+msgid "Kategoriyalar"
+msgstr "Категории"
+
+msgid "Kategoriyalar bo'yicha xarid va sotuv"
+msgstr "Закупки и продажи по категориям"
+
+msgid "Kategoriyalar yo'q"
+msgstr "Категорий нет"
+
+msgid "Kategoriyani tanlang"
+msgstr "Выберите категорию"
+
+msgid "Keyin umumiy qarzi"
+msgstr "Общий долг после операции"
+
+msgid "keyingi qator"
+msgstr "следующая строка"
+
+msgid "Keyingi sahifa"
+msgstr "Следующая страница"
+
+msgid "Kim"
+msgstr "Сотрудник"
+
+msgid "Kim qo'shgan"
+msgstr "Кто добавил"
+
+msgid "Kim yuborgan"
+msgstr "Кто отправил"
+
+msgid "Kirim qilish"
+msgstr "Оприходовать"
+
+msgid "Kirish"
+msgstr "Войти"
+
+msgid "Kiritilmagan"
+msgstr "Не указано"
+
+msgid "Ko'p marta noto'g'ri urinish. 15 daqiqadan keyin qayta urinib ko'ring."
+msgstr "Слишком много неудачных попыток. Повторите вход через 15 минут."
+
+msgid "Ko'pi bilan"
+msgstr "Не более"
+
+msgid "Ko'pi bilan %(limit_value)d ta belgi bo'lishi kerak (hozir %(show_value)d ta)."
+msgstr "Максимум %(limit_value)d симв. (сейчас %(show_value)d)."
+
+msgid "Ko'pi bilan %(max)s ta raqam bo'lishi mumkin."
+msgstr "Не более %(max)s цифр."
+
+msgid "Ko'proq ko'rish"
+msgstr "Показать ещё"
+
+msgid "Ko'rish"
+msgstr "Просмотр"
+
+msgid "Kompyuterda internet yo'q. CRM ishlayveradi; Telegram xabarlari navbatga qo'yiladi va internet kelganda yuboriladi."
+msgstr "Интернет недоступен. ERP продолжает работать, сообщения Telegram будут доставлены после восстановления связи."
+
+msgid "Ko‘rish rejimi"
+msgstr "Режим просмотра"
+
+msgid "Kutilayotgan so'rov"
+msgstr "Заявка ожидает обработки"
+
+msgid "Kutilmoqda"
+msgstr "Ожидает"
+
+msgid "Kutilyapti"
+msgstr "Ожидает"
+
+msgid "Login"
+msgstr "Логин"
+
+msgid "Login va parol orqali kirish"
+msgstr "Вход по логину и паролю"
+
+msgid "Login va parolingizni kiriting"
+msgstr "Введите логин и пароль"
+
+msgid "Login yoki parol noto'g'ri"
+msgstr "Неверный логин или пароль"
+
+msgid "Login yoki parol noto'g'ri. Qaytadan urinib ko'ring."
+msgstr "Неверный логин или пароль. Повторите попытку."
+
+msgid "Ma'lumot topilmadi."
+msgstr "Данные не найдены."
+
+msgid "Ma'lumotlar saqlandi"
+msgstr "Данные сохранены"
+
+msgid "Ma'lumotlar topilmadi"
+msgstr "Данные не найдены"
+
+msgid "Ma'lumotlarda xato bor. Belgilangan maydonlarni tekshiring."
+msgstr "Проверьте выделенные поля."
+
+msgid "Ma'lumotnoma"
+msgstr "Справочники"
+
+msgid "Mahsulot"
+msgstr "Товар"
+
+msgid "Mahsulot nomi"
+msgstr "Наименование товара"
+
+msgid "Mahsulot nomi bo'yicha qidirish"
+msgstr "Поиск по наименованию"
+
+msgid "Mahsulot nomi yoki kategoriya…"
+msgstr "Наименование или категория…"
+
+msgid "Mahsulot nomini yozing →"
+msgstr "Введите название товара →"
+
+msgid "Mahsulot omborda topilmadi."
+msgstr "Товар не найден на складе."
+
+msgid "Mahsulot qo'shish"
+msgstr "Добавить товар"
+
+msgid "Mahsulot tanlanmagan."
+msgstr "Товар не выбран."
+
+msgid "Mahsulot yo'q"
+msgstr "Товары отсутствуют"
+
+msgid "Mahsulot: tahrirlash"
+msgstr "Редактирование товара"
+
+msgid "Mahsulotlar"
+msgstr "Товары"
+
+msgid "Mahsulotlarni guruhlash uchun (sotuvda qidiruvda ham ko'rinadi)."
+msgstr "Категории группируют товары и используются в поиске при продаже."
+
+msgid "Masalan: dona, kg, metr."
+msgstr "Например, шт., кг или м."
+
+msgid "Masalan: nuqsonli, ortiqcha olingan…"
+msgstr "Например, дефект или закуплен излишек…"
+
+msgid "Measurement"
+msgstr "Единица измерения"
+
+msgid "Menyu"
+msgstr "Меню"
+
+msgid "Menyuni yig'ish / yoyish"
+msgstr "Свернуть или развернуть меню"
+
+msgid "Menyuni yopish"
+msgstr "Закрыть меню"
+
+msgid "Miqdor"
+msgstr "Количество"
+
+msgid "Miqdor 0 dan katta bo'lishi kerak."
+msgstr "Количество должно быть больше нуля."
+
+msgid "Miqdor partiyadagi miqdordan oshmaydi"
+msgstr "Количество не может превышать остаток партии"
+
+msgid "Miqdorlarni tekshiring va qaytarishni yakunlang"
+msgstr "Проверьте количество и проведите возврат"
+
+msgid "Miqdorlarni tekshiring va qaytarishni yakunlang — shunda mahsulot omborga qaytadi"
+msgstr "Проверьте количество и проведите возврат, чтобы вернуть товар на склад"
+
+msgid "Miqdorni kamaytirish"
+msgstr "Уменьшить количество"
+
+msgid "Miqdorni ko'paytirish"
+msgstr "Увеличить количество"
+
+msgid "Moliya"
+msgstr "Финансы"
+
+msgid "Moliyaviy yozuvlar"
+msgstr "Финансовые записи"
+
+msgid "Mos keldi"
+msgstr "Совпадение"
+
+msgid "Muddati o'tgan"
+msgstr "Просрочено"
+
+msgid "Muddati o'tgan qarzlar"
+msgstr "Просроченные долги"
+
+msgid "Muhit"
+msgstr "Среда"
+
+msgid "Naqd pul"
+msgstr "Наличные"
+
+msgid "Narx"
+msgstr "Цена"
+
+msgid "Navbatda"
+msgstr "В очереди"
+
+msgid "Nima olingani va qayerdan — keyin tekshirish uchun"
+msgstr "Укажите закупленные позиции и поставщика для последующей сверки"
+
+msgid "Nima uchun"
+msgstr "Назначение"
+
+msgid "Nomi"
+msgstr "Наименование"
+
+msgid "Nomi, kategoriyasi va o'lchov birligi. Narx va qoldiq sotib olishda kiritiladi."
+msgstr "Укажите название, категорию и единицу измерения. Цена и остаток формируются при закупке."
+
+msgid "Nuqsonli"
+msgstr "Брак"
+
+msgid "O'chirish"
+msgstr "Удалить"
+
+msgid "O'lchov"
+msgstr "Ед."
+
+msgid "O'lchov birligi"
+msgstr "Единица измерения"
+
+msgid "O'lchov birligi: tahrirlash"
+msgstr "Редактирование единицы измерения"
+
+msgid "O'lchov birligni tanlang"
+msgstr "Выберите единицу измерения"
+
+msgid "O'lchov birliklari"
+msgstr "Единицы измерения"
+
+msgid "O'zgarishni saqlash"
+msgstr "Сохранить изменения"
+
+msgid "O'zgartirilgan"
+msgstr "Изменено"
+
+msgid "ochish"
+msgstr "открыть"
+
+msgid "Oldingi sahifa"
+msgstr "Предыдущая страница"
+
+msgid "Ombor bo'sh"
+msgstr "Склад пуст"
+
+msgid "Ombor bo'sh. Mahsulotlar sotib olish orqali kiradi."
+msgstr "Склад пуст. Оформите закупку, чтобы оприходовать товары."
+
+msgid "Ombor va xarid"
+msgstr "Склад и закупки"
+
+msgid "Omborda"
+msgstr "На складе"
+
+msgid "Omborda kam qolganlar"
+msgstr "Товары с малым остатком"
+
+msgid "Omborda mahsulot qolmagan."
+msgstr "Товара нет в наличии."
+
+msgid "Ombordagi mahsulot, sotuv narxida"
+msgstr "По продажной стоимости"
+
+msgid "Ombordagi qoldiq. Kasr qiymat mumkin (masalan 2.5 metr)."
+msgstr "Остаток на складе. Допустимы дробные значения, например 2,5 м."
+
+msgid "Ombordan ayirilmaydi, keyin davom ettirish mumkin"
+msgstr "Остаток не спишется до проведения продажи"
+
+msgid "Omborga kirim qilish"
+msgstr "Оприходовать на склад"
+
+msgid "Omborga yozilmaydi, keyin davom ettirish mumkin"
+msgstr "Остаток не изменится до проведения закупки"
+
+msgid "Omborxona"
+msgstr "Склад"
+
+msgid "Ommaviy demoda ma’lumotlar faqat ko‘rish uchun ochiq."
+msgstr "Общая демонстрационная база доступна только для просмотра."
+
+msgid "Operator"
+msgstr "Оператор"
+
+msgid "Operator sifatida kirish"
+msgstr "Войти как оператор"
+
+msgid "Ortiqcha to'lov"
+msgstr "Переплата"
+
+msgid "Oxirgi buyurtmalar"
+msgstr "Последние заказы"
+
+msgid "Oxirgi sahifa"
+msgstr "Последняя страница"
+
+msgid "Oxirgi yuborilgan"
+msgstr "Последняя отправка"
+
+msgid "Oxirgisi"
+msgstr "Последняя запись"
+
+msgid "Oy"
+msgstr "Месяц"
+
+msgid "Oylar bo'yicha harajat va tushum"
+msgstr "Расходы и поступления по месяцам"
+
+msgid "O‘zbekcha"
+msgstr "O‘zbekcha"
+
+msgid "Parol"
+msgstr "Пароль"
+
+msgid "Parolni ko'rsatish"
+msgstr "Показать пароль"
+
+msgid "Partiya"
+msgstr "Партия"
+
+msgid "Partiya (sotib olish)"
+msgstr "Партия закупки"
+
+msgid "Partiya bo'yicha qarz"
+msgstr "Задолженность по партии"
+
+msgid "Partiya summasi"
+msgstr "Сумма партии"
+
+msgid "Partiya uchun to'langan"
+msgstr "Оплачено по партии"
+
+msgid "Partiyani o'zgartirib bo'lmaydi, faqat summani"
+msgstr "Можно изменить только сумму, партия сохранится"
+
+msgid "Partiyani tanlang → mahsulot va miqdorni kiriting"
+msgstr "Выберите партию → укажите товар и количество"
+
+msgid "Password"
+msgstr "Пароль"
+
+msgid "Plastik karta"
+msgstr "Банковская карта"
+
+msgid "Product Name"
+msgstr "Наименование товара"
+
+msgid "Profil"
+msgstr "Профиль"
+
+msgid "pul"
+msgstr "деньги"
+
+msgid "Qabul qilgan"
+msgstr "Принял"
+
+msgid "Qabul qiluvchi"
+msgstr "Получатель"
+
+msgid "Qarz"
+msgstr "Задолженность"
+
+msgid "Qarz haridorning umumiy qarziga qo'shiladi. Tahrirlab bo'lmaydi — xato bo'lsa o'chirib qaytadan kiriting."
+msgstr "Сумма прибавится к общему долгу клиента. Ошибочную запись можно заменить новой."
+
+msgid "Qarz qo'shish"
+msgstr "Добавить долг"
+
+msgid "Qarz summasi"
+msgstr "Сумма долга"
+
+msgid "Qarz ulushi"
+msgstr "Доля долга"
+
+msgid "Qarz va zahira · bugun"
+msgstr "Долги и запасы на сегодня"
+
+msgid "Qarz yo'q"
+msgstr "Долга нет"
+
+msgid "Qarz, qoldiq va to'lovlar avtomatik"
+msgstr "Долги, остатки и платежи рассчитываются автоматически"
+
+msgid "Qarz, so'm"
+msgstr "Долг, сум"
+
+msgid "qarzdor"
+msgstr "должник"
+
+msgid "Qarzdor haridor yo'q"
+msgstr "Клиентов с долгом нет"
+
+msgid "Qarzga"
+msgstr "В долг"
+
+msgid "Qarzga olingan"
+msgstr "В долг"
+
+msgid "Qarzi, so'm"
+msgstr "Долг, сум"
+
+msgid "Qarzni bunchalik kamaytirib bo'lmaydi: haridor bu qarzning bir qismini allaqachon to'lagan."
+msgstr "Нельзя уменьшить долг на эту сумму. Клиент уже оплатил часть долга."
+
+msgid "Qarzni o'chirish"
+msgstr "Удалить долг"
+
+msgid "Qarzni qo'shish"
+msgstr "Добавить долг"
+
+msgid "Qarzni to'lash muddati"
+msgstr "Срок погашения долга"
+
+msgid "Qator qo'shish"
+msgstr "Добавить строку"
+
+msgid "qatorni o'chiradi"
+msgstr "удаляет строку"
+
+msgid "Qatorni o'chirish"
+msgstr "Удалить строку"
+
+msgid "Qatorni o'chirish (Ctrl+Del)"
+msgstr "Удалить строку (Ctrl+Del)"
+
+msgid "Qaysi haridor?"
+msgstr "Какой клиент?"
+
+msgid "Qaysi qarz uchun"
+msgstr "В счёт какого долга"
+
+msgid "Qaysi sotib olishdan qaytarilishini tanlang."
+msgstr "Выберите закупку, по которой оформляется возврат."
+
+msgid "Qaytarib olindi"
+msgstr "Возврат принят"
+
+msgid "Qaytariladi"
+msgstr "К возврату"
+
+msgid "Qaytariladigan miqdor"
+msgstr "Количество к возврату"
+
+msgid "Qaytarilayotgan"
+msgstr "Возвращается"
+
+msgid "Qaytarilayotgan mahsulotlar"
+msgstr "Товары к возврату"
+
+msgid "Qaytarildi"
+msgstr "Возвращено"
+
+msgid "Qaytarilgan"
+msgstr "Возвращено"
+
+msgid "Qaytarilgan mahsulotlar"
+msgstr "Возвращённые товары"
+
+msgid "Qaytarilgan miqdor sotib olingan miqdordan ko'p bo'lishi mumkin emas."
+msgstr "Количество к возврату не может превышать закупленное."
+
+msgid "Qaytarilgan miqdor sotilgan miqdordan ko'p bo'lishi mumkin emas."
+msgstr "Количество к возврату не может превышать проданное."
+
+msgid "Qaytarilgan summa"
+msgstr "Сумма возврата"
+
+msgid "Qaytarilmaydiganini bo'sh qoldiring"
+msgstr "Оставьте пустыми позиции, которые не возвращаете"
+
+msgid "Qaytarish"
+msgstr "Возврат"
+
+msgid "Qaytarish #"
+msgstr "Возврат №"
+
+msgid "Qaytarish hisob-kitobi"
+msgstr "Расчёт возврата"
+
+msgid "Qaytarish hujjati tanlanmagan."
+msgstr "Документ возврата не выбран."
+
+msgid "Qaytarish hujjatiga buyurtma biriktirilmagan."
+msgstr "В документе возврата не указан заказ."
+
+msgid "Qaytarish hujjatiga xarid biriktirilmagan."
+msgstr "В документе возврата не указана закупка."
+
+msgid "Qaytarish qachon yakunlangan (mahsulot omborga qaytgan). Kunlik hisobot shu sanaga qaraydi."
+msgstr "Дата проведения возврата и поступления на склад. Используется в ежедневном отчёте."
+
+msgid "Qaytarish summasi"
+msgstr "Сумма возврата"
+
+msgid "Qaytarish summasi tashkilotning eski qarzidan ayrilgan."
+msgstr "Сумма возврата вычтена из ранее возникшего долга организации."
+
+msgid "Qaytarishdan avtomatik"
+msgstr "Автоматически по возврату"
+
+msgid "Qaytarishlar"
+msgstr "Возвраты"
+
+msgid "Qaytarishni yakunlash"
+msgstr "Провести возврат"
+
+msgid "Qidirish"
+msgstr "Поиск"
+
+msgid "Qidirish: bo'lim, amal, haridor…"
+msgstr "Раздел, действие или клиент…"
+
+msgid "Qidiruvni tozalash"
+msgstr "Очистить поиск"
+
+msgid "Qisman to'langan"
+msgstr "Частично оплачено"
+
+msgid "Qiymat %(limit_value)s dan katta bo'lmasligi kerak."
+msgstr "Значение не должно превышать %(limit_value)s."
+
+msgid "Qiymat %(limit_value)s dan kichik bo'lmasligi kerak."
+msgstr "Значение должно быть не меньше %(limit_value)s."
+
+msgid "Qiymat noto'g'ri."
+msgstr "Недопустимое значение."
+
+msgid "Qiymati"
+msgstr "Стоимость"
+
+msgid "Qo'lda kiritilgan"
+msgstr "Введено вручную"
+
+msgid "Qo'lda qarz"
+msgstr "Ручной учёт долгов"
+
+msgid "Qo'lda qarz qo'shish"
+msgstr "Внести долг вручную"
+
+msgid "Qo'lda qarzlar"
+msgstr "Внесённые вручную долги"
+
+msgid "Qo'lda qo'shilgan qarzlar"
+msgstr "Внесённые вручную долги"
+
+msgid "Qo'lda qo'shilgan qarzlar topilmadi."
+msgstr "Долги, внесённые вручную, не найдены."
+
+msgid "Qo'lda qo'shilgan qarzlar yo'q"
+msgstr "Долги вручную не вносились"
+
+msgid "Qo'llash"
+msgstr "Применить"
+
+msgid "Qo'shimcha qarzdan"
+msgstr "В счёт дополнительного долга"
+
+msgid "Qo'shish"
+msgstr "Добавить"
+
+msgid "Qoldig'i"
+msgstr "Остаток"
+
+msgid "Qoldiq"
+msgstr "Остаток"
+
+msgid "Qoldiq bo'yicha"
+msgstr "По остатку"
+
+msgid "Qoldiq bo'yicha filtr"
+msgstr "Фильтр по остатку"
+
+msgid "Qoldiq, ko'pi bilan"
+msgstr "Остаток, не более"
+
+msgid "Qoldiq:"
+msgstr "Остаток:"
+
+msgid "Qolgan qarzni to'liq to'lash"
+msgstr "Погасить остаток долга"
+
+msgid "Qoralama"
+msgstr "Черновик"
+
+msgid "Qoralama saqlandi"
+msgstr "Черновик сохранён"
+
+msgid "Qoralama sifatida saqlash"
+msgstr "Сохранить черновик"
+
+msgid "Qorong'i temaga o'tish"
+msgstr "Включить тёмную тему"
+
+msgid "Qo‘shimcha ko‘rsatkichlar"
+msgstr "Дополнительные показатели"
+
+msgid "Rad etilgan so'rov yo'q."
+msgstr "Отклонённых заявок нет."
+
+msgid "Rad etish"
+msgstr "Отклонить"
+
+msgid "Raqam shu Telegram hisobning o'ziniki"
+msgstr "Номер принадлежит этому аккаунту Telegram"
+
+msgid "Raqamni yozib"
+msgstr "Введите номер и нажмите"
+
+msgid "ro'yxatda qidirish"
+msgstr "поиск в списке"
+
+msgid "Ro'yxatdagi qiymatlardan birini tanlang."
+msgstr "Выберите значение из списка."
+
+msgid "ro'yxatga qo'shish"
+msgstr "добавить в список"
+
+msgid "Rol"
+msgstr "Роль"
+
+msgid "Sabab"
+msgstr "Причина"
+
+msgid "Sabab va hisob-kitob"
+msgstr "Причина и расчёт"
+
+msgid "Sabab, buyurtma puli"
+msgstr "Причина и сумма заказа"
+
+msgid "Sahifalar"
+msgstr "Страницы"
+
+msgid "Sana"
+msgstr "Дата"
+
+msgid "Sana kelajakda bo'lishi mumkin emas."
+msgstr "Дата не может быть в будущем."
+
+msgid "Sana majburiy."
+msgstr "Укажите дату."
+
+msgid "Sana noto'g'ri formatda."
+msgstr "Неверный формат даты."
+
+msgid "Sanani to'g'ri kiriting."
+msgstr "Введите корректную дату."
+
+msgid "Saqlab bo'lmadi: belgilangan maydonlarni tuzating."
+msgstr "Не удалось сохранить. Исправьте выделенные поля."
+
+msgid "Saqlangan"
+msgstr "Сохранено"
+
+msgid "Saqlangandan keyin miqdorlarni tekshirib, qaytarishni yakunlaysiz."
+msgstr "После сохранения проверьте количество и проведите возврат."
+
+msgid "Saqlangandan keyin to'langan summani kiritib, mahsulotlarni omborga kirim qilasiz."
+msgstr "После сохранения укажите сумму оплаты и оприходуйте товары."
+
+msgid "Saqlash"
+msgstr "Сохранить"
+
+msgid "Saqlash (Enter)"
+msgstr "Сохранить (Enter)"
+
+msgid "Saqlash (kutilmoqda)"
+msgstr "Сохранить как черновик"
+
+msgid "Saqlash (yakunlamasdan)"
+msgstr "Сохранить без проведения"
+
+msgid "Saqlash va davom etish"
+msgstr "Сохранить и продолжить"
+
+msgid "Saqlash va tanlash"
+msgstr "Сохранить и выбрать"
+
+msgid "Saralash"
+msgstr "Сортировка"
+
+msgid "Saralash: haridor (A–Z)"
+msgstr "По клиенту (А–Я)"
+
+msgid "Saralash: ism (A–Z)"
+msgstr "По имени (А–Я)"
+
+msgid "Saralash: kategoriya (A–Z)"
+msgstr "По категории (А–Я)"
+
+msgid "Saralash: mahsulot (A–Z)"
+msgstr "По товару (А–Я)"
+
+msgid "Saralash: narx (qimmati avval)"
+msgstr "По цене (сначала выше)"
+
+msgid "Saralash: o'zgartirilgan (yangisi avval)"
+msgstr "По изменению (сначала новые)"
+
+msgid "Saralash: qarz (kattasi avval)"
+msgstr "По долгу (сначала больше)"
+
+msgid "Saralash: qarz (kichigi avval)"
+msgstr "По долгу (сначала меньше)"
+
+msgid "Saralash: qoldiq (kami avval)"
+msgstr "По остатку (сначала меньше)"
+
+msgid "Saralash: qoldiq (ko'pi avval)"
+msgstr "По остатку (сначала больше)"
+
+msgid "Saralash: raqam (oxirgisi avval)"
+msgstr "По номеру (сначала новые)"
+
+msgid "Saralash: sana (eskilari avval)"
+msgstr "По дате (сначала старые)"
+
+msgid "Saralash: sana (yangilari avval)"
+msgstr "По дате (сначала новые)"
+
+msgid "Saralash: summa (kattasi avval)"
+msgstr "По сумме (сначала больше)"
+
+msgid "Saralash: telefon"
+msgstr "По телефону"
+
+msgid "Saralash: yetkazib beruvchi (A–Z)"
+msgstr "По поставщику (А–Я)"
+
+msgid "Saralash: yuk xati (birinchisi avval)"
+msgstr "По накладной (сначала старые)"
+
+msgid "Saralash: yuk xati (oxirgisi avval)"
+msgstr "По накладной (сначала новые)"
+
+msgid "Savdo"
+msgstr "Продажи"
+
+msgid "Savdo hisoboti"
+msgstr "Отчёт по продажам"
+
+msgid "Savdo summasi"
+msgstr "Объём продаж"
+
+msgid "Savdo, ombor va moliya boshqaruvi"
+msgstr "Управление продажами, складом и финансами"
+
+msgid "Savdo, to‘lov va ombor holati"
+msgstr "Продажи, поступления и состояние склада"
+
+msgid "Sayt"
+msgstr "Сайт"
+
+msgid "Sayt sozlamalari"
+msgstr "Настройки сайта"
+
+msgid "Saytni ochish"
+msgstr "Открыть сайт"
+
+msgid "Search"
+msgstr "Поиск"
+
+msgid "Seller"
+msgstr "Продавец"
+
+msgid "Shu chorak"
+msgstr "Текущий квартал"
+
+msgid "Shu oy"
+msgstr "Текущий месяц"
+
+msgid "Shu oy (kunlar)"
+msgstr "Месяц по дням"
+
+msgid "Shu oy kunlar bo'yicha sotuv va to'lovlar"
+msgstr "Продажи и поступления по дням"
+
+msgid "Shu raqamli haridor bor bo'lsa, yangisi yaratilmaydi, o'sha tanlanadi."
+msgstr "Если клиент с таким номером уже есть, будет выбрана его карточка."
+
+msgid "Shu sotuv qarzi"
+msgstr "Долг по продаже"
+
+msgid "Shu sotuvdan qarz"
+msgstr "Долг по этой продаже"
+
+msgid "Shu yil"
+msgstr "Текущий год"
+
+msgid "Shu yil (oylar)"
+msgstr "Год по месяцам"
+
+msgid "Shu yil eng ko'p xarid qilganlar va qarzdorlar"
+msgstr "Крупнейшие клиенты и должники за год"
+
+msgid "Shu yil oylar bo'yicha sotuv va to'lovlar"
+msgstr "Продажи и поступления по месяцам"
+
+msgid "Simulyatsiya qayd etildi. Telegramga xabar yuborilmadi."
+msgstr "Действие записано в журнал симуляции. Сообщение в Telegram не отправлено."
+
+msgid "Sinov xabari"
+msgstr "Пробное сообщение"
+
+msgid "so'm"
+msgstr "сум"
+
+msgid "So'rov bajarilmadi."
+msgstr "Не удалось выполнить запрос."
+
+msgid "So'rov holati"
+msgstr "Статус заявки"
+
+msgid "So'rov ma'lumoti noto'g'ri."
+msgstr "Некорректные данные запроса."
+
+msgid "Son kiriting."
+msgstr "Введите число."
+
+msgid "Sotib olindi"
+msgstr "Закуплено"
+
+msgid "Sotib olingan"
+msgstr "Закуплено"
+
+msgid "Sotib olingan mahsulotlar"
+msgstr "Закупленные товары"
+
+msgid "Sotib olish"
+msgstr "Закупка"
+
+msgid "sotib olish"
+msgstr "закупка"
+
+msgid "Sotib olish #"
+msgstr "Закупка №"
+
+msgid "Sotib olish (F4)"
+msgstr "Закупка (F4)"
+
+msgid "Sotib olish (partiya)"
+msgstr "Партия закупки"
+
+msgid "Sotib olish hisob-kitobi"
+msgstr "Расчёт закупки"
+
+msgid "Sotib olish narxi"
+msgstr "Закупочная цена"
+
+msgid "Sotib olishlar"
+msgstr "Закупки"
+
+msgid "Sotilgan"
+msgstr "Продано"
+
+msgid "Sotilgan mahsulotlar"
+msgstr "Проданные товары"
+
+msgid "Sotilgan, %"
+msgstr "Продано, %"
+
+msgid "Sotilgan:"
+msgstr "Продано:"
+
+msgid "Sotish narxi"
+msgstr "Цена продажи"
+
+msgid "Sotish narxini o'zgartirish"
+msgstr "Изменить цену продажи"
+
+msgid "Sotuv"
+msgstr "Продажи"
+
+msgid "sotuv"
+msgstr "продажа"
+
+msgid "Sotuv hisob-kitobi"
+msgstr "Расчёт продажи"
+
+msgid "Sotuv miqdori"
+msgstr "Проданное количество"
+
+msgid "Sotuv qachon yakunlangan (ombordan chiqarilgan). Kunlik hisobot va bosh sahifa shu sanaga qaraydi."
+msgstr "Дата проведения продажи и списания со склада. Используется в отчётах и обзоре."
+
+msgid "Sotuv qoralamasi"
+msgstr "Черновик продажи"
+
+msgid "Sotuv va to'lovlar"
+msgstr "Продажи и поступления"
+
+msgid "Sotuv yakunlandi"
+msgstr "Продажа проведена"
+
+msgid "Sotuv, ombor va qarzlar — bitta joyda."
+msgstr "Продажи, склад и задолженность в одной системе."
+
+msgid "Sotuvchi"
+msgstr "Продавец"
+
+msgid "Sotuvda to'langan va haridor to'lovlari"
+msgstr "Оплата при продаже и платежи клиентов"
+
+msgid "Sotuvdan avtomatik"
+msgstr "Автоматически по продаже"
+
+msgid "Sotuvlar"
+msgstr "Продажи"
+
+msgid "Sotuvlar bo'yicha kelgan pul"
+msgstr "Оплачено по продажам"
+
+msgid "Sotuvni qaytarish"
+msgstr "Возврат продажи"
+
+msgid "Sotuvni qaytarish (yangi)"
+msgstr "Новый возврат продажи"
+
+msgid "Sotuvni qaytarishlar"
+msgstr "Возвраты продаж"
+
+msgid "Sotuvni yakunlash"
+msgstr "Провести продажу"
+
+msgid "Sotuvni yakunlash uchun haridorni tanlang"
+msgstr "Выберите клиента, чтобы провести продажу"
+
+msgid "Sotuvni yakunlash uchun haridorni tanlang."
+msgstr "Выберите клиента, чтобы провести продажу."
+
+msgid "Sozlamalar"
+msgstr "Настройки"
+
+msgid "Sozlamalar (Telegram)"
+msgstr "Настройки Telegram"
+
+msgid "Summa"
+msgstr "Сумма"
+
+msgid "Summa (so'm)"
+msgstr "Сумма (сум)"
+
+msgid "Summa 0 dan katta bo'lishi kerak."
+msgstr "Сумма должна быть больше нуля."
+
+msgid "Summa haridorning qarzidan ayrildi"
+msgstr "Сумма вычтена из долга клиента"
+
+msgid "Summa qarzdan oshmasligi kerak"
+msgstr "Сумма не может превышать задолженность"
+
+msgid "Summa qoldiq qarzdan (%(limit)s) oshmasligi kerak."
+msgstr "Сумма не может превышать остаток долга (%(limit)s)."
+
+msgid "Summa:"
+msgstr "Сумма:"
+
+msgid "Summani raqam bilan yozing."
+msgstr "Введите сумму числом."
+
+msgid "Summani tahrirlash"
+msgstr "Изменить сумму"
+
+msgid "Sun’iy ma’lumotlar asosida tuzilgan namunaviy hujjat."
+msgstr "Образец документа с вымышленными данными."
+
+msgid "ta"
+msgstr "шт."
+
+msgid "ta hujjat"
+msgstr "док."
+
+msgid "ta mahsulot"
+msgstr "товаров"
+
+msgid "ta mahsulot · sotish narxini jadvalning o'zida o'zgartirish mumkin"
+msgstr "товаров · цену продажи можно изменить в таблице"
+
+msgid "ta xabar · yangilari avval"
+msgstr "сообщений · сначала новые"
+
+msgid "ta yozuv · to'lovlar va qarz yozuvlari"
+msgstr "записей · платежи и долги"
+
+msgid "ta · eng ko'p qarzdorlar yuqorida"
+msgstr "· сначала клиенты с наибольшим долгом"
+
+msgid "ta · Ma'lumotnoma"
+msgstr "· Справочник"
+
+msgid "ta · narx va qoldiq"
+msgstr "· цена и остаток"
+
+msgid "ta)"
+msgstr "шт.)"
+
+msgid "ta, pulini qaytarish"
+msgstr "шт., сумма возврата"
+
+msgid "Tahrirlagan"
+msgstr "Изменил"
+
+msgid "Tahrirlangan"
+msgstr "Изменено"
+
+msgid "Tahrirlash"
+msgstr "Редактировать"
+
+msgid "Tanlangan qarz"
+msgstr "Выбранная задолженность"
+
+msgid "Tanlanmagan"
+msgstr "Не выбрано"
+
+msgid "tanlash"
+msgstr "выбрать"
+
+msgid "Tasdiqlang"
+msgstr "Подтверждение"
+
+msgid "tasdiqlangan"
+msgstr "подтверждено"
+
+msgid "Tashkilot qarzi"
+msgstr "Долг поставщикам"
+
+msgid "Tashkilot qarzi (shu xarid)"
+msgstr "Долг по этой закупке"
+
+msgid "Tashkilot to'lovini tahrirlash"
+msgstr "Изменить платёж поставщику"
+
+msgid "Tashkilot to'lovlari"
+msgstr "Платежи поставщикам"
+
+msgid "Tashkilotga to'lov"
+msgstr "Платёж поставщику"
+
+msgid "Tashkilotning qoldiq qarzi"
+msgstr "Остаток долга поставщику"
+
+msgid "Telefon"
+msgstr "Телефон"
+
+msgid "Telefon hali yuborilmagan"
+msgstr "Телефон ещё не отправлен"
+
+msgid "Telefon raqami mos kelgan so'rov birinchi turadi."
+msgstr "Заявка с совпадающим номером телефона показывается первой."
+
+msgid "telefon yo'q"
+msgstr "нет телефона"
+
+msgid "Telegram"
+msgstr "Telegram"
+
+msgid "Telegram bo'yicha filtr"
+msgstr "Фильтр по Telegram"
+
+msgid "Telegram bot"
+msgstr "Бот Telegram"
+
+msgid "Telegram hisob"
+msgstr "Аккаунт Telegram"
+
+msgid "Telegram hozir javob bermayapti — yuk xati navbatga qo'yildi, keyinroq yuboriladi."
+msgstr "Telegram временно недоступен. Накладная поставлена в очередь."
+
+msgid "Telegram orqali yuborish simulyatsiyasi"
+msgstr "Имитация отправки через Telegram"
+
+msgid "Telegram so'rovlar"
+msgstr "Заявки Telegram"
+
+msgid "Telegram xabarlar"
+msgstr "Сообщения Telegram"
+
+msgid "Telegram: bloklagan"
+msgstr "Telegram: заблокирован"
+
+msgid "Telegram: botni bloklagan"
+msgstr "Telegram: бот заблокирован"
+
+msgid "Telegram: ulangan"
+msgstr "Telegram: подключён"
+
+msgid "Telegram: ulanmagan"
+msgstr "Telegram: не подключён"
+
+msgid "Telegramga yuborish"
+msgstr "Отправить в Telegram"
+
+msgid "Tez sotuv"
+msgstr "Быстрая продажа"
+
+msgid "Tezkor filtr"
+msgstr "Быстрый фильтр"
+
+msgid "Tezkor qidiruv"
+msgstr "Быстрый поиск"
+
+msgid "Tizimdan chiqasizmi?"
+msgstr "Выйти из системы?"
+
+msgid "Tizimga kirish"
+msgstr "Вход в систему"
+
+msgid "Tizimga qayta kiring."
+msgstr "Войдите в систему снова."
+
+msgid "To'lanayotgan summa"
+msgstr "Сумма к оплате"
+
+msgid "To'langan"
+msgstr "Оплачено"
+
+msgid "To'langan ("
+msgstr "Оплачено ("
+
+msgid "To'langan summa"
+msgstr "Оплаченная сумма"
+
+msgid "To'langan summa buyurtma summasidan oshmasligi kerak."
+msgstr "Сумма оплаты не может превышать сумму заказа."
+
+msgid "To'langan summa jami summadan oshmasligi kerak"
+msgstr "Сумма оплаты не может превышать итог"
+
+msgid "To'langan, so'm"
+msgstr "Оплачено, сум"
+
+msgid "To'lash muddati"
+msgstr "Срок оплаты"
+
+msgid "To'liq"
+msgstr "Полностью"
+
+msgid "to'lov"
+msgstr "платёж"
+
+msgid "To'lov"
+msgstr "Платёж"
+
+msgid "To'lov holati"
+msgstr "Статус оплаты"
+
+msgid "To'lov muddati bugundan oldin tugagan sotuvlar"
+msgstr "Продажи с истёкшим сроком оплаты"
+
+msgid "To'lov qabul qilish"
+msgstr "Принять платёж"
+
+msgid "To'lov qabul qilish (F8)"
+msgstr "Принять платёж (F8)"
+
+msgid "To'lov qaysi buyurtma uchun ekanini tanlang yoki \"Eski qarz\"ni belgilang."
+msgstr "Выберите заказ или отметьте «Ранее возникший долг»."
+
+msgid "To'lov qaysi xarid uchun ekanini tanlang."
+msgstr "Выберите закупку, в счёт которой вносится платёж."
+
+msgid "To'lov qo'shildi"
+msgstr "Платёж добавлен"
+
+msgid "To'lov qo'shildi."
+msgstr "Платёж добавлен."
+
+msgid "To'lov usuli"
+msgstr "Способ оплаты"
+
+msgid "To'lov va qarz harakatlari · qo'lda qarz"
+msgstr "Платежи и движения по долгам"
+
+msgid "To'lov va qarz tarixi"
+msgstr "История платежей и задолженности"
+
+msgid "To'lovdan keyin qoladi"
+msgstr "Остаток после оплаты"
+
+msgid "To'lovni saqlash"
+msgstr "Сохранить платёж"
+
+msgid "To'lovni tahrirlash"
+msgstr "Изменить платёж"
+
+msgid "Topish"
+msgstr "Найти"
+
+msgid "Tozalash"
+msgstr "Очистить"
+
+msgid "To‘landi"
+msgstr "Оплачено"
+
+msgid "tugagan"
+msgstr "нет в наличии"
+
+msgid "Tugagan"
+msgstr "Нет в наличии"
+
+msgid "Tugash sanasi"
+msgstr "Конечная дата"
+
+msgid "Turi"
+msgstr "Тип"
+
+msgid "Tushum (sotuv), so'm"
+msgstr "Выручка от продаж, сум"
+
+msgid "Tushum, so'm"
+msgstr "Поступления, сум"
+
+msgid "Ulangan"
+msgstr "Подключён"
+
+msgid "Ulanmagan"
+msgstr "Не подключён"
+
+msgid "Ulash"
+msgstr "Подключить"
+
+msgid "Umumiy qarzdagi ulushi"
+msgstr "Доля общей задолженности"
+
+msgid "Umumiy qarzi"
+msgstr "Общая задолженность"
+
+msgid "Umumiy savdodagi ulushi"
+msgstr "Доля общего объёма продаж"
+
+msgid "Uzish"
+msgstr "Отключить"
+
+msgid "Vaqt"
+msgstr "Время"
+
+msgid "Verguldan keyin ko'pi bilan %(max)s ta raqam bo'lishi mumkin."
+msgstr "Не более %(max)s цифр после запятой."
+
+msgid "Verguldan oldin ko'pi bilan %(max)s ta raqam bo'lishi mumkin."
+msgstr "Не более %(max)s цифр до запятой."
+
+msgid "Xabar"
+msgstr "Сообщение"
+
+msgid "Xarid bo'yicha omborga kirgan miqdor. Kasr qiymat mumkin (masalan 2.5 metr)."
+msgstr "Количество, принятое на склад по закупке. Допустимы дробные значения."
+
+msgid "Xarid miqdori"
+msgstr "Количество закупки"
+
+msgid "Xarid qachon omborga kirim qilingan. Kunlik hisobot shu sanaga qaraydi."
+msgstr "Дата оприходования закупки. Используется в ежедневном отчёте."
+
+msgid "Xarid qaytarish #"
+msgstr "Возврат закупки №"
+
+msgid "Xarid qaytarishdan avtomatik"
+msgstr "Автоматически по возврату закупки"
+
+msgid "Xarid sarfi"
+msgstr "Расходы на закупки"
+
+msgid "Xarid summasi, so'm"
+msgstr "Сумма закупок, сум"
+
+msgid "Xariddan"
+msgstr "Из закупки"
+
+msgid "Xariddan avtomatik"
+msgstr "Автоматически по закупке"
+
+msgid "Xaridni qaytarish"
+msgstr "Возврат поставщику"
+
+msgid "Xaridni qaytarish (yangi)"
+msgstr "Новый возврат поставщику"
+
+msgid "Xaridni qaytarishlar"
+msgstr "Возвраты поставщикам"
+
+msgid "xato"
+msgstr "ошибка"
+
+msgid "Yakunlangan sana"
+msgstr "Дата проведения"
+
+msgid "Yakunlangan sotib olishlar"
+msgstr "Проведённые закупки"
+
+msgid "Yakunlangan sotuvlar"
+msgstr "Проведённые продажи"
+
+msgid "Yakunlanmagan"
+msgstr "Не проведено"
+
+msgid "Yakunlanmagan buyurtma bo'yicha qaytarish qilib bo'lmaydi."
+msgstr "Нельзя оформить возврат по непроведённому заказу."
+
+msgid "Yakunlanmagan buyurtmaga to'lov qabul qilinmaydi (buyurtma topilmadi yoki hali yakunlanmagan)."
+msgstr "Оплата доступна только для существующего и проведённого заказа."
+
+msgid "Yakunlanmagan buyurtmaga to'lov qabul qilinmaydi."
+msgstr "Нельзя принять оплату по непроведённому заказу."
+
+msgid "Yakunlanmagan xarid bo'yicha qaytarish qilib bo'lmaydi."
+msgstr "Нельзя оформить возврат по непроведённой закупке."
+
+msgid "Yakunlash"
+msgstr "Провести"
+
+msgid "Yangi"
+msgstr "Новый"
+
+msgid "Yangi haridor"
+msgstr "Новый клиент"
+
+msgid "Yangi kategoriya"
+msgstr "Новая категория"
+
+msgid "Yangi mahsulot"
+msgstr "Новый товар"
+
+msgid "Yangi narx (so'm)"
+msgstr "Новая цена (сум)"
+
+msgid "Yangi o'lchov birligi"
+msgstr "Новая единица измерения"
+
+msgid "Yangi qarz"
+msgstr "Новый долг"
+
+msgid "Yangi qaytarish"
+msgstr "Новый возврат"
+
+msgid "Yangi sotib olish"
+msgstr "Новая закупка"
+
+msgid "Yangi sotib olish (F4)"
+msgstr "Новая закупка (F4)"
+
+msgid "Yangi sotish narxi"
+msgstr "Новая цена продажи"
+
+msgid "Yangi sotuv"
+msgstr "Новая продажа"
+
+msgid "Yangi sotuv (F2)"
+msgstr "Новая продажа (F2)"
+
+msgid "Yangi to'lov"
+msgstr "Новый платёж"
+
+msgid "Yangilangan"
+msgstr "Обновлено"
+
+msgid "Yetkazib beruvchi"
+msgstr "Поставщик"
+
+msgid "Yetkazib beruvchi bo'yicha qidirish"
+msgstr "Поиск по поставщику"
+
+msgid "Yetkazib beruvchi qaytaradi"
+msgstr "Поставщик возвращает"
+
+msgid "Yetkazib beruvchi va to'lov"
+msgstr "Поставщик и оплата"
+
+msgid "Yetkazib beruvchi, to'lov"
+msgstr "Поставщик, оплата"
+
+msgid "Yetkazib beruvchiga qaysi sotib olish (partiya) uchun pul to'langanini yozing"
+msgstr "Укажите закупку, в счёт которой платите поставщику"
+
+msgid "Yetkazib beruvchiga qaytarilgan mahsulotlar · jami"
+msgstr "Товары, возвращённые поставщикам · всего"
+
+msgid "Yetkazib beruvchilarga sotib olishlar bo'yicha to'lovlar · jami"
+msgstr "Платежи поставщикам по закупкам · всего"
+
+msgid "Yetkazib beruvchilarga to'lanadigan"
+msgstr "К уплате поставщикам"
+
+msgid "yoki undan kam"
+msgstr "или меньше"
+
+msgid "Yopish"
+msgstr "Закрыть"
+
+msgid "yopish"
+msgstr "закрыть"
+
+msgid "You have been logged out."
+msgstr "Вы вышли из системы."
+
+msgid "Yuborildi"
+msgstr "Отправлено"
+
+msgid "Yuborilmadi"
+msgstr "Не отправлено"
+
+msgid "Yuk xati"
+msgstr "Накладная"
+
+msgid "Yuk xati (PDF)"
+msgstr "Накладная (PDF)"
+
+msgid "Yuk xati faqat yakunlangan sotuv uchun mavjud."
+msgstr "Накладная доступна для проведённых продаж."
+
+msgid "Yuk xati fayli topilmadi."
+msgstr "Файл накладной не найден."
+
+msgid "Yuk xati haridorga yuborildi."
+msgstr "Накладная отправлена клиенту."
+
+msgid "Yuk xati haridorning Telegramiga yuborildi"
+msgstr "Накладная отправлена клиенту в Telegram"
+
+msgid "Yuk xati navbatda: internet kelganda yuboriladi"
+msgstr "Накладная поставлена в очередь до восстановления связи"
+
+msgid "Yuk xati raqami"
+msgstr "Номер накладной"
+
+msgid "Yuk xati raqami bo'yicha qidirish"
+msgstr "Поиск по номеру накладной"
+
+msgid "Yuk xati raqami → qaytariladigan miqdor → sabab → qaytarishni yakunlash"
+msgstr "Номер накладной → количество → причина → провести возврат"
+
+msgid "Yuk xati raqami, masalan YX-12"
+msgstr "Номер накладной, например YX-12"
+
+msgid "Yuk xati yuborilmadi"
+msgstr "Накладная не отправлена"
+
+msgid "Yuk xati yuborish faqat yakunlangan buyurtmalar uchun."
+msgstr "Накладную можно отправить для проведённого заказа."
+
+msgid "Yuk xatini ochish"
+msgstr "Открыть накладную"
+
+msgid "Yuk xatini olish"
+msgstr "Скачать накладную"
+
+msgid "Yuk xatini olish (PDF)"
+msgstr "Скачать накладную (PDF)"
+
+msgid "Yuklanmoqda…"
+msgstr "Загрузка…"
+
+msgid "YX-0001"
+msgstr "YX-0001"
+
+msgid "Zahira qiymati"
+msgstr "Стоимость запасов"
+
+msgid "Zahira, so'm"
+msgstr "Запасы, сум"
+
+msgid "· qabul qilgan"
+msgstr "· принял"
+
+msgid "· qarz"
+msgstr "· долг"
+
+msgid "· qoldiq"
+msgstr "· остаток"
+
+msgid "· ro'yxatda"
+msgstr "· в списке"
+
+msgid "· sabab"
+msgstr "· причина"
+
+msgid "· sotuvchi"
+msgstr "· продавец"
+
+msgid "Русский"
+msgstr "Русский"
+
+msgid "→ miqdor →"
+msgstr "→ количество →"
+
+msgid "→ miqdor → narx →"
+msgstr "→ количество → цена →"
+
+msgid "✓ Mos keldi"
+msgstr "✓ Совпадение"
+
+msgid "Savdo dinamikasi"
+msgstr "Динамика продаж"
+
+msgid "30 kunlik savdo va pul tushumi"
+msgstr "Продажи и поступления за 30 дней"
+
+msgid "7 oylik savdo va pul tushumi"
+msgstr "Продажи и поступления за 7 месяцев"
+
+msgid "Ombordagi mahsulotlar"
+msgstr "Позиций на складе"
+
+msgid "Nazoratdagi ko‘rsatkichlar"
+msgstr "Требуют внимания"
+
+msgid "Yakunlanmagan sotuvlar"
+msgstr "Незавершённые продажи"
+
+msgid "Oxirgi operatsiyalar"
+msgstr "Последние операции"
+
+msgid "Operatsiya"
+msgstr "Операция"
+
+msgid "Xarid"
+msgstr "Закупка"
+
+msgid "Haridor to‘lovi"
+msgstr "Платёж клиента"
+
+msgid "Hali operatsiya yo‘q"
+msgstr "Операций пока нет"
+
+msgid "Ombor holati"
+msgstr "Состояние склада"
+
+#, python-format
+msgid "Qoldig‘i %(low_stock_limit)s yoki undan kam"
+msgstr "Остаток %(low_stock_limit)s или меньше"
+
+#, python-format
+msgid "Katalogdagi mahsulotlar: %(total)s"
+msgstr "Позиций в каталоге: %(total)s"
+
+#, python-format
+msgid "Ombordagi mahsulotlar: %(total)s"
+msgstr "Позиций на складе: %(total)s"
+
+msgid "Mahsulot yaratildi."
+msgstr "Товар создан."
+
+msgid "Mahsulot yangilandi."
+msgstr "Товар обновлён."
+
+msgid "Savdo hujjati"
+msgstr "Продажа"
+
+msgid "Rad etilgan"
+msgstr "Отклонённые"
+
+msgid "Bu mahsulot shu hujjatda allaqachon tanlangan."
+msgstr "Этот товар уже выбран в документе."
+
+msgid "Xaridni saqlab bo'lmadi: belgilangan maydonlarni tuzating."
+msgstr "Не удалось сохранить закупку. Исправьте выделенные поля."
+
+msgid "Sotuvni saqlab bo'lmadi: belgilangan maydonlarni tuzating."
+msgstr "Не удалось сохранить продажу. Исправьте выделенные поля."
+
+msgid "To'langan summa xarid summasidan oshmasligi kerak."
+msgstr "Сумма оплаты не может превышать сумму закупки."
+
+msgid "Hammasi saqlandi"
+msgstr "Закупка сохранена"
+
+msgid "To'lov yangilandi"
+msgstr "Платёж обновлён"
+
+msgid "Qarz qo'shildi"
+msgstr "Долг добавлен"
+
+msgid "Qarz o'chirildi"
+msgstr "Долг удалён"
+
+msgid "Bu yozuv avtomatik yaratilgan va tahrirlanmaydi. Uni asl hujjat orqali o'zgartiring."
+msgstr "Запись создана автоматически. Внесите изменения в исходном документе."
+
+msgid "Qaytarish yakunlandi"
+msgstr "Возврат проведён"
+
+msgid "Yakunlangan qaytarish hujjatini tahrirlab bo'lmaydi."
+msgstr "Проведённый возврат нельзя редактировать."
+
+msgid "Yakunlangan buyurtmani tahrirlab bo'lmaydi. O'zgartirish uchun qaytarish hujjatidan foydalaning."
+msgstr "Проведённую продажу нельзя редактировать. Для корректировки оформите возврат."
+
+msgid "Yakunlangan xaridni tahrirlab bo'lmaydi. O'zgartirish uchun qaytarish hujjatidan foydalaning."
+msgstr "Проведённую закупку нельзя редактировать. Для корректировки оформите возврат поставщику."
+
+msgid "Saqlandi"
+msgstr "Сохранено"
+
+msgid "Product category created successfully!"
+msgstr "Категория создана."
+
+msgid "Category updated successfully!"
+msgstr "Категория обновлена."
+
+msgid "Measurement category created successfully!"
+msgstr "Единица измерения создана."
+
+msgid "Measurement updated successfully!"
+msgstr "Единица измерения обновлена."
+
+msgid "So'rov rad etildi."
+msgstr "Заявка отклонена."
+
+msgid "Haridorni ro'yxatdan tanlang."
+msgstr "Выберите клиента из списка."
+
+msgid "Haridor hali botga ulanmagan."
+msgstr "Клиент пока не подключён к боту."
+
+msgid "Kompyuterda internet yo'q."
+msgstr "Нет подключения к интернету."
+
+msgid "Haridor botdan uzildi. Uning so'rovi \"Telegram so'rovlar\"ga qaytdi."
+msgstr "Клиент отключён от бота. Заявка вернулась в список Telegram."
+
+msgid "Haridor botga ulanmagan edi."
+msgstr "Клиент не был подключён к боту."
+
+msgid "So'rovni ro'yxatdan tanlang."
+msgstr "Выберите заявку из списка."
+
+msgid "Sinov xabari haridorga yuborildi."
+msgstr "Тестовое сообщение отправлено клиенту."
+
+msgid "Haridor botni bloklagan: xabar bormadi."
+msgstr "Клиент заблокировал бота. Сообщение не доставлено."
+
+msgid "Telegram xato qaytardi."
+msgstr "Telegram вернул ошибку."
+
+msgid "Haridor botga ulandi: {name}. Unga \"Siz … sifatida ulandingiz\" xabari yuboriladi."
+msgstr "Клиент {name} подключён к боту и получит подтверждение."
+
+#, python-format
+msgid "Diqqat: haridor balansida %(amount)s so'm ortiqcha to'lov qoldi."
+msgstr "Переплата на балансе клиента составляет %(amount)s сум."
+
+#, python-format
+msgid "Qaytarishni yakunlab bo'lmadi: %(errors)s"
+msgstr "Не удалось провести возврат: %(errors)s"
+
+msgid "So'rov topilmadi yoki allaqachon ko'rib chiqilgan. Sahifani yangilang."
+msgstr "Заявка не найдена или уже рассмотрена. Обновите страницу."
+
+msgid "Bu Telegram hisob do'kon xodimiga tegishli (Sozlamalar → Telegram). Haridorga ulab bo'lmaydi."
+msgstr "Этот аккаунт Telegram принадлежит сотруднику. Его нельзя привязать к клиенту."
+
+msgid "Bu Telegram hisob boshqa haridorga ulangan: {name}. Avval o'sha haridor sahifasida uzing."
+msgstr "Этот аккаунт Telegram уже привязан к клиенту {name}. Сначала отключите его в карточке клиента."
+
+msgid "Bu Telegram hisob allaqachon shu haridorga ulangan."
+msgstr "Этот аккаунт Telegram уже привязан к клиенту."
+
+msgid "Bu haridor boshqa Telegram hisobga ulangan ({old}). Almashtirasizmi?"
+msgstr "Клиент привязан к другому аккаунту Telegram ({old}). Заменить привязку?"
+
+msgid "Bu yozuv avtomatik yaratilgan va tahrirlanmaydi. Tuzatish uchun xarid qaytarish hujjati yoki yangi to'lovdan foydalaning."
+msgstr "Запись создана автоматически. Для корректировки оформите возврат поставщику или новый платёж."
+
+msgid "Bu yozuv avtomatik yaratilgan va tahrirlanmaydi. Tuzatish uchun qaytarish hujjati yoki yangi to'lovdan foydalaning."
+msgstr "Запись создана автоматически. Для корректировки оформите возврат или новый платёж."
+
+msgid "Bu raqamli buyurtma topilmadi."
+msgstr "Заказ с таким номером не найден."
+
+msgid "Qaytarishni saqlab bo'lmadi: belgilangan maydonlarni tuzating."
+msgstr "Не удалось сохранить возврат. Исправьте выделенные поля."
+
+msgid "Sahifa topilmadi"
+msgstr "Страница не найдена"
+
+msgid "Sahifani ochish uchun ruxsat yo‘q"
+msgstr "Доступ к странице ограничен"
+
+msgid "So‘rovni bajarib bo‘lmadi. Sahifani yangilab, qaytadan urinib ko‘ring."
+msgstr "Не удалось выполнить запрос. Обновите страницу и повторите попытку."
+
+msgid "Xizmat vaqtincha ishlamayapti"
+msgstr "Сервис временно недоступен"
+
+#, python-format
+msgid "%(label)s bo'yicha saralash"
+msgstr "Сортировать по столбцу «%(label)s»"
+
+msgid "Demo · boshlang‘ich qoldiq"
+msgstr "Демо · начальный остаток"
+
+msgid "Eski / qo'lda qo'shilgan qarz"
+msgstr "Старый или внесённый вручную долг"
+
+msgid "Qo‘shimcha amallar"
+msgstr "Дополнительные действия"
+
+msgid "Hujjat raqami"
+msgstr "Номер документа"
+
+msgid "Haridor / yetkazib beruvchi"
+msgstr "Клиент / поставщик"
+
+msgid "Eng kam qoldiqlar"
+msgstr "Наименьшие остатки"
+
+msgid "Ko‘proq mahsulot"
+msgstr "Ещё товары"
+
+msgid "Bugun qaytarilgan mahsulot turlari"
+msgstr "Товарных позиций возвращено сегодня"
+
+msgid "Qaytarish hujjatlari"
+msgstr "Документы возврата"
+
+msgid "Bugun qaytarilgan pul"
+msgstr "Денег возвращено сегодня"
+
+msgid "Jami buyurtmalar"
+msgstr "Всего заказов"
+
+msgid "Mobil to‘lov"
+msgstr "Мобильный платёж"

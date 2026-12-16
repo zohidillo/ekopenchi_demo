@@ -1,0 +1,108 @@
+{% extends "home.html" %}
+{% load i18n %}
+
+
+{% block title %}{% trans "Mahsulotlar" %}{% endblock %}
+
+{% block main %}
+    <main class="page">
+        <div class="page-head">
+            <div>
+                <h1 class="page-title">{% trans "Mahsulotlar" %}</h1>
+                <p class="page-sub">{% if erp_demo %}{% blocktrans with total=page_obj.paginator.count %}Katalogdagi mahsulotlar: {{ total }}{% endblocktrans %}{% else %}{% trans "Jami" %} {{ page_obj.paginator.count|default:0 }} {% trans "ta · narx va qoldiq" %} <a href="/document/warehouse/list" class="link link-primary">{% trans "Omborxona" %}</a>{% trans "da" %}{% endif %}</p>
+            </div>
+            <div class="page-actions">
+                {% if erp_demo %}<a href="/document/warehouse/list" class="btn btn-sm"><i class="bi bi-boxes" aria-hidden="true"></i> {% trans "Omborxona" %}</a>{% endif %}
+                <a href="/product/category/list" class="btn btn-sm btn-ghost"><i class="bi bi-tag"></i> {% trans "Kategoriyalar" %}</a>
+                <a href="/product/create" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg"></i> {% trans "Yangi mahsulot" %}</a>
+            </div>
+        </div>
+
+        <form novalidate method="get" class="toolbar" role="search">
+            <label class="input input-sm w-full sm:w-72 max-md:w-auto max-md:min-w-48 max-md:flex-1">
+                <i class="bi bi-search text-base-content/50"></i>
+                <input type="search" name="name" data-search class="grow" placeholder="{% trans "Mahsulot nomi" %}"
+                       value="{{ request.GET.name|default:'' }}" aria-label="{% trans "Mahsulot nomi" %}">
+                <kbd class="kbd kbd-xs">/</kbd>
+            </label>
+            <button type="button" class="btn md:hidden" data-sheet-open="product-filters" aria-expanded="false">
+                <i class="bi bi-funnel"></i> {% trans "Filtr" %} <span class="badge badge-sm badge-primary hidden" data-filter-count="product-filters"></span>
+            </button>
+            <div class="filter-sheet" id="product-filters" data-sheet tabindex="-1">
+            <div class="flex items-center justify-between md:hidden"><h2 class="font-semibold">{% trans "Filtr" %}</h2><button type="button" class="btn btn-ghost btn-square" data-sheet-close aria-label="{% trans "Yopish" %}"><i class="bi bi-x-lg"></i></button></div>
+            <label class="sr-only" for="{{ filter.form.category.id_for_label }}">{% trans "Kategoriya" %}</label>
+            <div class="w-full sm:w-56 [&_select]:select-sm">{{ filter.form.category }}</div>
+            <label class="sr-only" for="{{ filter.form.measurement.id_for_label }}">{% trans "O'lchov birligi" %}</label>
+            <div class="w-full sm:w-48 [&_select]:select-sm">{{ filter.form.measurement }}</div>
+            <button type="submit" class="btn btn-sm">{% trans "Qidirish" %}</button>
+            {% if request.GET %}
+                <a href="/product/list" class="btn btn-sm btn-ghost"><i class="bi bi-x-lg"></i> {% trans "Tozalash" %}</a>
+            {% endif %}
+            </div>
+        </form>
+
+        <div class="m-list">
+            {% for object in object_list %}
+                <a class="m-card m-card-main" href="/product/update/{{ object.id }}" aria-label="{% trans "Tahrirlash" %}: {{ object.name }}">
+                    <span class="m-card-row">
+                        <span class="m-card-title">{{ object.name }}</span>
+                        <i class="bi bi-pencil text-base-content/40"></i>
+                    </span>
+                    <span class="m-card-meta"><span class="badge badge-sm badge-ghost">{{ object.category.name|default:"—" }}</span> {% trans "ID" %} {{ object.id }}</span>
+                </a>
+            {% empty %}
+                <div class="m-card empty-state">
+                    <i class="bi bi-box"></i>
+                    {% if request.GET %}{% trans "Filtr bo'yicha mahsulot topilmadi." %}
+                        <a href="/product/list" class="btn btn-sm">{% trans "Filtrni tozalash" %}</a>
+                    {% else %}{% trans "Hali mahsulot yo'q." %}
+                        <a href="/product/create" class="btn btn-primary btn-sm mt-1"><i class="bi bi-plus-lg"></i> {% trans "Birinchi mahsulot" %}</a>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="table-wrap max-md:hidden">
+            <table class="table table-sm table-data">
+                <thead>
+                <tr>
+                    <th scope="col" class="num w-16">{% trans "ID" %}</th>
+                    <th scope="col">{% trans "Nomi" %}</th>
+                    <th scope="col">{% trans "Kategoriya" %}</th>
+                    {% if erp_demo %}<th scope="col">{% trans "O'lchov birligi" %}</th>{% endif %}
+                    <th scope="col" class="text-right">{% trans "Amallar" %}</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for object in object_list %}
+                    <tr>
+                        <td class="num cell-muted">{{ object.id }}</td>
+                        <td class="font-medium">{% if erp_demo %}<a class="erp-catalog-name" href="/product/update/{{ object.id }}"><i class="bi bi-box-seam" aria-hidden="true"></i>{{ object.name }}</a>{% else %}{{ object.name }}{% endif %}</td>
+                        <td><span class="badge badge-sm badge-ghost">{{ object.category.name|default:"—" }}</span></td>
+                        {% if erp_demo %}<td class="cell-muted">{{ object.measurement.name|default:"—" }}</td>{% endif %}
+                        <td>
+                            <div class="row-actions">
+                                <a href="/product/update/{{ object.id }}" class="btn btn-ghost btn-xs" title="{% trans "Tahrirlash" %}"><i class="bi bi-pencil"></i> {% trans "Tahrirlash" %}</a>
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="{% if erp_demo %}5{% else %}4{% endif %}">
+                            <div class="empty-state">
+                                <i class="bi bi-box"></i>
+                                {% if request.GET %}{% trans "Filtr bo'yicha mahsulot topilmadi." %}
+                                    <a href="/product/list" class="link link-primary">{% trans "Filtrni tozalash" %}</a>
+                                {% else %}{% trans "Hali mahsulot yo'q." %}
+                                    <a href="/product/create" class="btn btn-primary btn-sm mt-1"><i class="bi bi-plus-lg"></i> {% trans "Birinchi mahsulot" %}</a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include "widgets/pagination.html" %}
+    </main>
+{% endblock %}

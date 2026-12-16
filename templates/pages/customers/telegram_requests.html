@@ -1,0 +1,158 @@
+{% extends "home.html" %}
+{% load i18n %}
+
+{% load humanize custom_filters %}
+
+{% block title %}{% trans "Telegram so'rovlar" %}{% endblock %}
+
+{% block main %}
+    <main class="page">
+        <div class="breadcrumbs py-0 text-xs text-base-content/60" aria-label="{% trans "breadcrumb" %}">
+            <ul>
+                <li><a href="/home">{% trans "Bosh sahifa" %}</a></li>
+                <li><a href="/customers/list">{% trans "Haridorlar" %}</a></li>
+                <li aria-current="page">{% trans "Telegram so'rovlar" %}</li>
+            </ul>
+        </div>
+        <div class="page-head">
+            <div>
+                <h1 class="page-title">{% trans "Telegram so'rovlar" %}</h1>
+                <p class="page-sub">Botga /start bosgan, hali haridorga ulanmagan Telegram hisoblar. Ulangan haridor botda faqat o'z qarzi, xaridlari va to'lovlarini ko'radi.</p>
+            </div>
+            <div class="join" role="group" aria-label="{% trans "So'rov holati" %}">
+                {% for key, label, count in tabs %}
+                    <a href="?status={{ key }}" class="btn btn-sm join-item {% if status == key %}btn-active{% endif %}">{{ label }} <span class="badge badge-sm {% if key == 'pending' and count %}badge-primary{% else %}badge-ghost{% endif %}">{{ count }}</span></a>
+                {% endfor %}
+            </div>
+        </div>
+
+        {% if not can_manage %}
+            <div role="alert" class="alert alert-info alert-soft mb-4 py-2 text-sm">
+                <i class="bi bi-info-circle"></i><span>{% trans "Haridorni botga faqat administrator ulay oladi. Siz so'rovlarni ko'rishingiz mumkin." %}</span>
+            </div>
+        {% endif %}
+
+        {% if replace_prompt %}
+            <div role="alert" class="alert alert-warning alert-soft mb-4 flex flex-wrap items-center gap-3 text-sm">
+                <i class="bi bi-exclamation-triangle"></i>
+                <span class="min-w-0 flex-1 text-base-content"><b>{{ replace_prompt.customer.get_full_name }}</b>: {{ replace_prompt.message }} {% trans "Eski hisob botdan uziladi." %}</span>
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <input type="hidden" name="request_id" value="{{ replace_prompt.request_id }}">
+                    <input type="hidden" name="customer" value="{{ replace_prompt.customer.id }}">
+                    <input type="hidden" name="replace" value="1">
+                    <button type="submit" name="action" value="link" class="btn btn-sm btn-warning"
+                            data-confirm="{{ replace_prompt.customer.get_full_name }} yangi Telegram hisobga o'tkazilsinmi? Eski hisob botdan uziladi.">
+                        <i class="bi bi-arrow-left-right"></i> {% trans "Almashtirish" %}
+                    </button>
+                </form>
+                <a href="/customers/telegram-requests/" class="btn btn-sm btn-ghost">{% trans "Bekor qilish" %}</a>
+            </div>
+        {% endif %}
+
+        {% if rows %}
+            <div class="grid grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-3">
+                {% for row in rows %}
+                    <article class="panel flex flex-col" aria-labelledby="tg-request-{{ row.id }}">
+                        <div class="panel-body flex flex-1 flex-col gap-3">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="min-w-0">
+                                    <h2 class="truncate font-semibold" id="tg-request-{{ row.id }}">{{ row.tg_name|default:_("Ismsiz hisob") }}</h2>
+                                    <p class="truncate text-sm text-base-content/60">{% if row.tg_username %}@{{ row.tg_username }} · {% endif %}{% trans "ID" %} {{ row.chat_id }}</p>
+                                </div>
+                                <span class="shrink-0 text-xs text-base-content/60" title="{{ row.updated_at|date:'d.m.Y H:i' }}">{{ row.updated_at|time_ago_uz }}</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-sm">
+                                <i class="bi bi-telephone text-base-content/60"></i>
+                                {% if row.phone %}
+                                    <span class="font-medium">+{{ row.phone }}</span>
+                                    {% if row.phone_verified %}<span class="badge badge-sm badge-soft badge-success gap-1" title="{% trans "Raqam shu Telegram hisobning o'ziniki" %}"><i class="bi bi-check2"></i>{% trans "tasdiqlangan" %}</span>{% endif %}
+                                {% else %}
+                                    <span class="text-base-content/60">{% trans "Telefon hali yuborilmagan" %}</span>
+                                {% endif %}
+                            </div>
+                            {% if row.suggestion %}
+                                <div class="alert alert-success alert-soft py-2 text-sm">
+                                    <i class="bi bi-person-check"></i>
+                                    <span>{% trans "Mos keldi" %}: <a class="link font-medium" href="/customers/{{ row.suggestion.id }}">{{ row.suggestion.get_full_name }}</a> {% trans "· qarz" %} {{ row.suggestion.debt|floatformat:"0g" }}</span>
+                                </div>
+                            {% endif %}
+
+                            {% if can_manage and status == "pending" %}
+                                <form method="post" novalidate class="js-tg-link mt-auto flex flex-col gap-2">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="request_id" value="{{ row.id }}">
+                                    <label class="label" for="tg-customer-{{ row.id }}">{% trans "Qaysi haridor?" %}</label>
+                                    <div class="flex gap-2">
+                                        <div class="combo min-w-0 flex-1">
+                                            <input type="search" id="tg-customer-{{ row.id }}" class="js-tg-customer input input-sm w-full"
+                                                   placeholder="{% trans "Ism, familiya yoki telefon…" %}"
+                                                   value="{% if row.suggestion %}{{ row.suggestion.get_full_name }}{% endif %}">
+                                            <input type="hidden" name="customer" value="{% if row.suggestion %}{{ row.suggestion.id }}{% endif %}">
+                                        </div>
+                                        <button type="submit" name="action" value="link" class="btn btn-sm btn-primary"><i class="bi bi-link-45deg"></i> {% trans "Ulash" %}</button>
+                                    </div>
+                                </form>
+                                <form method="post" novalidate class="flex justify-end"
+                                      data-confirm="{{ row.tg_name|default:_('Bu hisob') }} so'rovi rad etilsinmi? U botga qayta /start bossa yana paydo bo'ladi.">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="request_id" value="{{ row.id }}">
+                                    <button type="submit" name="action" value="reject" class="btn btn-ghost btn-xs text-error"><i class="bi bi-x-lg"></i> {% trans "Rad etish" %}</button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <section class="panel">
+                <div class="empty-state py-10">
+                    <i class="bi bi-inbox"></i>
+                    {% if status == "pending" %}
+                        <p>Yangi so'rov yo'q. Haridor botga /start bosgandan keyin shu yerda paydo bo'ladi.</p>
+                        {% if bot_username %}
+                            <p class="text-sm">{% trans "Haridorga ayting: Telegramda" %} <b class="font-mono">{{ bot_username }}</b> ni ochib /start bossin va telefon raqamini yuborsin.</p>
+                        {% else %}
+                            <p class="text-sm">Haridorga do'kon botining nomini ayting (Sozlamalar → Telegram → "Tekshirish" ko'rsatadi).</p>
+                        {% endif %}
+                    {% else %}
+                        <p>{% trans "Rad etilgan so'rov yo'q." %}</p>
+                    {% endif %}
+                </div>
+            </section>
+        {% endif %}
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('form.js-tg-link').forEach(function (form) {
+                const search = form.querySelector('.js-tg-customer');
+                const hidden = form.querySelector('input[name=customer]');
+                Ekopen.combo(search, {
+                    minChars: 2,
+                    delay: 250,
+                    empty: gettext("Haridor topilmadi"),
+                    load: q => Ekopen.searchCustomers(q).then(rows => rows.slice(0, 30).map(c => ({
+                        id: c.id,
+                        label: c.name,
+                        meta: [c.phone, `${gettext("Qarz")}: ${Ekopen.fmt(c.debt, 0)}`].filter(Boolean).join(' · '),
+                    }))),
+                    onPick: item => {
+                        hidden.value = item.id;
+                        search.value = item.label;
+                        search.classList.remove('input-error');
+                    },
+                });
+                search.addEventListener('input', () => { hidden.value = ''; });
+                form.addEventListener('submit', function (e) {
+                    if (!hidden.value) {
+                        e.preventDefault();
+                        search.classList.add('input-error');
+                        search.focus();
+                        Ekopen.toast(gettext("Haridorni ro'yxatdan tanlang."), 'error');
+                    }
+                });
+            });
+        });
+    </script>
+{% endblock %}

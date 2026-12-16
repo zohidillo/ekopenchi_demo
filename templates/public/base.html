@@ -1,0 +1,107 @@
+<!doctype html>
+{% load static site_tags %}
+<html lang="uz">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="oklch(98.2% 0.006 85)" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="oklch(17% 0.03 275)" media="(prefers-color-scheme: dark)">
+    <script>var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("ekopenchi.theme");if(t=="light"||t=="dark")d.dataset.theme=t}catch(e){}</script>
+    <title>{% block title %}{{ site.page_title }}{% endblock %}</title>
+    <meta name="description" content="{% block description %}{{ site.page_description }}{% endblock %}">
+    <link rel="canonical" href="{{ canonical_url }}">
+    <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+    <meta property="og:site_name" content="{{ site.company_name }}">
+    <meta property="og:locale" content="uz_UZ">
+    <meta property="og:title" content="{% block og_title %}{{ site.page_title }}{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}{{ site.page_description }}{% endblock %}">
+    <meta property="og:url" content="{{ canonical_url }}">
+    {% if og_image %}
+        <meta property="og:image" content="{{ base_url }}{{ og_image.image_large.url }}">
+        <meta property="og:image:width" content="{{ og_image.width }}">
+        <meta property="og:image:height" content="{{ og_image.height }}">
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:image" content="{{ base_url }}{{ og_image.image_large.url }}">
+    {% else %}
+        <meta name="twitter:card" content="summary">
+    {% endif %}
+    <meta name="twitter:title" content="{% block twitter_title %}{{ site.page_title }}{% endblock %}">
+    <meta name="twitter:description" content="{{ site.page_description }}">
+    <link rel="icon" href="{% static 'public-favicon.svg' %}" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="{% static 'public-apple-touch-icon.png' %}">
+    <link rel="preload" href="{% static 'fonts/onest-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
+    {% block preload %}{% endblock %}
+    <link rel="stylesheet" href="{% static 'css/site.css' %}">
+    <script src="{% static 'js/site.js' %}" defer></script>
+    {% if json_ld %}<script type="application/ld+json">{{ json_ld|safe }}</script>{% endif %}
+</head>
+<body class="bg-paper text-ink antialiased">
+<a href="#main" class="skip-link">Asosiy qismga o'tish</a>
+<div class="scroll-progress" aria-hidden="true"></div>
+
+<header class="site-header glass" data-header>
+    <div class="wrap flex h-16 items-center gap-2 md:h-[4.5rem]">
+        <div class="mr-auto">{% include "public/partials/logo.html" %}</div>
+        <nav class="nav hidden items-center gap-1 lg:flex" aria-label="Bo'limlar">
+            {% include "public/partials/nav_links.html" %}
+        </nav>
+        {% if site.phone_1 %}
+            <a href="tel:{{ site.phone_1 }}" class="btn btn-flame btn-sm ml-2 hidden md:inline-flex">{% include "public/partials/icon.html" with name="phone" %}<span class="num">{{ site.phone_1|uz_phone }}</span></a>
+        {% endif %}
+        <button type="button" class="icon-btn lg:hidden" data-menu-toggle aria-controls="site-menu" aria-expanded="false" aria-label="Menyuni ochish">
+            {% include "public/partials/icon.html" with name="menu" %}
+        </button>
+    </div>
+</header>
+
+<div id="site-menu" class="menu-sheet" role="dialog" aria-modal="true" aria-label="Menyu" data-menu hidden>
+    <div class="flex h-16 items-center justify-between">
+        {% include "public/partials/logo.html" %}
+        <button type="button" class="icon-btn" data-menu-close aria-label="Menyuni yopish">{% include "public/partials/icon.html" with name="close" %}</button>
+    </div>
+    <nav class="grid" aria-label="Bo'limlar">{% include "public/partials/nav_links.html" %}</nav>
+    <div class="mt-auto">{% include "public/partials/contact_actions.html" %}</div>
+</div>
+
+<main id="main">
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="border-t border-line bg-card pb-28 md:pb-0">
+    <div class="wrap grid gap-10 py-12 md:grid-cols-[1.4fr_1fr_1fr] md:py-16">
+        <div class="grid content-start gap-3">
+            {% include "public/partials/logo.html" %}
+            {% if site.tagline %}<p class="max-w-sm text-muted">{{ site.tagline }}</p>{% endif %}
+            <div class="theme-switch mt-2 w-fit" role="radiogroup" aria-label="Rang rejimi" data-theme-switch hidden>
+                <label title="Avtomatik (qurilma bo'yicha)"><input type="radio" name="theme" value="auto" aria-label="Avtomatik">{% include "public/partials/icon.html" with name="auto" %}</label>
+                <label title="Yorug'"><input type="radio" name="theme" value="light" aria-label="Yorug'">{% include "public/partials/icon.html" with name="sun" %}</label>
+                <label title="Qorong'i"><input type="radio" name="theme" value="dark" aria-label="Qorong'i">{% include "public/partials/icon.html" with name="moon" %}</label>
+            </div>
+        </div>
+        <nav class="foot-links grid content-start gap-1" aria-label="Sayt bo'limlari">
+            <p class="label text-muted">Sayt</p>
+            {% include "public/partials/nav_links.html" %}
+        </nav>
+        <div class="grid content-start gap-1">
+            <p class="label text-muted">Aloqa</p>
+            {% for phone in site.phones %}<a class="contact-row num font-semibold" href="tel:{{ phone }}">{% include "public/partials/icon.html" with name="phone" %}<span>{{ phone|uz_phone }}</span></a>{% endfor %}
+            {% if site.telegram_username %}<a class="contact-row" href="{{ site.telegram_url }}" rel="noopener">{% include "public/partials/icon.html" with name="telegram" %}<span>@{{ site.telegram_username }}</span></a>{% endif %}
+            {% if site.address %}<p class="contact-row">{% include "public/partials/icon.html" with name="pin" %}<span>{{ site.address }}</span></p>{% endif %}
+        </div>
+    </div>
+    <div class="wrap border-t border-line py-5 text-sm text-muted">© {% now "Y" %} {{ site.company_name }}. Andijon.</div>
+</footer>
+
+{% block call_bar %}
+{% if site.phone_1 or site.telegram_username %}
+    <nav class="action-bar glass" aria-label="Tezkor aloqa" data-call-bar data-action-bar>
+        {% if site.phone_1 %}<a href="tel:{{ site.phone_1 }}" class="bg-flame text-on-flame">{% include "public/partials/icon.html" with name="phone" %}Qo'ng'iroq</a>{% endif %}
+        {% if site.calc_enabled %}<a href="/kalkulyator/" class="bg-brand text-on-indigo">{% include "public/partials/icon.html" with name="calc" %}Narx</a>{% endif %}
+        {% if site.telegram_username %}<a href="{{ site.telegram_url }}" class="text-brand" rel="noopener">{% include "public/partials/icon.html" with name="telegram" %}Telegram</a>{% endif %}
+    </nav>
+{% endif %}
+{% endblock %}
+{% block after %}{% endblock %}
+</body>
+</html>

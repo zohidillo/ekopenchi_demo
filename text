@@ -1,0 +1,20 @@
+boldi uni ham hal qildik order list men xoxlagandek bolibdi, endi order create qismini qilishimiz keark boladi birinchi orinda ong pastgi qismda plus tugmasi bolishi kerak button bu order create qismiga link boladi uni bossa order create qismiga otishi kerak bolaid, u yerda
+/api/mobile/orders/ shu manzilga post request borishi kerak
+{
+  "customer_id": 17,
+  "items": [
+    {
+      "product_id": 1,
+      "quantity": 1,
+      "price": 10
+    },
+
+    {
+      "product_id": 2,
+      "quantity": 3,
+      "price": 10
+    }  ],
+  "paid_amount": 0
+} bodyda shunaqa narsalar boradi.
+
+items listda kop item borishi mumkun.

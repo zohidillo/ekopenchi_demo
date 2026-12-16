@@ -1,0 +1,328 @@
+{% extends "home.html" %}
+{% load i18n %}
+
+{% load static %}
+{% load humanize %}
+
+{% block title %}{% if doc_purchase %}{% trans "Sotib olish #" %}{{ doc_purchase.id }}{% else %}{% trans "Yangi sotib olish" %}{% endif %}{% endblock %}
+
+{% block main %}
+    <main class="page{% if not doc_purchase or doc_purchase.status != 'completed' %} has-doc-sheet{% endif %}">
+        <div class="breadcrumbs py-0 text-xs text-base-content/60" aria-label="{% trans "breadcrumb" %}">
+            <ul>
+                <li><a href="/home">{% trans "Bosh sahifa" %}</a></li>
+                <li><a href="/document/purchase/list">{% trans "Sotib olishlar" %}</a></li>
+                <li aria-current="page">{% if doc_purchase %}#{{ doc_purchase.id }}{% else %}{% trans "Yangi sotib olish" %}{% endif %}</li>
+            </ul>
+        </div>
+
+        {% if doc_purchase and doc_purchase.status == "completed" %}
+            <div class="page-head">
+                <div>
+                    <h1 class="page-title flex flex-wrap items-center gap-2">
+                        {% trans "Sotib olish #" %}{{ doc_purchase.id }}
+                        {% include "widgets/doc_status_badge.html" with doc=doc_purchase %}
+                    </h1>
+                    <p class="page-sub">{{ doc_purchase.supplier|default:"Yetkazib beruvchi ko'rsatilmagan" }} · {{ doc_purchase.added_at|date:"d.m.Y H:i" }}</p>
+                </div>
+                <div class="page-actions">
+                    <a href="/payments/organization/create" class="btn btn-sm"><i class="bi bi-bank"></i> {% trans "Tashkilotga to'lov" %}</a>
+                    <a href="/document/purchase-return/create" class="btn btn-sm btn-ghost"><i class="bi bi-box-arrow-left"></i> {% trans "Qaytarish" %}</a>
+                    <a href="/document/purchase/create" class="btn btn-sm btn-primary"><i class="bi bi-bag-plus"></i> {% trans "Yangi sotib olish" %}</a>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 xl:grid-cols-3">
+                <section class="panel xl:col-span-2">
+                    <div class="panel-head"><h2 class="panel-title">{% trans "Sotib olingan mahsulotlar" %}</h2></div>
+                    <div class="overflow-x-auto">
+                        <table class="table table-sm table-data lines-stack">
+                            <thead>
+                            <tr>
+                                <th class="w-10">#</th>
+                                <th>{% trans "Mahsulot" %}</th>
+                                <th class="num">{% trans "Miqdor" %}</th>
+                                <th class="num">{% trans "Narx" %}</th>
+                                <th class="num">{% trans "Summa" %}</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {% for form in formset %}
+                                <tr class="item-line">
+                                    <td class="line-no cell-muted">{{ forloop.counter }}</td>
+                                    <td class="lc-prod">{{ form.instance.product.name|default:"—" }}
+                                        <span class="cell-muted text-xs">{{ form.instance.product.category.name|default:"" }}</span></td>
+                                    <td class="lc-qty num" data-label="{% trans "Miqdor" %}">{{ form.instance.quantity|floatformat:"-2" }}
+                                        <span class="cell-muted text-xs">{{ form.instance.product.measurement|default:"" }}</span></td>
+                                    <td class="lc-price num" data-label="{% trans "Narx" %}">{{ form.instance.purchase_price|floatformat:"2g" }}</td>
+                                    <td class="lc-sum num font-medium" data-label="{% trans "Summa:" %}">{{ form.instance.purchase_sum|floatformat:"2g" }}</td>
+                                </tr>
+                            {% empty %}
+                                <tr><td colspan="5"><div class="empty-state"><i class="bi bi-box"></i>{% trans "Mahsulot yo'q" %}</div></td></tr>
+                            {% endfor %}
+                            </tbody>
+                            <tfoot>
+                            <tr>
+                                <td colspan="4" class="text-right">{% trans "Jami" %}</td>
+                                <td class="num">{{ doc_purchase.total_purchase_sum|floatformat:"2g" }}</td>
+                            </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </section>
+
+                <aside class="flex flex-col gap-4 max-md:order-first">
+                    <section class="panel panel-body">
+                        <h2 class="section-label">{% trans "Hisob-kitob" %}</h2>
+                        <div class="summary-row"><span>{% trans "Jami summa" %}</span><span class="num">{{ doc_purchase.total_purchase_sum|floatformat:"2g" }}</span></div>
+                        <div class="summary-row"><span>{% trans "To'langan" %}</span><span class="num text-success">{{ doc_purchase.paid_amount|floatformat:"2g" }}</span></div>
+                        <div class="summary-total"><span>{% trans "Qarz" %}</span><span class="num {% if doc_purchase.remaining_balance > 0 %}text-error{% endif %}">{{ doc_purchase.remaining_balance|floatformat:"2g" }}</span></div>
+                    </section>
+                    <section class="panel panel-body text-sm text-base-content/70">
+                        <div class="summary-row"><span>{% trans "Qabul qiluvchi" %}</span><span>{{ doc_purchase.created_by|default:"—" }}</span></div>
+                        <div class="summary-row"><span>{% trans "Sotib olingan" %}</span><span>{{ doc_purchase.added_at|date:"d.m.Y H:i" }}</span></div>
+                        <div class="summary-row"><span>{% trans "Tahrirlagan" %}</span><span>{{ doc_purchase.modified_by|default:"—" }}</span></div>
+                        <div class="summary-row"><span>{% trans "Yangilangan" %}</span><span>{{ doc_purchase.updated_at|date:"d.m.Y H:i" }}</span></div>
+                    </section>
+                </aside>
+            </div>
+
+        {% else %}
+            <div class="page-head">
+                <div>
+                    <h1 class="page-title flex flex-wrap items-center gap-2">
+                        {% if doc_purchase %}{% trans "Sotib olish #" %}{{ doc_purchase.id }}
+                            {% include "widgets/doc_status_badge.html" with doc=doc_purchase %}
+                        {% else %}{% trans "Yangi sotib olish" %}{% endif %}
+                    </h1>
+                    <p class="page-sub max-sm:hidden">{% trans "Mahsulot nomini yozing →" %} <kbd class="kbd kbd-xs">Enter</kbd> {% trans "→ miqdor → narx →" %} <kbd class="kbd kbd-xs">Enter</kbd> {% trans "keyingi qator" %}</p>
+                </div>
+            </div>
+
+            <form method="POST" novalidate id="purchase-form" data-dirty-guard>
+                {% csrf_token %}
+                <input type="hidden" name="id" value="{{ doc_purchase.id|default:'' }}">
+                {{ formset.management_form }}
+                {% include "widgets/form_errors.html" with form=doc_purchase_form formset=formset %}
+
+                <div class="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]{% if erp_demo %} erp-document-workspace{% endif %}">
+                    <section class="panel min-w-0">
+                        <div class="panel-head">
+                            <h2 class="panel-title">{% trans "Mahsulotlar" %} <span class="badge badge-sm badge-ghost" data-lines-count>0</span></h2>
+                            <span class="text-xs text-base-content/55 max-sm:hidden"><kbd class="kbd kbd-xs">Ctrl</kbd>+<kbd class="kbd kbd-xs">{% trans "Del" %}</kbd> {% trans "qatorni o'chiradi" %}</span>
+                        </div>
+                        <div class="overflow-x-auto max-md:overflow-visible lg:overflow-visible">
+                            <table class="table table-sm table-data line-table lines-stack" data-lines data-kind="product"
+                                   data-source="/api/products/list/" data-prefix="form" data-price-field="purchase_price" data-autostart>
+                                <thead>
+                                <tr>
+                                    <th class="w-8">#</th>
+                                    <th class="min-w-72">{% trans "Mahsulot" %}</th>
+                                    <th class="num w-32">{% trans "Miqdor" %}</th>
+                                    <th class="num w-40">{% trans "Sotib olish narxi" %}</th>
+                                    <th class="num w-36">{% trans "Summa" %}</th>
+                                    <th class="w-10"><span class="sr-only">{% trans "O'chirish" %}</span></th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {% for form in formset %}
+                                    {% with pr=form.instance.product %}
+                                    <tr class="line" data-index="{{ forloop.counter0 }}" {% if form.DELETE.value %}hidden{% endif %}>
+                                        <td class="line-no cell-muted">{{ forloop.counter }}</td>
+                                        <td class="lc-prod">
+                                            {{ form.id }}
+                                            {% if form.DELETE.value %}<input type="hidden" name="form-{{ forloop.counter0 }}-DELETE" value="on">{% endif %}
+                                            <div class="combo">
+                                                <input type="text" class="line-search input input-sm w-full {% if form.product.errors %}input-error{% endif %}"
+                                                       aria-label="{% trans "Mahsulot" %}" placeholder="{% trans "Mahsulot nomi yoki kategoriya…" %}"
+                                                       value="{% if pr %}{% if pr.category %}{{ pr.category.name }} | {% endif %}{{ pr.name }}{% endif %}">
+                                                <input type="hidden" class="line-product" name="form-{{ forloop.counter0 }}-product"
+                                                       value="{{ form.product.value|default_if_none:'' }}" data-price="" data-stock="">
+                                            </div>
+                                            <p class="line-error field-error {% if not form.errors %}hidden{% endif %}" {% if form.errors %}data-server="1"{% endif %}>{% for field, errors in form.errors.items %}{{ errors|join:" " }} {% endfor %}</p>
+                                        </td>
+                                        <td class="lc-qty" data-label="{% trans "Miqdor" %}"><div class="qty-step"><button type="button" class="btn btn-square" data-step="-1" aria-label="{% trans "Miqdorni kamaytirish" %}"><i class="bi bi-dash-lg"></i></button><input type="number" name="form-{{ forloop.counter0 }}-quantity" aria-label="{% trans "Miqdor" %}" inputmode="decimal"
+                                                   class="line-qty input input-sm w-full text-right {% if form.quantity.errors %}input-error{% endif %}" step="0.01" min="0"
+                                                   value="{{ form.quantity.value|default_if_none:''|stringformat:'s' }}"><button type="button" class="btn btn-square" data-step="1" aria-label="{% trans "Miqdorni ko'paytirish" %}"><i class="bi bi-plus-lg"></i></button></div></td>
+                                        <td class="lc-price" data-label="{% trans "Sotib olish narxi" %}"><input type="number" name="form-{{ forloop.counter0 }}-purchase_price" aria-label="{% trans "Sotib olish narxi" %}" inputmode="decimal"
+                                                   class="line-price input input-sm w-full text-right {% if form.purchase_price.errors %}input-error{% endif %}" step="0.01" min="0"
+                                                   value="{{ form.purchase_price.value|default_if_none:''|stringformat:'s' }}"></td>
+                                        <td class="line-sum lc-sum num font-medium" data-label="{% trans "Jami:" %}">—</td>
+                                        <td class="lc-del"><button type="button" class="line-remove btn btn-ghost btn-xs btn-square" aria-label="{% trans "Qatorni o'chirish" %}" title="{% trans "Qatorni o'chirish (Ctrl+Del)" %}"><i class="bi bi-trash"></i></button></td>
+                                    </tr>
+                                    {% endwith %}
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 border-t border-base-300 px-4 py-2 max-md:flex-col max-md:items-stretch">
+                            <button type="button" id="add-more" class="btn btn-sm btn-ghost text-primary max-md:btn-outline">
+                                <i class="bi bi-plus-lg"></i> <span class="md:hidden">{% trans "Mahsulot qo'shish" %}</span><span class="max-md:hidden">{% trans "Qator qo'shish" %}</span>
+                            </button>
+                            <span class="text-sm">{% trans "Jami" %}: <b class="tabular-nums" data-lines-total>0.00</b> <span class="text-base-content/55">{% trans "so'm" %}</span></span>
+                        </div>
+                    </section>
+
+                    <aside class="panel doc-sheet xl:sticky xl:top-16" id="purchase-summary" data-sheet aria-label="{% trans "Sotib olish hisob-kitobi" %}">
+                        <div class="panel-body flex flex-col gap-4">
+                            <div class="sheet-head">{% if doc_purchase %}{% trans "Yetkazib beruvchi va to'lov" %}{% else %}{% trans "Yetkazib beruvchi" %}{% endif %} <button type="button" class="btn btn-ghost btn-square" data-sheet-close aria-label="{% trans "Yopish" %}"><i class="bi bi-x-lg"></i></button></div>
+                            <div class="field">
+                                <label for="id_supplier" class="label">{% trans "Yetkazib beruvchi" %}</label>
+                                <input type="text" name="supplier" id="id_supplier" class="input input-sm w-full {% if doc_purchase_form.supplier.errors %}input-error{% endif %}"
+                                       placeholder="{% trans "Firma yoki shaxs nomi" %}" value="{{ doc_purchase_form.supplier.value|default_if_none:'' }}">
+                                {% for error in doc_purchase_form.supplier.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                            </div>
+
+                            <div class="rounded-box bg-base-200 p-3">
+                                <div class="summary-row"><span>{% trans "Mahsulotlar" %}</span><span class="num" data-lines-count>0</span></div>
+                                <div class="summary-total"><span>{% trans "Jami" %}</span><span class="num"><span data-lines-total>0.00</span> <span class="money-suffix">{% trans "so'm" %}</span></span></div>
+                            </div>
+
+                            {% if doc_purchase %}
+                                <div class="field">
+                                    <label for="id_paid_amount" class="label">{% trans "To'langan summa" %}</label>
+                                    <div class="join w-full">
+                                        <input type="number" name="paid_amount" id="id_paid_amount" step="0.01" min="0"
+                                               class="input input-sm join-item w-full text-right {% if doc_purchase_form.paid_amount.errors %}input-error{% endif %}" placeholder="0.00"
+                                               value="{% if doc_purchase_form.paid_amount.value %}{{ doc_purchase_form.paid_amount.value|stringformat:'s' }}{% endif %}">
+                                        <button type="button" id="fill_full_amount" class="btn btn-sm join-item" title="{% trans "Jami summani to'liq to'lash" %}">{% trans "To'liq" %}</button>
+                                    </div>
+                                    <p class="field-error hidden" id="paid-error">{% trans "To'langan summa jami summadan oshmasligi kerak" %}</p>
+                                    {% for error in doc_purchase_form.paid_amount.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                                </div>
+                                <div class="rounded-box border border-base-300 p-3 text-sm">
+                                    <div class="summary-row"><span>{% trans "Tashkilot qarzi (shu xarid)" %}</span><span class="num font-semibold" id="debt-now">0.00</span></div>
+                                </div>
+
+                                <div class="sheet-foot flex flex-col gap-2">
+                                    {% include "pages/documents/purchase/sheet_open_row.html" %}
+                                    <button type="button" class="sheet-toggle" data-sheet-open="purchase-summary" aria-expanded="false" aria-controls="purchase-summary">
+                                    <span class="font-semibold tabular-nums">{% trans "Jami" %} <span data-lines-total>0.00</span> {% trans "so'm" %}</span>
+                                    <span class="text-base-content/72"><span data-lines-count>0</span> {% trans "ta mahsulot" %} <i class="bi bi-chevron-up"></i></span>
+                                </button>
+                                    <button type="submit" name="status" value="completed" class="btn btn-primary w-full" id="complete-purchase">
+                                        <i class="bi bi-box-arrow-in-down"></i> <span class="max-md:hidden">{% trans "Omborga kirim qilish" %}</span><span class="md:hidden">{% trans "Kirim qilish" %}</span>
+                                    </button>
+                                    <button type="submit" name="status" value="pending" class="btn btn-sm btn-ghost w-full sheet-only" title="{% trans "Omborga yozilmaydi, keyin davom ettirish mumkin" %}">
+                                        <i class="bi bi-floppy"></i> {% trans "Saqlash (kutilmoqda)" %}
+                                    </button>
+                                </div>
+                            {% else %}
+                                <p class="field-hint">{% trans "Saqlangandan keyin to'langan summani kiritib, mahsulotlarni omborga kirim qilasiz." %}</p>
+                                {% for error in doc_purchase_form.paid_amount.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                                <div class="sheet-foot flex flex-col gap-2">
+                                    {% include "pages/documents/purchase/sheet_open_row.html" %}
+                                    <button type="button" class="sheet-toggle" data-sheet-open="purchase-summary" aria-expanded="false" aria-controls="purchase-summary">
+                                    <span class="font-semibold tabular-nums">{% trans "Jami" %} <span data-lines-total>0.00</span> {% trans "so'm" %}</span>
+                                    <span class="text-base-content/72"><span data-lines-count>0</span> {% trans "ta mahsulot" %} <i class="bi bi-chevron-up"></i></span>
+                                </button>
+                                    <button type="submit" class="btn btn-primary w-full">
+                                        <i class="bi bi-floppy"></i> <span class="max-md:hidden">{% trans "Saqlash va davom etish" %}</span><span class="md:hidden">{% trans "Saqlash" %}</span>
+                                    </button>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </aside>
+                </div>
+            </form>
+
+            <template data-line-template>
+                <tr class="line" data-index="__i__">
+                    <td class="line-no cell-muted"></td>
+                    <td class="lc-prod">
+                        <div class="combo">
+                            <input type="text" class="line-search input input-sm w-full" aria-label="{% trans "Mahsulot" %}" placeholder="{% trans "Mahsulot nomi yoki kategoriya…" %}">
+                            <input type="hidden" class="line-product" name="form-__i__-product" value="" data-price="" data-stock="">
+                        </div>
+                        <p class="line-error field-error hidden"></p>
+                    </td>
+                    <td class="lc-qty" data-label="{% trans "Miqdor" %}"><div class="qty-step"><button type="button" class="btn btn-square" data-step="-1" aria-label="{% trans "Miqdorni kamaytirish" %}"><i class="bi bi-dash-lg"></i></button><input type="number" name="form-__i__-quantity" aria-label="{% trans "Miqdor" %}" inputmode="decimal" class="line-qty input input-sm w-full text-right" step="0.01" min="0" value=""><button type="button" class="btn btn-square" data-step="1" aria-label="{% trans "Miqdorni ko'paytirish" %}"><i class="bi bi-plus-lg"></i></button></div></td>
+                    <td class="lc-price" data-label="{% trans "Sotib olish narxi" %}"><input type="number" name="form-__i__-purchase_price" aria-label="{% trans "Sotib olish narxi" %}" inputmode="decimal" class="line-price input input-sm w-full text-right" step="0.01" min="0" value=""></td>
+                    <td class="line-sum lc-sum num font-medium" data-label="{% trans "Jami:" %}">—</td>
+                    <td class="lc-del"><button type="button" class="line-remove btn btn-ghost btn-xs btn-square" aria-label="{% trans "Qatorni o'chirish" %}" title="{% trans "Qatorni o'chirish (Ctrl+Del)" %}"><i class="bi bi-trash"></i></button></td>
+                </tr>
+            </template>
+        {% endif %}
+    </main>
+
+    {% if not doc_purchase or doc_purchase.status != "completed" %}
+        <script src="{% static 'js/doc-lines.js' %}" defer></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const form = document.getElementById('purchase-form');
+                const table = form.querySelector('table[data-lines]');
+                const paid = document.getElementById('id_paid_amount');
+                let total = 0;
+
+                function refreshSummary() {
+                    if (!paid) return;
+                    const paidValue = Ekopen.parse(paid.value);
+                    const over = paidValue > total + 0.001;
+                    paid.classList.toggle('input-error', over);
+                    document.getElementById('paid-error').classList.toggle('hidden', !over);
+                    const debt = Math.max(total - paidValue, 0);
+                    const debtNow = document.getElementById('debt-now');
+                    debtNow.textContent = Ekopen.fmt(debt);
+                    debtNow.classList.toggle('text-error', debt > 0);
+                }
+
+                table.addEventListener('lines:change', function (e) {
+                    total = e.detail.total;
+                    refreshSummary();
+                });
+
+                if (paid) {
+                    paid.addEventListener('input', refreshSummary);
+                    document.getElementById('fill_full_amount').addEventListener('click', function () {
+                        paid.value = total.toFixed(2);
+                        form.dataset.dirty = '1';
+                        refreshSummary();
+                    });
+                }
+
+                // phones: the closed bar shows the supplier typed in the sheet
+                const supplierStatus = form.querySelector('[data-sheet-status]');
+                const supplierInput = document.getElementById('id_supplier');
+                supplierInput.addEventListener('input', function () {
+                    const name = supplierInput.value.trim();
+                    supplierStatus.innerHTML = name ? `<b>${Ekopen.escape(name)}</b>`
+                        : '<span class="text-base-content/72">Kiritilmagan</span>';
+                });
+
+                // runs after the line checks of doc-lines.js (registered earlier)
+                form.addEventListener('submit', function (e) {
+                    if (!paid) return;
+                    if (!paid.value) paid.value = '0';
+                    if (Ekopen.parse(paid.value) > total + 0.001) {
+                        e.preventDefault();
+                        Ekopen.revealField(paid);
+                        paid.focus();
+                        Ekopen.toast(gettext("To'langan summa jami summadan oshmasligi kerak"), 'error');
+                        return;
+                    }
+                    const button = Ekopen.submitter(e);
+                    const completing = !!button && button.value === 'completed';
+                    if (completing && form.dataset.confirmedPurchase !== '1') {
+                        e.preventDefault();
+                        Ekopen.confirm(
+                            `Jami ${Ekopen.fmt(total)} so'm, to'landi ${Ekopen.fmt(paid.value)}. ` +
+                            gettext("Mahsulotlar omborga qo'shiladi, keyin bu hujjatni tahrirlab bo'lmaydi."),
+                            {ok: 'Kirim qilish', danger: false}
+                        ).then(yes => {
+                            if (!yes) return;
+                            form.dataset.confirmedPurchase = '1';
+                            Ekopen.submit(form, button);
+                        });
+                    }
+                });
+
+                const supplier = document.getElementById('id_supplier');
+                // after a server-side error the first marked field gets the cursor
+                const first = form.querySelector('.input-error')
+                    || (supplier && !supplier.value ? supplier : (paid || form.querySelector('.line-search')));
+                if (first) first.focus();
+                refreshSummary();
+            });
+        </script>
+    {% endif %}
+{% endblock %}

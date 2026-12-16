@@ -1,0 +1,22 @@
+{% load i18n %}
+<div id="toast-root" class="toast toast-top toast-end z-[100] w-full max-w-md" aria-live="polite">
+    {% for message in messages %}
+        {% if 'alert-danger' in message.tags or 'error' in message.tags %}
+            <div role="alert" class="alert alert-error items-start py-2.5 text-sm shadow-lg" data-autodismiss="12000">
+                <i class="bi bi-x-circle mt-0.5"></i>
+        {% elif 'alert-warning' in message.tags or 'warning' in message.tags %}
+            <div role="alert" class="alert alert-warning items-start py-2.5 text-sm shadow-lg" data-autodismiss="9000">
+                <i class="bi bi-exclamation-triangle mt-0.5"></i>
+        {% elif 'alert-success' in message.tags or 'success' in message.tags %}
+            <div role="status" class="alert alert-success items-start py-2.5 text-sm shadow-lg" data-autodismiss="5000">
+                <i class="bi bi-check-circle mt-0.5"></i>
+        {% else %}
+            <div role="status" class="alert alert-info items-start py-2.5 text-sm shadow-lg" data-autodismiss="6000">
+                <i class="bi bi-info-circle mt-0.5"></i>
+        {% endif %}
+                <p class="flex-1">{{ message }}</p>
+                <button type="button" class="btn btn-ghost btn-xs btn-circle" aria-label="{% trans "Yopish" %}"
+                        onclick="this.closest('[role]').remove()">✕</button>
+            </div>
+    {% endfor %}
+</div>

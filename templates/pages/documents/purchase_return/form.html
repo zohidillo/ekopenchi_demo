@@ -1,0 +1,361 @@
+{% extends "home.html" %}
+{% load i18n %}
+
+{% load static %}
+{% load humanize %}
+
+{% block title %}{% if doc_purchase_return %}{% trans "Xarid qaytarish #" %}{{ doc_purchase_return.id }}{% else %}{% trans "Xaridni qaytarish" %}{% endif %}{% endblock %}
+
+{% block main %}
+    <main class="page">
+        <div class="breadcrumbs py-0 text-xs text-base-content/60" aria-label="{% trans "breadcrumb" %}">
+            <ul>
+                <li><a href="/home">{% trans "Bosh sahifa" %}</a></li>
+                <li><a href="/document/purchase-return/list">{% trans "Xaridni qaytarish" %}</a></li>
+                <li aria-current="page">{% if doc_purchase_return %}#{{ doc_purchase_return.id }}{% else %}{% trans "Yangi" %}{% endif %}</li>
+            </ul>
+        </div>
+
+        {% if doc_purchase_return and doc_purchase_return.status == "completed" %}
+            <div class="page-head">
+                <div>
+                    <h1 class="page-title flex flex-wrap items-center gap-2">
+                        {% trans "Xarid qaytarish #" %}{{ doc_purchase_return.id }}
+                        {% include "widgets/doc_status_badge.html" with doc=doc_purchase_return %}
+                    </h1>
+                    <p class="page-sub">{% trans "Partiya" %}: {{ doc_purchase_return.doc_purchase|default:"—" }} {% trans "· sabab" %}: {{ doc_purchase_return.get_reason|default:"—" }}</p>
+                </div>
+                <div class="page-actions">
+                    <a href="/document/purchase-return/create" class="btn btn-sm btn-primary"><i class="bi bi-box-arrow-left"></i> {% trans "Yangi qaytarish" %}</a>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 xl:grid-cols-3">
+                <section class="panel xl:col-span-2">
+                    <div class="panel-head"><h2 class="panel-title">{% trans "Qaytarilgan mahsulotlar" %}</h2></div>
+                    <div class="overflow-x-auto">
+                        <table class="table table-sm table-data">
+                            <thead>
+                            <tr>
+                                <th class="w-10">#</th>
+                                <th>{% trans "Mahsulot" %}</th>
+                                <th class="num">{% trans "Miqdor" %}</th>
+                                <th class="num">{% trans "Narx" %}</th>
+                                <th class="num">{% trans "Summa" %}</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {% for form in formset %}
+                                <tr>
+                                    <td class="cell-muted">{{ forloop.counter }}</td>
+                                    <td>{{ form.instance.product.name|default:"—" }}
+                                        <span class="cell-muted text-xs">{{ form.instance.product.category.name|default:"" }}</span></td>
+                                    <td class="num">{{ form.instance.quantity|floatformat:"-2" }}</td>
+                                    <td class="num">{{ form.instance.purchase_price|floatformat:"2g" }}</td>
+                                    <td class="num font-medium">{{ form.instance.purchase_sum|floatformat:"2g" }}</td>
+                                </tr>
+                            {% empty %}
+                                <tr><td colspan="5"><div class="empty-state"><i class="bi bi-box"></i>{% trans "Mahsulot yo'q" %}</div></td></tr>
+                            {% endfor %}
+                            </tbody>
+                            <tfoot>
+                            <tr>
+                                <td colspan="4" class="text-right">{% trans "Jami" %}</td>
+                                <td class="num">{{ doc_purchase_return.total_purchase_sum|floatformat:"2g" }}</td>
+                            </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </section>
+                {% include "pages/documents/purchase_return/summary.html" %}
+            </div>
+
+        {% else %}
+            <div class="page-head">
+                <div>
+                    <h1 class="page-title flex flex-wrap items-center gap-2">
+                        {% if doc_purchase_return %}{% trans "Xarid qaytarish #" %}{{ doc_purchase_return.id }}
+                            {% include "widgets/doc_status_badge.html" with doc=doc_purchase_return %}
+                        {% else %}{% trans "Xaridni qaytarish" %}{% endif %}
+                    </h1>
+                    <p class="page-sub">{% if doc_purchase_return %}{% trans "Miqdorlarni tekshiring va qaytarishni yakunlang" %}{% else %}{% trans "Partiyani tanlang → mahsulot va miqdorni kiriting" %}{% endif %}</p>
+                </div>
+            </div>
+
+            <form method="POST" novalidate id="purchase-return-form" data-dirty-guard>
+                {% csrf_token %}
+                <input type="hidden" name="id" value="{{ doc_purchase_return.id|default:'' }}">
+                {{ formset.management_form }}
+
+                <div class="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]">
+                    <section class="panel">
+                        <div class="panel-head">
+                            <h2 class="panel-title">{% trans "Qaytarilayotgan mahsulotlar" %}</h2>
+                            {% if doc_purchase_return_form.non_field_errors %}<p class="field-error">{{ doc_purchase_return_form.non_field_errors|join:" " }}</p>{% endif %}
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="table table-sm table-data line-table" id="return-lines">
+                                <thead>
+                                <tr>
+                                    <th class="w-8">#</th>
+                                    <th class="min-w-72">{% trans "Mahsulot" %}</th>
+                                    <th class="num w-40">{% trans "Miqdor" %}</th>
+                                    <th class="w-10"><span class="sr-only">{% trans "O'chirish" %}</span></th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {% for form in formset %}
+                                    <tr class="line" data-index="{{ forloop.counter0 }}">
+                                        <td class="line-no cell-muted">{{ forloop.counter }}</td>
+                                        <td>
+                                            {{ form.id }}
+                                            {{ form.product }}
+                                            {% if form.errors %}<p class="field-error">{% for field, errors in form.errors.items %}{{ errors|join:" " }} {% endfor %}</p>{% endif %}
+                                        </td>
+                                        <td><input type="number" name="form-{{ forloop.counter0 }}-quantity" aria-label="{% trans "Miqdor" %}"
+                                                   class="line-qty input input-sm w-full text-right" step="0.01" min="0"
+                                                   value="{{ form.quantity.value|default_if_none:''|stringformat:'s' }}">
+                                            <p class="line-error field-error hidden"></p></td>
+                                        <td><button type="button" class="line-remove btn btn-ghost btn-xs btn-square" aria-label="{% trans "Qatorni o'chirish" %}" title="{% trans "Qatorni o'chirish" %}"><i class="bi bi-trash"></i></button></td>
+                                    </tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                            {% if not doc_purchase_return %}
+                                <div class="empty-state" data-return-empty>
+                                    <i class="bi bi-box-arrow-left"></i>
+                                    <span data-return-empty-text>{% trans "Avval o'ngda partiyani tanlang" %}</span>
+                                </div>
+                            {% endif %}
+                        </div>
+                        {% if not doc_purchase_return %}
+                            <div class="flex items-center justify-between gap-2 border-t border-base-300 px-4 py-2">
+                                <button type="button" id="add-more" class="btn btn-sm btn-ghost text-primary" disabled>
+                                    <i class="bi bi-plus-lg"></i> {% trans "Qator qo'shish" %}
+                                </button>
+                                <span class="text-xs text-base-content/55">{% trans "Miqdor partiyadagi miqdordan oshmaydi" %}</span>
+                            </div>
+                        {% endif %}
+                    </section>
+
+                    <aside class="panel xl:sticky xl:top-16">
+                        <div class="panel-body flex flex-col gap-4">
+                            <div class="field">
+                                <label for="id_doc_purchase" class="label">{% trans "Partiya (sotib olish)" %} <span class="text-error">*</span></label>
+                                {{ doc_purchase_return_form.doc_purchase }}
+                                {% for error in doc_purchase_return_form.doc_purchase.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                            </div>
+                            <div class="field">
+                                <label for="id_reason" class="label">{% trans "Sabab" %}</label>
+                                {{ doc_purchase_return_form.reason }}
+                                {% for error in doc_purchase_return_form.reason.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                            </div>
+
+                            {% if doc_purchase_return %}
+                                <div class="rounded-box bg-base-200 p-3 text-sm">
+                                    <div class="summary-row"><span>{% trans "Qaytarish summasi" %}</span><span class="num font-semibold">{{ doc_purchase_return.total_purchase_sum|floatformat:"2g" }}</span></div>
+                                    <div class="summary-row text-base-content/65"><span>{% trans "Partiya summasi" %}</span><span class="num">{{ doc_purchase_return.doc_purchase.total_purchase_sum|floatformat:"2g" }}</span></div>
+                                    <div class="summary-row text-base-content/65"><span>{% trans "Tashkilot qarzi" %}</span><span class="num">{{ doc_purchase_return.doc_purchase.remaining_balance|floatformat:"2g" }}</span></div>
+                                </div>
+                                <div class="flex flex-col gap-2">
+                                    <button type="submit" name="status" value="completed" class="btn btn-primary w-full">
+                                        <i class="bi bi-check2-circle"></i> {% trans "Qaytarishni yakunlash" %}
+                                    </button>
+                                    <button type="submit" name="status" value="pending" class="btn btn-sm btn-ghost w-full">
+                                        <i class="bi bi-floppy"></i> {% trans "Saqlash (kutilmoqda)" %}
+                                    </button>
+                                </div>
+                            {% else %}
+                                <p class="field-hint">{% trans "Saqlangandan keyin miqdorlarni tekshirib, qaytarishni yakunlaysiz." %}</p>
+                                <button type="submit" class="btn btn-primary w-full"><i class="bi bi-floppy"></i> {% trans "Saqlash va davom etish" %}</button>
+                            {% endif %}
+                        </div>
+                    </aside>
+                </div>
+            </form>
+        {% endif %}
+    </main>
+
+    {% if not doc_purchase_return or doc_purchase_return.status != "completed" %}
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const form = document.getElementById('purchase-return-form');
+                const tbody = document.querySelector('#return-lines tbody');
+                const totalForms = document.getElementById('id_form-TOTAL_FORMS');
+                const party = document.getElementById('id_doc_purchase');
+                const addButton = document.getElementById('add-more');
+                const emptyBox = document.querySelector('[data-return-empty]');
+                const isNew = {% if doc_purchase_return %}false{% else %}true{% endif %};
+                let products = [];  // [{id, name, max}] of the chosen party
+
+                const rows = () => Array.from(tbody.querySelectorAll('tr.line')).filter(r => !r.hidden);
+
+                const initialForms = () => Number(document.getElementById('id_form-INITIAL_FORMS').value) || 0;
+
+                // New rows always follow the saved ones without gaps and TOTAL_FORMS equals the row count:
+                // a missing index or an untouched extra row would be a "changed" empty form for Django.
+                function renumber() {
+                    const initial = initialForms();
+                    const fresh = Array.from(tbody.querySelectorAll('tr.line[data-new]'));
+                    fresh.forEach((row, i) => {
+                        const index = initial + i;
+                        row.querySelectorAll('[name^="form-"]').forEach(el => {
+                            el.name = el.name.replace(/^form-\d+-/, `form-${index}-`);
+                        });
+                        row.dataset.index = index;
+                    });
+                    totalForms.value = initial + fresh.length;
+                    rows().forEach((row, i) => { row.querySelector('.line-no').textContent = i + 1; });
+                    if (emptyBox) emptyBox.hidden = rows().length > 0;
+                }
+
+                function dropEmptyNewRows() {
+                    tbody.querySelectorAll('tr.line[data-new]').forEach(row => {
+                        if (!row.querySelector('select').value && !row.querySelector('.line-qty').value.trim()) row.remove();
+                    });
+                    renumber();
+                }
+
+                function maxOf(row) {
+                    const select = row.querySelector('select');
+                    const option = select && select.selectedOptions[0];
+                    return option && option.dataset.max ? Number(option.dataset.max) : null;
+                }
+
+                function validate(row, strict) {
+                    const qty = row.querySelector('.line-qty');
+                    const max = maxOf(row);
+                    const value = Ekopen.parse(qty.value);
+                    const error = row.querySelector('.line-error');
+                    let text = '';
+                    const select = row.querySelector('select');
+                    if (strict && select && select.value && !(value > 0)) text = gettext("Miqdorni kiriting");
+                    else if (max !== null && value > max) text = Ekopen.formatMessage("Partiyada faqat %(count)s bor", {count: Ekopen.fmt(max, max % 1 ? 2 : 0)});
+                    qty.classList.toggle('input-error', !!text);
+                    error.textContent = text;
+                    error.classList.toggle('hidden', !text);
+                    return !text;
+                }
+
+                function addRow() {
+                    const index = initialForms() + tbody.querySelectorAll('tr.line[data-new]').length;
+                    const options = products.map(p => `<option value="${p.id}" data-max="${p.max ?? ''}">${Ekopen.escape(p.name)}` +
+                        `${p.max !== null && p.max !== undefined ? ` (${Ekopen.formatMessage("partiyada %(count)s", {count: Ekopen.fmt(p.max, p.max % 1 ? 2 : 0)})})` : ''}</option>`).join('');
+                    tbody.insertAdjacentHTML('beforeend', `<tr class="line" data-new data-index="${index}">
+                        <td class="line-no cell-muted"></td>
+                        <td><select name="form-${index}-product" class="select select-sm w-full" aria-label="${gettext("Mahsulot")}">
+                            <option value="">${gettext("— mahsulotni tanlang —")}</option>${options}</select></td>
+                        <td><input type="number" name="form-${index}-quantity" aria-label="${gettext("Miqdor")}" class="line-qty input input-sm w-full text-right" step="0.01" min="0" value="">
+                            <p class="line-error field-error hidden"></p></td>
+                        <td><button type="button" class="line-remove btn btn-ghost btn-xs btn-square" aria-label="${gettext("Qatorni o'chirish")}"><i class="bi bi-trash"></i></button></td>
+                    </tr>`);
+                    renumber();
+                    tbody.lastElementChild.querySelector('select').focus();
+                }
+
+                function loadParty() {
+                    // a new party: the rows of the previous one are no longer valid
+                    tbody.innerHTML = '';
+                    products = [];
+                    addButton.disabled = true;
+                    renumber();
+                    const text = document.querySelector('[data-return-empty-text]');
+                    if (!party.value) {
+                        text.textContent = gettext("Avval o'ngda partiyani tanlang");
+                        return;
+                    }
+                    text.textContent = gettext("Yuklanmoqda…");
+                    Ekopen.getJSON(`/api/products/list/?party=${encodeURIComponent(party.value)}`)
+                        .then(data => {
+                            products = data.map(p => ({
+                                id: p.id,
+                                name: (p.category && p.category.name ? p.category.name + ' | ' : '') + p.name,
+                                max: p.party_item_quantity === null || p.party_item_quantity === undefined ? null : Number(p.party_item_quantity),
+                            }));
+                            if (!products.length) {
+                                text.textContent = gettext("Bu partiyada mahsulot yo'q");
+                                return;
+                            }
+                            addButton.disabled = false;
+                            addRow();
+                        })
+                        .catch(err => {
+                            text.textContent = gettext("Mahsulotlarni yuklab bo'lmadi");
+                            Ekopen.showErrors(null, err.data, gettext("Partiya mahsulotlarini yuklab bo'lmadi. Server bilan aloqani tekshiring."));
+                        });
+                }
+
+                if (isNew && party) {
+                    party.addEventListener('change', loadParty);
+                    addButton.addEventListener('click', addRow);
+                    if (party.value) loadParty();
+                }
+
+                tbody.addEventListener('input', e => { if (e.target.matches('.line-qty')) validate(e.target.closest('tr')); });
+                tbody.addEventListener('change', e => { if (e.target.matches('select')) validate(e.target.closest('tr')); });
+                tbody.addEventListener('click', function (e) {
+                    const button = e.target.closest('.line-remove');
+                    if (!button) return;
+                    const row = button.closest('tr');
+                    const idInput = row.querySelector(`input[name="form-${row.dataset.index}-id"]`);
+                    if (idInput && idInput.value) {
+                        row.insertAdjacentHTML('beforeend', `<td hidden><input type="hidden" name="form-${row.dataset.index}-DELETE" value="on"></td>`);
+                        row.hidden = true;
+                    } else {
+                        row.remove();
+                    }
+                    form.dataset.dirty = '1';
+                    renumber();
+                });
+
+                // Enter never submits by accident; in quantity it opens the next row
+                form.addEventListener('keydown', function (e) {
+                    if (e.key !== 'Enter' || !e.target.matches('input, select')) return;
+                    e.preventDefault();
+                    if (isNew && e.target.matches('.line-qty') && !addButton.disabled) {
+                        const all = rows();
+                        const row = e.target.closest('tr');
+                        if (all.indexOf(row) === all.length - 1) addRow();
+                    }
+                });
+
+                form.addEventListener('submit', function (e) {
+                    if (isNew && !party.value) {
+                        e.preventDefault();
+                        party.focus();
+                        Ekopen.toast(gettext("Partiyani tanlang"), 'error');
+                        return;
+                    }
+                    dropEmptyNewRows();
+                    if (isNew && !rows().length) {
+                        e.preventDefault();
+                        Ekopen.toast(gettext("Kamida bitta mahsulot qo'shing"), 'warning');
+                        if (!addButton.disabled) addRow();
+                        return;
+                    }
+                    const bad = rows().find(row => !validate(row, true));
+                    if (bad) {
+                        e.preventDefault();
+                        bad.querySelector('.line-qty').focus();
+                        Ekopen.toast(bad.querySelector('.line-error').textContent, 'error');
+                        return;
+                    }
+                    const button = Ekopen.submitter(e);
+                    const completing = !!button && button.value === 'completed';
+                    if (completing && form.dataset.confirmedReturn !== '1') {
+                        e.preventDefault();
+                        Ekopen.confirm(gettext("Mahsulotlar ombordan ayriladi, yakunlangan qaytarishni tahrirlab bo'lmaydi."),
+                            {ok: gettext("Yakunlash"), danger: false}).then(yes => {
+                            if (!yes) return;
+                            form.dataset.confirmedReturn = '1';
+                            Ekopen.submit(form, button);
+                        });
+                    }
+                });
+
+                renumber();
+                if (isNew && party && !party.value) party.focus();
+            });
+        </script>
+    {% endif %}
+{% endblock %}

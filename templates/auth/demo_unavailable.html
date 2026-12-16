@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Demo tayyorlanmoqda" %}{% endblock %}
+{% block content %}
+<main class="page">
+    <h1 class="page-title">{% trans "Demo tayyorlanmoqda" %}</h1>
+    <p>{% trans "Birozdan so‘ng qayta urinib ko‘ring." %}</p>
+    <a class="btn mt-4" href="{% url 'login' %}">{% trans "Kirish" %}</a>
+</main>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% load i18n %}
+<form action="" method="POST" novalidate data-dirty-guard class="panel max-w-2xl">
+    {% csrf_token %}
+    <div class="panel-body flex flex-col gap-4">
+        {% if form.non_field_errors %}
+            <div role="alert" class="alert alert-error alert-soft py-2 text-sm">
+                <i class="bi bi-x-circle"></i>
+                <div>{% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}</div>
+            </div>
+        {% endif %}
+        {% for field in form.hidden_fields %}{{ field }}{% endfor %}
+        {% for field in form.visible_fields %}
+            <div class="field">
+                <label class="label" for="{{ field.id_for_label }}">
+                    {{ field.label }}{% if field.field.required %} <span class="text-error">*</span>{% endif %}
+                </label>
+                {{ field }}
+                {% if field.help_text %}<p class="field-hint">{{ field.help_text }}</p>{% endif %}
+                {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+        {% endfor %}
+    </div>
+    <div class="flex items-center justify-end gap-2 border-t border-base-300 px-4 py-3">
+        {% if cancel_url %}<a href="{{ cancel_url }}" class="btn btn-sm btn-ghost">{% trans "Bekor qilish" %}</a>{% endif %}
+        <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-check2"></i> {% trans "Saqlash" %}</button>
+    </div>
+</form>
+<script>
+    // first field ready for typing; invalid fields get the error outline
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('.field .field-error').forEach(function (err) {
+            const input = err.closest('.field').querySelector('input, select, textarea');
+            if (input) input.classList.add(input.tagName === 'SELECT' ? 'select-error' : 'input-error');
+        });
+        const target = document.querySelector('.field .input-error, .field .select-error')
+            || document.querySelector('form[data-dirty-guard] .field input:not([type=hidden]), form[data-dirty-guard] .field select');
+        if (target) target.focus();
+    });
+</script>

@@ -1,0 +1,16 @@
+{
+ "name": "Default model: Eshik 1 tabaqali",
+ "construction": {
+  "v": 1,
+  "kind": "door",
+  "width": 900,
+  "height": 2000,
+  "qty": 1,
+  "root": {
+   "t": "leaf",
+   "open": "door_left",
+   "fill": "glass"
+  }
+ },
+ "error": null
+}

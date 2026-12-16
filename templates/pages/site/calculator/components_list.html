@@ -1,0 +1,96 @@
+{% extends "home.html" %}
+{% load site_tags %}
+
+{% block title %}Sayt · Kalkulyator materiallari{% endblock %}
+
+{% block main %}
+    <main class="page">
+        <div class="breadcrumbs py-0 text-xs text-base-content/60" aria-label="breadcrumb">
+            <ul>
+                <li><a href="/home">Bosh sahifa</a></li>
+                <li><a href="/site/calculator/">Kalkulyator</a></li>
+                <li aria-current="page">Materiallar</li>
+            </ul>
+        </div>
+        <div class="page-head">
+            <div>
+                <h1 class="page-title">Kalkulyator materiallari</h1>
+                <p class="page-sub">Jami {{ page_obj.paginator.count|default:0 }} ta · narx faqat faol materiallardan hisoblanadi; narxi yo'q faol material bo'lsa, saytda narx chiqmaydi</p>
+            </div>
+            <div class="page-actions">
+                <a href="/site/calculator/test/" class="btn btn-sm btn-ghost"><i class="bi bi-calculator"></i> Sinab ko'rish</a>
+                <a href="/site/calculator/components/create/" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg"></i> Yangi material</a>
+            </div>
+        </div>
+
+        <div class="m-list">
+            {% for component in components %}
+                {% ifchanged component.group %}<h2 class="mt-2 text-sm font-semibold text-base-content/70">{{ component.get_group_display }}</h2>{% endifchanged %}
+                <article class="m-card">
+                    <a class="m-card-main" href="/site/calculator/components/{{ component.id }}/update/" aria-label="Tahrirlash: {{ component.name }}">
+                        <span class="m-card-row">
+                            <span class="m-card-title">{{ component.name }}</span>
+                            {% if component.is_active %}<span class="badge badge-sm badge-soft badge-success">Faol</span>{% else %}<span class="badge badge-sm badge-ghost">O'chiq</span>{% endif %}
+                        </span>
+                        <span class="m-card-meta">{{ component.get_quantity_key_display }}{% if component.factor != 1 %} × {{ component.factor|floatformat:"-3" }}{% endif %}{% if component.waste_percent %} · +{{ component.waste_percent|floatformat:"-2" }}%{% endif %}{% if component.unit_length_m %} · {{ component.unit_length_m|floatformat:"-2" }} m dona{% endif %}</span>
+                        <span class="m-card-meta">{{ component.kind_labels|join:", " }} · {{ component.get_price_source_display }}{% if component.product %}: {{ component.product.name }}{% endif %}</span>
+                        <span class="m-card-value">{% if component.current_price %}{{ component.current_price|money }} so'm{% else %}<span class="text-warning">narx yo'q</span>{% endif %}</span>
+                    </a>
+                </article>
+            {% empty %}
+                <div class="m-card empty-state"><i class="bi bi-layers"></i>Hali material yo'q.
+                    <a href="/site/calculator/components/create/" class="btn btn-primary btn-sm mt-1"><i class="bi bi-plus-lg"></i> Birinchi material</a></div>
+            {% endfor %}
+        </div>
+
+        <div class="table-wrap max-md:hidden">
+            <table class="table table-sm table-data">
+                <thead>
+                <tr>
+                    <th scope="col">Nomi</th>
+                    <th scope="col">Turlar</th>
+                    <th scope="col">Miqdor</th>
+                    <th scope="col" class="num">Koeff.</th>
+                    <th scope="col" class="num">Chiqindi</th>
+                    <th scope="col">Narx manbai</th>
+                    <th scope="col" class="num">Hozirgi narx, so'm</th>
+                    <th scope="col" class="num">Dona, m</th>
+                    <th scope="col">Holati</th>
+                    <th scope="col" class="text-right">Amallar</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for component in components %}
+                    {% ifchanged component.group %}
+                        <tr><th scope="rowgroup" colspan="10" class="bg-base-200 text-xs font-semibold uppercase text-base-content/70">{{ component.get_group_display }}</th></tr>
+                    {% endifchanged %}
+                    <tr>
+                        <td><a class="link link-primary font-medium" href="/site/calculator/components/{{ component.id }}/update/">{{ component.name }}</a></td>
+                        <td class="cell-muted">{{ component.kind_labels|join:", " }}</td>
+                        <td>{{ component.get_quantity_key_display }}</td>
+                        <td class="num">{{ component.factor|floatformat:"-3" }}</td>
+                        <td class="num">{{ component.waste_percent|floatformat:"-2" }}%</td>
+                        <td>{{ component.get_price_source_display }}{% if component.product %}<div class="field-hint">{{ component.product.name }}</div>{% endif %}</td>
+                        <td class="num">{% if component.current_price %}{{ component.current_price|money }}{% else %}<span class="text-warning">narx yo'q</span>{% endif %}</td>
+                        <td class="num">{% if component.unit_length_m %}{{ component.unit_length_m|floatformat:"-2" }}{% else %}<span class="cell-muted">—</span>{% endif %}</td>
+                        <td>{% if component.is_active %}<span class="badge badge-sm badge-soft badge-success">Faol</span>{% else %}<span class="badge badge-sm badge-ghost">O'chiq</span>{% endif %}</td>
+                        <td>
+                            <div class="row-actions">
+                                <a href="/site/calculator/components/{{ component.id }}/update/" class="btn btn-ghost btn-xs"><i class="bi bi-pencil"></i> Tahrirlash</a>
+                                <form novalidate method="post" action="/site/calculator/components/{{ component.id }}/delete/">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-ghost btn-xs text-error" aria-label="O'chirish" title="O'chirish"
+                                            data-confirm="&quot;{{ component.name }}&quot; materiali o'chirilsinmi?"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="10"><div class="empty-state"><i class="bi bi-layers"></i>Hali material yo'q.</div></td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include "widgets/pagination.html" %}
+    </main>
+{% endblock %}

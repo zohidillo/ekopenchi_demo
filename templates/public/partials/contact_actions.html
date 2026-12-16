@@ -1,0 +1,8 @@
+<div class="flex flex-wrap gap-3">
+    {% if site.phone_1 %}
+        <a href="tel:{{ site.phone_1 }}" class="btn btn-flame">{% include "public/partials/icon.html" with name="phone" %}Qo'ng'iroq qilish</a>
+    {% endif %}
+    {% if site.telegram_username %}
+        <a href="{{ site.telegram_url }}" class="btn btn-indigo" rel="noopener">{% include "public/partials/icon.html" with name="telegram" %}Telegram</a>
+    {% endif %}
+</div>

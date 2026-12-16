@@ -1,0 +1,10 @@
+{% extends "drf-yasg/swagger-ui.html" %}
+{% load static %}
+{% block extra_head %}
+    {% if erp_demo %}<meta name="viewport" content="width=device-width, initial-scale=1">{% endif %}
+{% endblock %}
+{% block extra_styles %}
+    {% if erp_demo %}
+        <link rel="stylesheet" href="{% static 'css/demo-api.css' %}">
+    {% endif %}
+{% endblock %}

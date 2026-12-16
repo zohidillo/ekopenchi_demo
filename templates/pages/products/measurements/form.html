@@ -1,0 +1,24 @@
+{% extends "home.html" %}
+{% load i18n %}
+
+
+{% block title %}{% if form.instance.pk %}{% trans "O'lchov birligi: tahrirlash" %}{% else %}{% trans "Yangi o'lchov birligi" %}{% endif %}{% endblock %}
+
+{% block main %}
+    <main class="page">
+        <div class="breadcrumbs py-0 text-xs text-base-content/60" aria-label="{% trans "breadcrumb" %}">
+            <ul>
+                <li><a href="/home">{% trans "Bosh sahifa" %}</a></li>
+                <li><a href="/product/measurement/list">{% trans "O'lchov birliklari" %}</a></li>
+                <li aria-current="page">{% if form.instance.pk %}{% trans "Tahrirlash" %}{% else %}{% trans "Yangi" %}{% endif %}</li>
+            </ul>
+        </div>
+        <div class="page-head">
+            <div>
+                <h1 class="page-title">{% if form.instance.pk %}{% trans "O'lchov birligi" %}: {{ form.instance }}{% else %}{% trans "Yangi o'lchov birligi" %}{% endif %}</h1>
+                <p class="page-sub">{% trans "Masalan: dona, kg, metr." %}</p>
+            </div>
+        </div>
+        {% include 'widgets/form.html' with cancel_url="/product/measurement/list" %}
+    </main>
+{% endblock %}

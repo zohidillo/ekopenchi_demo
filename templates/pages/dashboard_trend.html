@@ -1,0 +1,26 @@
+{% load i18n %}
+<section class="panel {% if erp_demo %}erp-trend{% else %}mb-5{% endif %}">
+            <div class="panel-head">
+                <h2 class="panel-title" id="dashboard-chart-title">{% if erp_demo %}{% trans "Savdo dinamikasi" %}{% else %}{% trans "Sotuv va to'lovlar" %}{% endif %}</h2>
+                <div role="group" aria-label="{% trans "Diagramma davri" %}" class="tabs tabs-box tabs-sm">
+                    {% if erp_demo %}
+                        <button type="button" class="tab" data-chart-url="/api/analytics/trend/calendar-month/" data-chart-bucket="days" aria-pressed="false">{% trans "Shu oy" %}</button>
+                        <button type="button" class="tab" data-chart-url="/api/analytics/trend/calendar-year/" data-chart-bucket="months" aria-pressed="false">{% trans "Shu yil" %}</button>
+                        <button type="button" class="tab" data-chart-url="/api/analytics/trend/days/" data-chart-bucket="days" aria-pressed="false">{% trans "30 kun" %}</button>
+                        <button type="button" class="tab tab-active" data-chart-url="/api/analytics/trend/months/" data-chart-bucket="months" aria-pressed="true">{% trans "7 oy" %}</button>
+                    {% else %}
+                        <button type="button" id="showMonthlyChart" class="tab tab-active" data-chart-url="/api/analytics/monthly_sale_data/" data-chart-bucket="days" aria-pressed="true">{% trans "Shu oy (kunlar)" %}</button>
+                        <button type="button" id="showYearlyChart" class="tab" data-chart-url="/api/analytics/yearly_sale_data/" data-chart-bucket="months" aria-pressed="false">{% trans "Shu yil (oylar)" %}</button>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="panel-body">
+                <div class="relative {% if erp_demo %}erp-chart{% else %}h-72 max-md:aspect-[4/3] max-md:h-auto{% endif %}">
+                    <div id="chartSkeleton" class="skeleton absolute inset-0"></div>
+                    <p id="chartError" role="status" class="empty-state absolute inset-0 hidden justify-center">
+                        <i class="bi bi-exclamation-circle"></i> {% trans "Grafik ma'lumotini yuklab bo'lmadi" %}
+                    </p>
+                    <canvas role="img" id="dashboardTrendChart" aria-labelledby="dashboard-chart-title" hidden></canvas>
+                </div>
+            </div>
+        </section>

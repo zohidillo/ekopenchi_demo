@@ -1,0 +1,69 @@
+{% extends "home.html" %}
+{% load i18n %}
+
+
+{% block title %}{% trans "Telegram xabarlar" %} — {{ customer.get_full_name }}{% endblock %}
+
+{% block main %}
+    <main class="page">
+        <div class="breadcrumbs py-0 text-xs text-base-content/60" aria-label="{% trans "breadcrumb" %}">
+            <ul>
+                <li><a href="/home">{% trans "Bosh sahifa" %}</a></li>
+                <li><a href="/customers/list">{% trans "Haridorlar" %}</a></li>
+                <li><a href="{% url 'customer-detail' customer.pk %}">{{ customer.get_full_name }}</a></li>
+                <li aria-current="page">{% trans "Telegram xabarlar" %}</li>
+            </ul>
+        </div>
+
+        <div class="page-head">
+            <div>
+                <h1 class="page-title">{% trans "Telegram xabarlar" %} — {{ customer.get_full_name }}</h1>
+                <p class="page-sub">{% trans "Jami" %} {{ page_obj.paginator.count|default:0 }} {% trans "ta xabar · yangilari avval" %}</p>
+            </div>
+            <div class="page-actions">
+                <a href="{% url 'customer-detail' customer.pk %}" class="btn btn-sm btn-ghost"><i class="bi bi-arrow-left"></i> {% trans "Haridor sahifasi" %}</a>
+            </div>
+        </div>
+
+        <div class="m-list">
+            {% for row in object_list %}
+                <article class="m-card">
+                    <div class="m-card-main">
+                        <span class="m-card-row"><span class="m-card-title">{{ row.get_kind_display }}</span>{% include "pages/customers/customer/notification_status.html" %}</span>
+                        <span class="m-card-meta">{{ row.created_at|date:"d.m.Y H:i" }}{% if row.doc_order %} · {{ row.doc_order.waybill_number }}{% endif %}{% if row.created_by %} · {{ row.created_by.username }}{% endif %}</span>
+                    </div>
+                </article>
+            {% empty %}
+                <div class="m-card empty-state"><i class="bi bi-chat-dots"></i>{% trans "Haridorga hali Telegram xabari yuborilmagan" %}</div>
+            {% endfor %}
+        </div>
+
+        <div class="table-wrap max-md:hidden">
+            <table class="table table-sm table-data">
+                <thead>
+                <tr>
+                    <th scope="col">{% trans "Xabar" %}</th>
+                    <th scope="col">{% trans "Vaqt" %}</th>
+                    <th scope="col">{% trans "Holat" %}</th>
+                    <th scope="col">{% trans "Yuk xati" %}</th>
+                    <th scope="col">{% trans "Kim yuborgan" %}</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for row in object_list %}
+                    <tr>
+                        <td>{{ row.get_kind_display }}</td>
+                        <td class="cell-muted whitespace-nowrap">{{ row.created_at|date:"d.m.Y H:i" }}</td>
+                        <td>{% include "pages/customers/customer/notification_status.html" %}</td>
+                        <td>{% if row.doc_order %}<a class="link link-primary" href="/document/sales/update/{{ row.doc_order_id }}">{{ row.doc_order.waybill_number }}</a>{% else %}<span class="cell-muted">—</span>{% endif %}</td>
+                        <td class="cell-muted">{% if row.created_by %}{{ row.created_by.username }}{% else %}{% trans "avtomatik" %}{% endif %}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="5"><div class="empty-state"><i class="bi bi-chat-dots"></i>{% trans "Haridorga hali Telegram xabari yuborilmagan" %}</div></td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include "widgets/pagination.html" %}
+    </main>
+{% endblock %}

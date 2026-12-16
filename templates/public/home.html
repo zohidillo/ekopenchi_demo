@@ -1,0 +1,21 @@
+{% extends "public/base.html" %}
+{% load static site_tags %}
+
+{% block preload %}{% if hero_photo %}<link rel="preload" as="image" href="{{ hero_photo.image_medium.url }}" imagesrcset="{{ hero_photo.image_small.url }} {{ hero_photo.small_width }}w, {{ hero_photo.image_medium.url }} {{ hero_photo.medium_width }}w, {{ hero_photo.image_large.url }} {{ hero_photo.width }}w" imagesizes="(min-width: 1200px) 640px, (min-width: 1024px) 52vw, 92vw" fetchpriority="high">{% endif %}{% endblock %}
+
+{% block content %}
+    {% include "public/sections/hero.html" %}
+    {% include "public/sections/stats.html" %}
+    {% include "public/sections/works.html" %}
+    {% include "public/sections/build_story.html" %}
+    {% include "public/sections/process.html" %}
+    {% include "public/sections/calc_teaser.html" %}
+    {% include "public/sections/services.html" %}
+    {% include "public/sections/faq.html" %}
+    {% include "public/sections/about.html" %}
+    {% include "public/sections/contact.html" %}
+{% endblock %}
+
+{% block after %}
+    {% if site.leads_enabled %}<script src="{% static 'js/lead.js' %}" defer></script>{% endif %}
+{% endblock %}

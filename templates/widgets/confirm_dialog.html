@@ -1,0 +1,14 @@
+{% load i18n %}
+<dialog id="confirm-dialog" class="modal modal-bottom sm:modal-middle" aria-labelledby="confirm-dialog-title">
+    <div class="modal-box max-w-sm">
+        <h3 id="confirm-dialog-title" class="flex items-center gap-2 font-semibold">
+            <i class="bi bi-exclamation-triangle text-warning"></i> {% trans "Tasdiqlang" %}
+        </h3>
+        <p class="py-3 text-sm" data-confirm-text></p>
+        <div class="modal-action mt-2 max-sm:flex-col-reverse max-sm:items-stretch">
+            <button type="button" class="btn btn-sm btn-ghost" data-confirm-cancel>{% trans "Bekor qilish" %}</button>
+            <button type="button" class="btn btn-sm btn-error" data-confirm-ok>{% trans "Ha" %}</button>
+        </div>
+    </div>
+    <form novalidate method="dialog" class="modal-backdrop"><button>{% trans "yopish" %}</button></form>
+</dialog>

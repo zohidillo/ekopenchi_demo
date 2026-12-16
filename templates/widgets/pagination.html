@@ -1,0 +1,44 @@
+{% load i18n %}
+{% if page_obj.paginator.num_pages > 1 %}
+<nav aria-label="{% trans "Sahifalar" %}" class="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">
+    <span class="text-base-content/60">
+        {{ page_obj.start_index }}–{{ page_obj.end_index }} / {{ page_obj.paginator.count }} {% trans "ta" %}
+    </span>
+    <div class="join sm:hidden">
+        {% if page_obj.has_previous %}
+            <a class="btn join-item" href="{% querystring page=1 %}" aria-label="{% trans "Birinchi sahifa" %}">&laquo;</a>
+            <a class="btn join-item" href="{% querystring page=page_obj.previous_page_number %}" aria-label="{% trans "Oldingi sahifa" %}">&lsaquo;</a>
+        {% else %}
+            <span class="btn btn-disabled join-item" aria-hidden="true">&laquo;</span>
+            <span class="btn btn-disabled join-item" aria-hidden="true">&lsaquo;</span>
+        {% endif %}
+        <span class="btn join-item pointer-events-none tabular-nums" aria-current="page">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+            <a class="btn join-item" href="{% querystring page=page_obj.next_page_number %}" aria-label="{% trans "Keyingi sahifa" %}">&rsaquo;</a>
+            <a class="btn join-item" href="{% querystring page=page_obj.paginator.num_pages %}" aria-label="{% trans "Oxirgi sahifa" %}">&raquo;</a>
+        {% else %}
+            <span class="btn btn-disabled join-item" aria-hidden="true">&rsaquo;</span>
+            <span class="btn btn-disabled join-item" aria-hidden="true">&raquo;</span>
+        {% endif %}
+    </div>
+    <div class="join hidden sm:inline-flex">
+        {% if page_obj.has_previous %}
+            <a class="btn btn-sm join-item" href="{% querystring page=1 %}" aria-label="{% trans "Birinchi sahifa" %}">&laquo;</a>
+            <a class="btn btn-sm join-item" href="{% querystring page=page_obj.previous_page_number %}" aria-label="{% trans "Oldingi sahifa" %}">&lsaquo;</a>
+        {% endif %}
+
+        {% for page_num in page_obj.paginator.page_range %}
+            {% if page_num == page_obj.number %}
+                <span class="btn btn-sm btn-primary join-item" aria-current="page">{{ page_num }}</span>
+            {% elif page_num > page_obj.number|add:-3 and page_num < page_obj.number|add:3 %}
+                <a class="btn btn-sm join-item" href="{% querystring page=page_num %}">{{ page_num }}</a>
+            {% endif %}
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+            <a class="btn btn-sm join-item" href="{% querystring page=page_obj.next_page_number %}" aria-label="{% trans "Keyingi sahifa" %}">&rsaquo;</a>
+            <a class="btn btn-sm join-item" href="{% querystring page=page_obj.paginator.num_pages %}" aria-label="{% trans "Oxirgi sahifa" %}">&raquo;</a>
+        {% endif %}
+    </div>
+</nav>
+{% endif %}

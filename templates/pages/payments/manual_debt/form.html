@@ -1,0 +1,127 @@
+{% extends "home.html" %}
+{% load i18n %}
+
+{% load static %}
+{% load humanize %}
+
+{% block title %}{% trans "Qo'lda qarz qo'shish" %}{% endblock %}
+
+{% block main %}
+    <main class="page">
+        <div class="breadcrumbs py-0 text-xs text-base-content/60" aria-label="{% trans "breadcrumb" %}">
+            <ul>
+                <li><a href="/home">{% trans "Bosh sahifa" %}</a></li>
+                <li><a href="/payments/manual-debt/list">{% trans "Qo'lda qarz" %}</a></li>
+                <li aria-current="page">{% trans "Yangi qarz" %}</li>
+            </ul>
+        </div>
+
+        <div class="page-head">
+            <div>
+                <h1 class="page-title">{% trans "Qo'lda qarz qo'shish" %}</h1>
+                <p class="page-sub">{% trans "Qarz haridorning umumiy qarziga qo'shiladi. Tahrirlab bo'lmaydi — xato bo'lsa o'chirib qaytadan kiriting." %}</p>
+            </div>
+        </div>
+
+        <form id="manual-debt-form" method="POST" novalidate data-dirty-guard class="max-w-2xl">
+            {% csrf_token %}
+            {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+            {% if form.non_field_errors %}
+                <div role="alert" class="alert alert-error mb-4 py-2 text-sm">
+                    <i class="bi bi-x-circle"></i><span>{{ form.non_field_errors|join:" " }}</span>
+                </div>
+            {% endif %}
+
+            <section class="panel">
+                <div class="panel-body flex flex-col gap-4">
+                    <div class="field">
+                        <label class="label" for="customer-search">{% trans "Haridor" %} <span class="text-error">*</span></label>
+                        <div class="combo">
+                            <input type="search" id="customer-search" class="input w-full {% if form.customer.errors %}input-error{% endif %}"
+                                   placeholder="{% trans "Ism, familiya yoki telefon (kamida 2 harf)…" %}"
+                                   value="{% if form.instance.customer_id %}{{ form.instance.customer.get_full_name }}{% endif %}">
+                            <input type="hidden" id="{{ form.customer.id_for_label }}" name="{{ form.customer.html_name }}"
+                                   value="{{ form.customer.value|default_if_none:'' }}">
+                        </div>
+                        <p class="field-hint" id="customer-hint">
+                            {% if form.instance.customer_id %}{% trans "Hozirgi qarzi" %}: {{ form.instance.customer.get_total_debt|floatformat:"2g" }} {% trans "so'm" %}{% else %}{% trans "Haridorni ro'yxatdan tanlang" %}{% endif %}
+                        </p>
+                        {% for error in form.customer.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div class="field">
+                            <label class="label" for="{{ form.amount.id_for_label }}">{% trans "Qarz summasi" %} <span class="text-error">*</span></label>
+                            {{ form.amount }}
+                            {% for error in form.amount.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                        </div>
+                        <div class="field">
+                            <label class="label" for="{{ form.debt_date.id_for_label }}">{% trans "Sana" %} <span class="text-error">*</span></label>
+                            {{ form.debt_date }}
+                            {% for error in form.debt_date.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label class="label" for="{{ form.note.id_for_label }}">{% trans "Izoh" %} <span class="text-error">*</span></label>
+                        {{ form.note }}
+                        <p class="field-hint">{% trans "Nima olingani va qayerdan — keyin tekshirish uchun" %}</p>
+                        {% for error in form.note.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                    </div>
+                </div>
+            </section>
+
+            <div class="action-bar mx-0 rounded-box border md:mx-0 md:px-4">
+                <a href="{{ next_url|default:'/payments/manual-debt/list' }}" class="btn btn-sm btn-ghost">{% trans "Bekor qilish" %}</a>
+                <button type="submit" id="submit-button" class="btn btn-primary"><i class="bi bi-journal-plus"></i> {% trans "Qarzni qo'shish" %}</button>
+            </div>
+        </form>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const form = document.getElementById('manual-debt-form');
+            const search = document.getElementById('customer-search');
+            const hidden = document.getElementById('{{ form.customer.id_for_label }}');
+            const hint = document.getElementById('customer-hint');
+            const amount = document.getElementById('{{ form.amount.id_for_label }}');
+
+            Ekopen.combo(search, {
+                minChars: 2,
+                delay: 250,
+                empty: gettext("Haridor topilmadi"),
+                load: q => Ekopen.searchCustomers(q).then(rows => rows.slice(0, 30).map(c => ({
+                    id: c.id,
+                    label: c.name,
+                    meta: [c.phone, `${gettext("Qarz")}: ${Ekopen.fmt(c.debt)}`].filter(Boolean).join(' · '),
+                    debt: c.debt,
+                }))),
+                onPick: item => {
+                    hidden.value = item.id;
+                    search.value = item.label;
+                    search.classList.remove('input-error');
+                    hint.textContent = `${gettext("Hozirgi qarzi")}: ${Ekopen.fmt(item.debt)} ${gettext("so'm")}`;
+                    form.dataset.dirty = '1';
+                    amount.focus();
+                },
+            });
+            search.addEventListener('input', () => {
+                if (hidden.value) {
+                    hidden.value = '';
+                    hint.textContent = gettext("Haridorni ro'yxatdan tanlang");
+                }
+            });
+
+            form.addEventListener('submit', function (e) {
+                if (!hidden.value) {
+                    e.preventDefault();
+                    search.classList.add('input-error');
+                    search.focus();
+                    Ekopen.toast(gettext("Haridorni tanlang."), 'error');
+                }
+            });
+
+            (hidden.value ? amount : search).focus();
+        });
+    </script>
+{% endblock %}

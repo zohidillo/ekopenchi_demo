@@ -1,0 +1,19 @@
+{
+ "name": "Width over the limit",
+ "construction": {
+  "v": 1,
+  "kind": "window",
+  "width": 3600,
+  "height": 1400,
+  "qty": 1,
+  "root": {
+   "t": "leaf",
+   "open": "fixed",
+   "fill": "glass"
+  }
+ },
+ "error": {
+  "message": "Eni 30–350 sm oralig'ida bo'lsin.",
+  "path": "width"
+ }
+}

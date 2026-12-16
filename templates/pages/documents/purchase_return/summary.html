@@ -1,0 +1,20 @@
+{% load i18n %}
+<aside class="flex flex-col gap-4">
+    <section class="panel panel-body">
+        <h2 class="section-label">{% trans "Hisob-kitob" %}</h2>
+        <div class="summary-row"><span>{% trans "Qaytarish summasi" %}</span><span class="num">{{ doc_purchase_return.total_purchase_sum|floatformat:"2g" }}</span></div>
+        <div class="summary-row text-base-content/70"><span>{% trans "Partiya summasi" %}</span><span class="num">{{ doc_purchase_return.doc_purchase.total_purchase_sum|floatformat:"2g" }}</span></div>
+        <div class="summary-row text-base-content/70"><span>{% trans "Partiya uchun to'langan" %}</span><span class="num">{{ doc_purchase_return.doc_purchase.paid_amount|floatformat:"2g" }}</span></div>
+        <div class="summary-row text-base-content/70"><span>{% trans "Tashkilotning qoldiq qarzi" %}</span><span class="num">{{ doc_purchase_return.doc_purchase.remaining_balance|floatformat:"2g" }}</span></div>
+        <div class="summary-total"><span>{% trans "Yetkazib beruvchi qaytaradi" %}</span><span class="num">{{ doc_purchase_return.return_amount|default:0|floatformat:"2g" }}</span></div>
+        {% if not doc_purchase_return.return_amount %}
+            <p class="field-hint mt-1">{% trans "Qaytarish summasi tashkilotning eski qarzidan ayrilgan." %}</p>
+        {% endif %}
+    </section>
+    <section class="panel panel-body text-sm text-base-content/70">
+        <div class="summary-row"><span>{% trans "Qabul qiluvchi" %}</span><span>{{ doc_purchase_return.created_by|default:"—" }}</span></div>
+        <div class="summary-row"><span>{% trans "Saqlangan" %}</span><span>{{ doc_purchase_return.added_at|date:"d.m.Y H:i" }}</span></div>
+        <div class="summary-row"><span>{% trans "Tahrirlagan" %}</span><span>{{ doc_purchase_return.modified_by|default:"—" }}</span></div>
+        <div class="summary-row"><span>{% trans "Yangilangan" %}</span><span>{{ doc_purchase_return.updated_at|date:"d.m.Y H:i" }}</span></div>
+    </section>
+</aside>

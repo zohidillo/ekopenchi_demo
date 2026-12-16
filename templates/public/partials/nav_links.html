@@ -1,0 +1,5 @@
+{% with path=request.path %}<a href="/ishlar/"{% if path|slice:":8" == "/ishlar/" %} aria-current="page"{% endif %}>Ishlar</a>
+{% if site.calc_enabled %}<a href="/kalkulyator/"{% if path == "/kalkulyator/" %} aria-current="page"{% endif %}>Narx hisoblash</a>{% endif %}
+<a href="/#jarayon">Qanday ishlaymiz</a>
+{% if site.faq_items %}<a href="/#savollar">Savollar</a>{% endif %}
+<a href="/#aloqa">Aloqa</a>{% endwith %}

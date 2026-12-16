@@ -1,0 +1,137 @@
+{% extends "home.html" %}
+{% load site_tags %}
+
+{% block title %}{% if object.pk %}Kalkulyator · Material: tahrirlash{% else %}Kalkulyator · Yangi material{% endif %}{% endblock %}
+
+{% block main %}
+    <main class="page">
+        <div class="breadcrumbs py-0 text-xs text-base-content/60" aria-label="breadcrumb">
+            <ul>
+                <li><a href="/home">Bosh sahifa</a></li>
+                <li><a href="/site/calculator/">Kalkulyator</a></li>
+                <li><a href="/site/calculator/components/">Materiallar</a></li>
+                <li aria-current="page">{% if object.pk %}Tahrirlash{% else %}Yangi{% endif %}</li>
+            </ul>
+        </div>
+        <div class="page-head">
+            <div>
+                <h1 class="page-title">{% if object.pk %}Material: {{ object.name }}{% else %}Yangi material{% endif %}</h1>
+                <p class="page-sub">Miqdori chizmadan hisoblanadi; narxi CRM mahsulotidan (ombordagi sotish narxi) yoki qo'lda kiritiladi.</p>
+            </div>
+            {% if object.pk %}
+                <div class="page-actions">
+                    <form novalidate method="post" action="/site/calculator/components/{{ object.pk }}/delete/">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm text-error" data-confirm="&quot;{{ object.name }}&quot; materiali o'chirilsinmi?"><i class="bi bi-trash"></i> O'chirish</button>
+                    </form>
+                </div>
+            {% endif %}
+        </div>
+
+        <form action="" method="POST" novalidate data-dirty-guard class="panel max-w-3xl" id="component-form">
+            {% csrf_token %}
+            <div class="panel-body grid grid-cols-1 gap-4 sm:grid-cols-2">
+                {% if form.non_field_errors %}
+                    <div role="alert" class="alert alert-error alert-soft py-2 text-sm sm:col-span-2">
+                        <i class="bi bi-x-circle"></i>
+                        <div>{% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}</div>
+                    </div>
+                {% endif %}
+                {% include "pages/site/calculator/field.html" with field=form.name %}
+                {% include "pages/site/calculator/field.html" with field=form.group %}
+                <fieldset class="field sm:col-span-2">
+                    <legend class="label">{{ form.kinds.label }} <span class="text-error">*</span></legend>
+                    <div class="flex flex-wrap gap-x-5 gap-y-2">
+                        {% for choice in form.kinds %}<label class="flex min-h-9 cursor-pointer items-center gap-2">{{ choice.tag }}<span>{{ choice.choice_label }}</span></label>{% endfor %}
+                    </div>
+                    <p class="field-hint">{{ form.kinds.help_text }}</p>
+                    {% for error in form.kinds.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                </fieldset>
+                <div class="field sm:col-span-2">
+                    <label class="label" for="{{ form.quantity_key.id_for_label }}">{{ form.quantity_key.label }} <span class="text-error">*</span></label>
+                    {{ form.quantity_key }}
+                    {% for error in form.quantity_key.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                    <details class="field-hint">
+                        <summary class="cursor-pointer">Har bir miqdor qanday hisoblanadi</summary>
+                        <dl class="mt-2 grid gap-1">
+                            {% for label, text in form.quantity_options %}<div><dt class="inline font-semibold">{{ label }}:</dt> <dd class="inline">{{ text }}</dd></div>{% endfor %}
+                        </dl>
+                    </details>
+                </div>
+                {% include "pages/site/calculator/field.html" with field=form.factor %}
+                {% include "pages/site/calculator/field.html" with field=form.waste_percent %}
+                <fieldset class="field sm:col-span-2">
+                    <legend class="label">{{ form.price_source.label }}</legend>
+                    <div class="flex flex-wrap gap-x-5 gap-y-2">
+                        {% for choice in form.price_source %}<label class="flex min-h-9 cursor-pointer items-center gap-2">{{ choice.tag }}<span>{{ choice.choice_label }}</span></label>{% endfor %}
+                    </div>
+                    <p class="field-hint">{{ form.price_source.help_text }}</p>
+                </fieldset>
+                <div class="field sm:col-span-2" data-source="product">
+                    <label class="label" for="product-search">{{ form.product.label }}</label>
+                    <div class="combo">
+                        <input type="search" id="product-search" class="input w-full {% if form.product.errors %}input-error{% endif %}"
+                               placeholder="Mahsulot nomi (kamida 1 harf)…" value="{% if form.instance.product_id %}{{ form.instance.product.name }}{% endif %}">
+                        {{ form.product }}
+                    </div>
+                    <p class="field-hint" id="product-hint">{% if current_price %}Hozirgi sotish narxi: {{ current_price|money }} so'm{% elif form.instance.product_id %}Bu mahsulotning omborda sotish narxi yo'q{% else %}{{ form.product.help_text }}{% endif %}</p>
+                    {% for error in form.product.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                </div>
+                <div class="sm:col-span-2" data-source="manual">
+                    {% include "pages/site/calculator/field.html" with field=form.manual_price %}
+                </div>
+                {% include "pages/site/calculator/field.html" with field=form.unit_length_m %}
+                {% include "pages/site/calculator/field.html" with field=form.position %}
+                <label class="flex cursor-pointer items-start gap-3 sm:col-span-2">
+                    {{ form.is_active }}
+                    <span class="min-w-0">
+                        <span class="font-medium">{{ form.is_active.label }}</span>
+                        <span class="field-hint block">{{ form.is_active.help_text }}</span>
+                    </span>
+                </label>
+            </div>
+            <div class="flex items-center justify-end gap-2 border-t border-base-300 px-4 py-3">
+                <a href="/site/calculator/components/" class="btn btn-sm btn-ghost">Bekor qilish</a>
+                <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-check2"></i> Saqlash</button>
+            </div>
+        </form>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const form = document.getElementById('component-form');
+            const search = document.getElementById('product-search');
+            const hidden = document.getElementById('{{ form.product.id_for_label }}');
+            const hint = document.getElementById('product-hint');
+            let products = null;
+
+            // the price source shows its own input only; the server keeps only that one too
+            function showSource() {
+                const source = (form.querySelector('input[name="price_source"]:checked') || {}).value;
+                form.querySelectorAll('[data-source]').forEach(box => { box.hidden = box.dataset.source !== source; });
+            }
+            form.querySelectorAll('input[name="price_source"]').forEach(radio => radio.addEventListener('change', showSource));
+            showSource();
+
+            Ekopen.combo(search, {
+                minChars: 1,
+                empty: 'Mahsulot topilmadi',
+                load: q => {
+                    products = products || Ekopen.getJSON('/api/products/list/').then(rows => (Array.isArray(rows) ? rows : rows.results || []));
+                    const needle = q.toLowerCase();
+                    return products.then(rows => rows.filter(p => (p.name || '').toLowerCase().includes(needle)).slice(0, 30).map(p => ({
+                        id: p.id, label: p.name, meta: p.category && p.category.name ? p.category.name : '',
+                    })));
+                },
+                onPick: item => {
+                    hidden.value = item.id;
+                    search.value = item.label;
+                    search.classList.remove('input-error');
+                    hint.textContent = "Narx shu mahsulotning ombordagi sotish narxidan olinadi (saqlangandan keyin ko'rinadi).";
+                    form.dataset.dirty = '1';
+                },
+            });
+            search.addEventListener('input', () => { hidden.value = ''; });
+        });
+    </script>
+{% endblock %}

@@ -1,0 +1,360 @@
+# Ekopen ERP portfolio interface
+msgid ""
+msgstr ""
+"Project-Id-Version: Ekopen ERP\n"
+"Language: uz\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "%(customer)s: %(total)s so'm, to'landi %(paid)s"
+msgstr "%(customer)s: %(total)s so'm, to'landi %(paid)s"
+
+msgid "(qolgani qarzidan ayriladi). Yakunlangan qaytarishni o'zgartirib bo'lmaydi."
+msgstr "(qolgani qarzidan ayriladi). Yakunlangan qaytarishni o'zgartirib bo'lmaydi."
+
+msgid ". Mahsulotlar ombordan ayriladi, yakunlangan sotuvni tahrirlab bo'lmaydi."
+msgstr ". Mahsulotlar ombordan ayriladi, yakunlangan sotuvni tahrirlab bo'lmaydi."
+
+msgid "Avval yuk xati raqamini kiriting va buyurtmani toping"
+msgstr "Avval yuk xati raqamini kiriting va buyurtmani toping"
+
+msgid "Bekor qilish"
+msgstr "Bekor qilish"
+
+msgid "Bo'limlar va amallar"
+msgstr "Bo'limlar va amallar"
+
+msgid "Bu mahsulot %(row)s-qatorda bor. Miqdorini o'sha yerda o'zgartiring."
+msgstr "Bu mahsulot %(row)s-qatorda bor. Miqdorini o'sha yerda o'zgartiring."
+
+msgid "Bu mahsulot allaqachon tanlangan"
+msgstr "Bu mahsulot allaqachon tanlangan"
+
+msgid "Bu raqamli buyurtma topilmadi yoki unda mahsulot yo'q"
+msgstr "Bu raqamli buyurtma topilmadi yoki unda mahsulot yo'q"
+
+msgid "Bunday mahsulot yo'q (yoki omborda qolmagan)"
+msgstr "Bunday mahsulot yo'q (yoki omborda qolmagan)"
+
+msgid "Buyurtma topilmadi"
+msgstr "Buyurtma topilmadi"
+
+msgid "Buyurtma topilmadi — raqamni tekshiring"
+msgstr "Buyurtma topilmadi — raqamni tekshiring"
+
+msgid "Ha"
+msgstr "Ha"
+
+msgid "Haridor topilmadi"
+msgstr "Haridor topilmadi"
+
+msgid "Haridorlar"
+msgstr "Haridorlar"
+
+msgid "Haridorni ro'yxatdan tanlang"
+msgstr "Haridorni ro'yxatdan tanlang"
+
+msgid "Haridorni ro'yxatdan tanlang."
+msgstr "Haridorni ro'yxatdan tanlang."
+
+msgid "Haridorni tanlang."
+msgstr "Haridorni tanlang."
+
+msgid "Hech narsa topilmadi"
+msgstr "Hech narsa topilmadi"
+
+msgid "Hozirgi qarzi"
+msgstr "Hozirgi qarzi"
+
+msgid "Ismni kiriting."
+msgstr "Ismni kiriting."
+
+msgid "Kamida bitta mahsulot qo'shing"
+msgstr "Kamida bitta mahsulot qo'shing"
+
+msgid "Kamida bitta mahsulotning qaytariladigan miqdorini yozing"
+msgstr "Kamida bitta mahsulotning qaytariladigan miqdorini yozing"
+
+msgid "Mahsulot"
+msgstr "Mahsulot"
+
+msgid "Mahsulotlar omborga qo'shiladi, keyin bu hujjatni tahrirlab bo'lmaydi."
+msgstr "Mahsulotlar omborga qo'shiladi, keyin bu hujjatni tahrirlab bo'lmaydi."
+
+msgid "Mahsulotlar topildi: %(count)s. Qaytariladigan miqdorni yozing."
+msgstr "Mahsulotlar topildi: %(count)s. Qaytariladigan miqdorni yozing."
+
+msgid "Mahsulotlarni yuklab bo'lmadi"
+msgstr "Mahsulotlarni yuklab bo'lmadi"
+
+msgid "Mahsulotlarni yuklab bo'lmadi. Server bilan aloqani tekshiring."
+msgstr "Mahsulotlarni yuklab bo'lmadi. Server bilan aloqani tekshiring."
+
+msgid "Miqdor"
+msgstr "Miqdor"
+
+msgid "Miqdorni kamaytirish"
+msgstr "Miqdorni kamaytirish"
+
+msgid "Miqdorni kiriting"
+msgstr "Miqdorni kiriting"
+
+msgid "Miqdorni ko'paytirish"
+msgstr "Miqdorni ko'paytirish"
+
+msgid "Narx"
+msgstr "Narx"
+
+msgid "Narx 0 yoki undan katta bo'lishi kerak."
+msgstr "Narx 0 yoki undan katta bo'lishi kerak."
+
+msgid "Narxni kiriting"
+msgstr "Narxni kiriting"
+
+msgid "Narxni saqlab bo'lmadi."
+msgstr "Narxni saqlab bo'lmadi."
+
+msgid "Narxni saqlab bo'lmadi. Server bilan aloqani tekshiring."
+msgstr "Narxni saqlab bo'lmadi. Server bilan aloqani tekshiring."
+
+msgid "Omborda faqat %(quantity)s bor"
+msgstr "Omborda faqat %(quantity)s bor"
+
+msgid "Omborga %(total)s so'mlik mahsulot qaytadi, haridorga %(refund)s so'm qaytariladi "
+msgstr "Omborga %(total)s so'mlik mahsulot qaytadi, haridorga %(refund)s so'm qaytariladi "
+
+msgid "Parolni ko'rsatish"
+msgstr "Parolni ko'rsatish"
+
+msgid "Parolni yashirish"
+msgstr "Parolni yashirish"
+
+msgid "Pul tushumi"
+msgstr "Pul tushumi"
+
+msgid "Qarz"
+msgstr "Qarz"
+
+msgid "Qarzdor buyurtma yo'q"
+msgstr "Qarzdor buyurtma yo'q"
+
+msgid "Qarzdor buyurtmalar: %(count)s"
+msgstr "Qarzdor buyurtmalar: %(count)s"
+
+msgid "Qarzi qolgan sotib olish yo'q"
+msgstr "Qarzi qolgan sotib olish yo'q"
+
+msgid "Qatorlardagi xatolarni tuzating"
+msgstr "Qatorlardagi xatolarni tuzating"
+
+msgid "Qatorni o'chirish"
+msgstr "Qatorni o'chirish"
+
+msgid "Qaytariladi"
+msgstr "Qaytariladi"
+
+msgid "Qaytariladigan miqdor"
+msgstr "Qaytariladigan miqdor"
+
+msgid "Qaytariladigan miqdor sotilganidan ko'p"
+msgstr "Qaytariladigan miqdor sotilganidan ko'p"
+
+msgid "Qoldiq"
+msgstr "Qoldiq"
+
+msgid "Qorong'i temaga o'tish"
+msgstr "Qorong'i temaga o'tish"
+
+msgid "Ro'yxatdan haridorni tanlang"
+msgstr "Ro'yxatdan haridorni tanlang"
+
+msgid "Ro'yxatdan mahsulot tanlang"
+msgstr "Ro'yxatdan mahsulot tanlang"
+
+msgid "Ro'yxatni yuklab bo'lmadi. Server bilan aloqani tekshiring."
+msgstr "Ro'yxatni yuklab bo'lmadi. Server bilan aloqani tekshiring."
+
+msgid "Server bilan aloqa yo'q"
+msgstr "Server bilan aloqa yo'q"
+
+msgid "Server bilan aloqa yo'q. Qaytadan urinib ko'ring."
+msgstr "Server bilan aloqa yo'q. Qaytadan urinib ko'ring."
+
+msgid "so'm"
+msgstr "so'm"
+
+msgid "Sotib olishni tanlang"
+msgstr "Sotib olishni tanlang"
+
+msgid "Sotilgan:"
+msgstr "Sotilgan:"
+
+msgid "Sotish narxi saqlandi"
+msgstr "Sotish narxi saqlandi"
+
+msgid "Sotuv"
+msgstr "Sotuv"
+
+msgid "Sotuvni yakunlash uchun haridorni tanlang"
+msgstr "Sotuvni yakunlash uchun haridorni tanlang"
+
+msgid "Summa qarzdan (%(limit)s) oshmasligi kerak."
+msgstr "Summa qarzdan (%(limit)s) oshmasligi kerak."
+
+msgid "Summa qoldiq qarzdan (%(limit)s) oshmasligi kerak."
+msgstr "Summa qoldiq qarzdan (%(limit)s) oshmasligi kerak."
+
+msgid "Summa:"
+msgstr "Summa:"
+
+msgid "Telegramga yuborish"
+msgstr "Telegramga yuborish"
+
+msgid "Telegramga yuborishda xatolik yuz berdi."
+msgstr "Telegramga yuborishda xatolik yuz berdi."
+
+msgid "Temani saqlab bo'lmadi, faqat shu brauzerda eslab qolindi."
+msgstr "Temani saqlab bo'lmadi, faqat shu brauzerda eslab qolindi."
+
+msgid "To'langan summa jami summadan oshmasligi kerak"
+msgstr "To'langan summa jami summadan oshmasligi kerak"
+
+msgid "Tushum (sotuv)"
+msgstr "Tushum (sotuv)"
+
+msgid "Umumiy qarzi"
+msgstr "Umumiy qarzi"
+
+msgid "Xarid miqdori"
+msgstr "Xarid miqdori"
+
+msgid "Xarid summasi, so'm"
+msgstr "Xarid summasi, so'm"
+
+msgid "Yakunlash"
+msgstr "Yakunlash"
+
+msgid "Yangi haridor qo'shish"
+msgstr "Yangi haridor qo'shish"
+
+msgid "yopish"
+msgstr "yopish"
+
+msgid "Yopish"
+msgstr "Yopish"
+
+msgid "Yorug' temaga o'tish"
+msgstr "Yorug' temaga o'tish"
+
+msgid "Yuborilmoqda…"
+msgstr "Yuborilmoqda…"
+
+msgid "Yuk xati hali tayyor emas yoki yuklab bo'lmaydi."
+msgstr "Yuk xati hali tayyor emas yoki yuklab bo'lmaydi."
+
+msgid "Yuk xati haridorga yuborildi."
+msgstr "Yuk xati haridorga yuborildi."
+
+msgid "Yuk xati haridorning Telegramiga yuborildi · hozir"
+msgstr "Yuk xati haridorning Telegramiga yuborildi · hozir"
+
+msgid "Yuk xati navbatda: internet kelganda yuboriladi"
+msgstr "Yuk xati navbatda: internet kelganda yuboriladi"
+
+msgid "Yuk xati raqamini kiriting"
+msgstr "Yuk xati raqamini kiriting"
+
+msgid "Yuk xatini haridorning Telegramiga yuborish"
+msgstr "Yuk xatini haridorning Telegramiga yuborish"
+
+msgid "Yuk xatini olishda xatolik yuz berdi."
+msgstr "Yuk xatini olishda xatolik yuz berdi."
+
+msgid "Yuklanmoqda…"
+msgstr "Yuklanmoqda…"
+
+msgid "Buyurtma"
+msgstr "Buyurtma"
+
+msgid "qoldiq"
+msgstr "qoldiq"
+
+msgid "umumiy"
+msgstr "umumiy"
+
+msgid "Eski / qo'lda qo'shilgan qarz"
+msgstr "Eski / qo'lda qo'shilgan qarz"
+
+msgid "buyurtmaga bog'lanmagan qarzni kamaytiradi"
+msgstr "buyurtmaga bog'lanmagan qarzni kamaytiradi"
+
+msgid "Buyurtmalarni yuklab bo'lmadi. Server bilan aloqani tekshiring."
+msgstr "Buyurtmalarni yuklab bo'lmadi. Server bilan aloqani tekshiring."
+
+msgid "Ro'yxatni yuklab bo'lmadi"
+msgstr "Ro'yxatni yuklab bo'lmadi"
+
+msgid "Sotib olishlar ro'yxatini yuklab bo'lmadi."
+msgstr "Sotib olishlar ro'yxatini yuklab bo'lmadi."
+
+msgid "To'lov qaysi xarid uchun ekanini tanlang."
+msgstr "To'lov qaysi xarid uchun ekanini tanlang."
+
+msgid "To'lov qaysi buyurtma uchun ekanini tanlang yoki \"Eski qarz\"ni belgilang."
+msgstr "To'lov qaysi buyurtma uchun ekanini tanlang yoki \"Eski qarz\"ni belgilang."
+
+msgid "Summa 0 dan katta bo'lishi kerak."
+msgstr "Summa 0 dan katta bo'lishi kerak."
+
+msgid "Bu haridorning qarzi yo'q"
+msgstr "Bu haridorning qarzi yo'q"
+
+msgid "Avval haridorni tanlang"
+msgstr "Avval haridorni tanlang"
+
+#, python-format
+msgid "Partiyada faqat %(count)s bor"
+msgstr "Partiyada faqat %(count)s bor"
+
+#, python-format
+msgid "partiyada %(count)s"
+msgstr "partiyada %(count)s"
+
+msgid "— mahsulotni tanlang —"
+msgstr "— mahsulotni tanlang —"
+
+msgid "Avval o'ngda partiyani tanlang"
+msgstr "Avval o'ngda partiyani tanlang"
+
+msgid "Bu partiyada mahsulot yo'q"
+msgstr "Bu partiyada mahsulot yo'q"
+
+msgid "Partiya mahsulotlarini yuklab bo'lmadi. Server bilan aloqani tekshiring."
+msgstr "Partiya mahsulotlarini yuklab bo'lmadi. Server bilan aloqani tekshiring."
+
+msgid "Partiyani tanlang"
+msgstr "Partiyani tanlang"
+
+msgid "Mahsulotlar ombordan ayriladi, yakunlangan qaytarishni tahrirlab bo'lmaydi."
+msgstr "Mahsulotlar ombordan ayriladi, yakunlangan qaytarishni tahrirlab bo'lmaydi."
+
+#, python-format
+msgid "Sotilgan miqdordan (%(count)s) ko'p bo'lishi mumkin emas"
+msgstr "Sotilgan miqdordan (%(count)s) ko'p bo'lishi mumkin emas"
+
+msgid "Raqam o'zgardi — Enter yoki \"Topish\" ni bosing"
+msgstr "Raqam o'zgardi — Enter yoki \"Topish\" ni bosing"
+
+msgid "Harajat (xarid)"
+msgstr "Harajat (xarid)"
+
+msgid "Sotib olingan"
+msgstr "Sotib olingan"
+
+msgid "Sotilgan"
+msgstr "Sotilgan"
+
+msgid "Noma'lum"
+msgstr "Noma'lum"

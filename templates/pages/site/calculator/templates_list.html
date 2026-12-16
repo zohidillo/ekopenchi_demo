@@ -1,0 +1,88 @@
+{% extends "home.html" %}
+{% load static %}
+
+{% block title %}Sayt · Kalkulyator modellari{% endblock %}
+
+{% block main %}
+    <main class="page">
+        <div class="breadcrumbs py-0 text-xs text-base-content/60" aria-label="breadcrumb">
+            <ul>
+                <li><a href="/home">Bosh sahifa</a></li>
+                <li><a href="/site/calculator/">Kalkulyator</a></li>
+                <li aria-current="page">Modellar</li>
+            </ul>
+        </div>
+        <div class="page-head">
+            <div>
+                <h1 class="page-title">Kalkulyator modellari</h1>
+                <p class="page-sub">Jami {{ page_obj.paginator.count|default:0 }} ta · saytda yuqorida kartochka bo'lib chiqadi, tashrif buyuruvchi shulardan boshlaydi</p>
+            </div>
+            <div class="page-actions">
+                <a href="/site/calculator/templates/create/" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg"></i> Yangi model</a>
+            </div>
+        </div>
+
+        <div class="m-list">
+            {% for template in templates %}
+                <article class="m-card">
+                    <a class="m-card-main flex-row items-center gap-3" href="/site/calculator/templates/{{ template.id }}/update/" aria-label="Tahrirlash: {{ template.name }}">
+                        <svg class="cz cz-svg h-16 w-14 shrink-0" data-calc-thumb="{{ template.thumb }}" aria-hidden="true" focusable="false"></svg>
+                        <span class="flex min-w-0 flex-1 flex-col gap-1">
+                            <span class="m-card-row">
+                                <span class="m-card-title">{{ template.name }}</span>
+                                {% if template.is_active %}<span class="badge badge-sm badge-soft badge-success">Saytda</span>{% else %}<span class="badge badge-sm badge-ghost">O'chiq</span>{% endif %}
+                            </span>
+                            <span class="m-card-meta">{{ template.get_kind_display }} · {{ template.size_text }} · tartib {{ template.position }}</span>
+                        </span>
+                    </a>
+                </article>
+            {% empty %}
+                <div class="m-card empty-state"><i class="bi bi-grid-1x2"></i>Hali model yo'q.
+                    <a href="/site/calculator/templates/create/" class="btn btn-primary btn-sm mt-1"><i class="bi bi-plus-lg"></i> Birinchi model</a></div>
+            {% endfor %}
+        </div>
+
+        <div class="table-wrap max-md:hidden">
+            <table class="table table-sm table-data">
+                <thead>
+                <tr>
+                    <th scope="col" class="w-20">Chizma</th>
+                    <th scope="col">Nomi</th>
+                    <th scope="col">Turi</th>
+                    <th scope="col">O'lchami</th>
+                    <th scope="col" class="num">Tartib</th>
+                    <th scope="col">Holati</th>
+                    <th scope="col" class="text-right">Amallar</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for template in templates %}
+                    <tr>
+                        <td><svg class="cz cz-svg h-14 w-14" data-calc-thumb="{{ template.thumb }}" aria-hidden="true" focusable="false"></svg></td>
+                        <td><a class="link link-primary font-medium" href="/site/calculator/templates/{{ template.id }}/update/">{{ template.name }}</a></td>
+                        <td>{{ template.get_kind_display }}</td>
+                        <td class="cell-muted">{{ template.size_text }}</td>
+                        <td class="num">{{ template.position }}</td>
+                        <td>{% if template.is_active %}<span class="badge badge-sm badge-soft badge-success">Saytda</span>{% else %}<span class="badge badge-sm badge-ghost">O'chiq</span>{% endif %}</td>
+                        <td>
+                            <div class="row-actions">
+                                <a href="/site/calculator/templates/{{ template.id }}/update/" class="btn btn-ghost btn-xs"><i class="bi bi-pencil"></i> Tahrirlash</a>
+                                <form novalidate method="post" action="/site/calculator/templates/{{ template.id }}/delete/">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-ghost btn-xs text-error" aria-label="O'chirish" title="O'chirish"
+                                            data-confirm="&quot;{{ template.name }}&quot; modeli o'chirilsinmi?"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="7"><div class="empty-state"><i class="bi bi-grid-1x2"></i>Hali model yo'q.</div></td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include "widgets/pagination.html" %}
+    </main>
+    <script src="{% static 'js/calc-model.js' %}" defer></script>
+    <script src="{% static 'js/calc.js' %}" defer></script>
+{% endblock %}

@@ -1,0 +1,91 @@
+{% load i18n %}
+<section class="panel mb-5" id="telegram" aria-labelledby="telegram-title">
+    <div class="panel-head">
+        <h2 class="panel-title flex items-center gap-2" id="telegram-title">
+            <i class="bi bi-telegram"></i> Telegram
+            {% if tg_link and tg_link.is_blocked %}
+                <span class="badge badge-sm badge-soft badge-warning gap-1"><i class="bi bi-slash-circle"></i>{% trans "Botni bloklagan" %}</span>
+            {% elif tg_link %}
+                <span class="badge badge-sm badge-soft badge-success gap-1"><i class="bi bi-check2"></i>{% trans "Ulangan" %}</span>
+            {% else %}
+                <span class="badge badge-sm badge-ghost gap-1"><i class="bi bi-dash"></i>{% trans "Ulanmagan" %}</span>
+            {% endif %}
+        </h2>
+        <a href="/customers/telegram-requests/" class="btn btn-ghost btn-xs text-primary"><i class="bi bi-inbox"></i> {% trans "Telegram so'rovlar" %}</a>
+    </div>
+    <div class="grid grid-cols-1 xl:grid-cols-5">
+        <div class="panel-body flex flex-col gap-3 xl:col-span-2">
+            {% if tg_link %}
+                <div class="summary-row"><span>{% trans "Telegram hisob" %}</span><span class="font-medium">{{ tg_link.tg_name|default:"—" }}{% if tg_link.tg_username %} <span class="cell-muted">@{{ tg_link.tg_username }}</span>{% endif %}</span></div>
+                <div class="summary-row"><span>{% trans "Ulangan" %}</span><span>{{ tg_link.linked_at|date:"d.m.Y H:i" }}{% if tg_link.linked_by %} · {{ tg_link.linked_by.username }}{% endif %}</span></div>
+                <div class="summary-row"><span>{% trans "Oxirgi yuborilgan" %}</span><span>{% if tg_link.last_ok_at %}{{ tg_link.last_ok_at|date:"d.m.Y H:i" }}{% else %}{% trans "hali yo'q" %}{% endif %}</span></div>
+                {% if tg_link.is_blocked %}
+                    <div role="alert" class="alert alert-warning alert-soft py-2 text-sm">
+                        <i class="bi bi-slash-circle"></i>
+                        <span class="text-base-content">{% trans "Haridor botni bloklagan" %}{% if tg_link.last_error_at %} ({{ tg_link.last_error_at|date:"d.m.Y H:i" }}){% endif %}{% trans ". Xabarlar bormaydi; u botga qayta yozsa o'zi tiklanadi." %}</span>
+                    </div>
+                {% endif %}
+                <div class="flex flex-wrap gap-2">
+                    <form method="post" action="/customers/{{ object.id }}/telegram" novalidate>
+                        {% csrf_token %}
+                        <button type="submit" name="action" value="test" class="btn btn-sm"><i class="bi bi-send"></i> {% trans "Sinov xabari" %}</button>
+                    </form>
+                    {% if tg_can_manage %}
+                        <form method="post" action="/customers/{{ object.id }}/telegram" novalidate
+                              data-confirm="{{ object.get_full_name }} botdan uzilsinmi? U botda qarz va xaridlarini ko'rmay qoladi.">
+                            {% csrf_token %}
+                            <button type="submit" name="action" value="unlink" class="btn btn-sm btn-ghost text-error"><i class="bi bi-x-circle"></i> {% trans "Uzish" %}</button>
+                        </form>
+                    {% endif %}
+                </div>
+            {% else %}
+                <p class="text-sm text-base-content/70">
+                    {% trans "Haridor botga" %} <b>/start</b> {% trans "bossin va telefon raqamini yuborsin, so'ng shu yerda ulang.
+                    Ulangach botda qarzi, xaridlari, to'lovlari ko'rinadi va yuk xati o'ziga boradi." %}
+                </p>
+                {% if not tg_can_manage %}
+                    <p class="field-hint">{% trans "Haridorni botga faqat administrator ulay oladi." %}</p>
+                {% elif tg_requests %}
+                    <form method="post" action="/customers/{{ object.id }}/telegram" novalidate class="flex flex-col gap-2">
+                        {% csrf_token %}
+                        <label class="label" for="tg-request">{% trans "Kutilayotgan so'rov" %}</label>
+                        <div class="flex flex-wrap gap-2">
+                            <select id="tg-request" name="request_id" class="select select-sm min-w-0 flex-1">
+                                {% for row in tg_requests %}
+                                    <option value="{{ row.id }}">{% if row.match == 0 %}{% trans "✓ Mos keldi" %} · {% endif %}{{ row.tg_name|default:_("Ismsiz") }}{% if row.phone %} · +{{ row.phone }}{% endif %}{% if row.tg_username %} · @{{ row.tg_username }}{% endif %}</option>
+                                {% endfor %}
+                            </select>
+                            <button type="submit" name="action" value="link" class="btn btn-sm btn-primary"><i class="bi bi-link-45deg"></i> {% trans "Ulash" %}</button>
+                        </div>
+                        <p class="field-hint">{% trans "Telefon raqami mos kelgan so'rov birinchi turadi." %}</p>
+                    </form>
+                {% else %}
+                    <p class="field-hint">Hozircha yangi so'rov yo'q. Haridor botga /start bosgandan keyin shu yerda paydo bo'ladi.</p>
+                {% endif %}
+            {% endif %}
+        </div>
+        <div class="overflow-x-auto border-t border-base-300 xl:col-span-3 xl:border-t-0 xl:border-l">
+            <table class="table table-sm table-data">
+                <thead>
+                <tr>
+                    <th scope="col">{% trans "Xabar" %}</th>
+                    <th scope="col">{% trans "Vaqt" %}</th>
+                    <th scope="col">{% trans "Holat" %}</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for row in tg_notifications %}
+                    <tr>
+                        <td>{{ row.get_kind_display }}{% if row.doc_order %} <span class="cell-muted">{{ row.doc_order.waybill_number }}</span>{% endif %}</td>
+                        <td class="cell-muted whitespace-nowrap">{{ row.created_at|date:"d.m.Y H:i" }}</td>
+                        <td>{% include "pages/customers/customer/notification_status.html" %}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="3"><div class="empty-state"><i class="bi bi-chat-dots"></i>{% trans "Haridorga hali Telegram xabari yuborilmagan" %}</div></td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            {% if tg_notifications_more %}{% url 'customer-telegram-notifications' object.pk as more_href %}{% include "widgets/more_link.html" with href=more_href count=None %}{% endif %}
+        </div>
+    </div>
+</section>

@@ -1,0 +1,48 @@
+{% load site_tags %}
+<section class="hero mesh" aria-labelledby="hero-title">
+    <div class="wrap hero-grid pb-14 pt-8 md:pt-14 lg:pb-24">
+        <div>
+            <p class="chip chip-soft">{% include "public/partials/icon.html" with name="pin" %}Andijon · Plastik deraza, eshik, balkon</p>
+            <h1 id="hero-title" class="h-display rise-words mt-5">{% for word in site.hero_words %}<span style="--i: {{ forloop.counter0 }}"{% if forloop.last %} class="hl"{% endif %}>{{ word }}</span>{% if not forloop.last %} {% endif %}{% endfor %}</h1>
+            {% if site.tagline %}<p class="lead mt-5">{{ site.tagline }}</p>{% endif %}
+            <div class="mt-8 flex flex-wrap items-center gap-3">
+                {% if site.calc_enabled %}
+                    <a href="/kalkulyator/" class="btn btn-flame btn-lg">{% include "public/partials/icon.html" with name="calc" %}Narxini hisoblang</a>
+                    {% if site.phone_1 %}<a href="tel:{{ site.phone_1 }}" class="btn btn-indigo">{% include "public/partials/icon.html" with name="phone" %}Qo'ng'iroq qilish</a>{% endif %}
+                {% elif site.phone_1 %}
+                    <a href="tel:{{ site.phone_1 }}" class="btn btn-flame btn-lg">{% include "public/partials/icon.html" with name="phone" %}Qo'ng'iroq qilish</a>
+                {% endif %}
+                {% if site.telegram_username %}<a href="{{ site.telegram_url }}" class="btn btn-round btn-lg" rel="noopener" aria-label="Telegram orqali yozish">{% include "public/partials/icon.html" with name="telegram" %}</a>{% endif %}
+            </div>
+            <ul class="mt-7 flex flex-wrap gap-2" aria-label="Afzalliklar">
+                {% if site.free_measure %}<li class="chip chip-soft">{% include "public/partials/icon.html" with name="ruler" %}Bepul o'lchov</li>{% endif %}
+                {% if site.warranty_years %}<li class="chip chip-soft">{% include "public/partials/icon.html" with name="shield" %}Kafolat {{ site.warranty_years }} yil</li>{% endif %}
+                {% if site.years_experience %}<li class="chip chip-soft">{% include "public/partials/icon.html" with name="check" %}{{ site.years_experience }} yillik tajriba</li>{% endif %}
+            </ul>
+        </div>
+        <div class="hero-media hero-parallax">
+            {% if hero_photo %}
+                <img src="{{ hero_photo.image_medium.url }}"
+                     srcset="{{ hero_photo.image_small.url }} {{ hero_photo.small_width }}w, {{ hero_photo.image_medium.url }} {{ hero_photo.medium_width }}w, {{ hero_photo.image_large.url }} {{ hero_photo.width }}w"
+                     sizes="(min-width: 1200px) 640px, (min-width: 1024px) 52vw, 92vw"
+                     width="{{ hero_photo.width }}" height="{{ hero_photo.height }}" alt="{{ hero_photo.work_title }}"
+                     fetchpriority="high" decoding="async" class="settle">
+            {% else %}
+                <svg class="hero-art settle" viewBox="0 0 400 300" role="img" aria-label="Plastik deraza">
+                    <defs><linearGradient id="hero-sky" x1="0" y1="0" x2="0" y2="1"><stop class="sky-1" offset="0"/><stop class="sky-2" offset="1"/></linearGradient></defs>
+                    <rect width="400" height="300" fill="url(#hero-sky)"/>
+                    <rect class="w-frame" x="110" y="40" width="180" height="220" rx="10"/>
+                    <path class="w-frame" d="M200 44v212"/>
+                    <rect class="w-glass" x="122" y="52" width="66" height="196" rx="4"/>
+                    <rect class="w-glass" x="212" y="52" width="66" height="196" rx="4"/>
+                    <path class="w-sym" d="M278 52 212 150l66 98M212 248l33-196 33 196"/>
+                    <rect class="w-handle" x="214" y="140" width="6" height="22" rx="3"/>
+                    <path class="w-accent" d="M262 60h12v12z"/>
+                </svg>
+            {% endif %}
+            {% if site.projects_count %}
+                <p class="float-badge glass"><strong class="num">{{ site.projects_count }}+</strong><span class="label text-muted">bajarilgan<br>ob'ekt</span></p>
+            {% endif %}
+        </div>
+    </div>
+</section>

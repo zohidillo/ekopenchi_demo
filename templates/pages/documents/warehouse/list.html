@@ -1,0 +1,350 @@
+{% extends "home.html" %}
+{% load i18n %}
+
+{% load static %}
+{% load humanize %}
+
+{% block title %}{% trans "Omborxona" %}{% endblock %}
+
+{% block main %}
+    <main class="page">
+        <div class="page-head">
+            <div>
+                <h1 class="page-title">{% trans "Omborxona" %}</h1>
+                <p class="page-sub">{% if erp_demo %}{% blocktrans with total=page_obj.paginator.count %}Ombordagi mahsulotlar: {{ total }}{% endblocktrans %}{% else %}{{ page_obj.paginator.count|default:0 }} {% trans "ta mahsulot · sotish narxini jadvalning o'zida o'zgartirish mumkin" %}{% endif %}</p>
+            </div>
+            <div class="page-actions">
+                <a href="/document/purchase-return/create" class="btn btn-sm btn-ghost"><i class="bi bi-box-arrow-left"></i> {% trans "Xaridni qaytarish" %}</a>
+                <a href="/document/purchase/create" class="btn btn-sm btn-primary"><i class="bi bi-bag-plus"></i> {% trans "Sotib olish" %}</a>
+            </div>
+        </div>
+
+        {% with mx=request.GET.max_quantity %}
+        <div class="toolbar">
+            <form novalidate method="get" class="flex min-w-0 flex-1 flex-wrap items-end gap-2 max-md:basis-full" role="search">
+                {% for key, value in request.GET.items %}
+                    {% if key != "search" and key != "category" and key != "page" and value %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endif %}
+                {% endfor %}
+                <label class="input input-sm w-full sm:w-72 max-md:w-auto max-md:min-w-48 max-md:flex-1">
+                    <i class="bi bi-search text-base-content/50"></i>
+                    <input type="search" name="search" data-search class="grow" placeholder="{% trans "Mahsulot nomi" %}"
+                           value="{{ request.GET.search|default:'' }}" aria-label="{% trans "Mahsulot nomi bo'yicha qidirish" %}">
+                    <kbd class="kbd kbd-xs">/</kbd>
+                </label>
+                <select name="category" class="select select-sm w-48" aria-label="{% trans "Kategoriya" %}" onchange="this.form.requestSubmit()">
+                    {% for value, label in filter.form.category.field.choices %}
+                        <option value="{{ value }}" {% if value|stringformat:"s" == request.GET.category %}selected{% endif %}>{% if value %}{{ label }}{% else %}{% trans "Barcha kategoriyalar" %}{% endif %}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-sm">{% trans "Qidirish" %}</button>
+            </form>
+
+            <div class="join max-w-full overflow-x-auto" role="group" aria-label="{% trans "Qoldiq bo'yicha" %}">
+                <a href="?" class="btn btn-sm join-item {% if not mx and not request.GET.min_quantity %}btn-active{% endif %}">{% trans "Barchasi" %}</a>
+                <a href="?max_quantity=5" class="btn btn-sm join-item {% if mx == '5' %}btn-active{% endif %}">{% trans "Kam qolgan (≤5)" %}</a>
+                <a href="?max_quantity=0" class="btn btn-sm join-item {% if mx == '0' %}btn-active{% endif %}">{% trans "Tugagan" %}</a>
+            </div>
+            <button type="button" class="btn btn-sm" onclick="document.getElementById('filterModal').showModal()">
+                <i class="bi bi-funnel"></i> {% trans "Filtr" %} <span class="badge badge-sm badge-primary hidden" data-filter-count="filterModal"></span>
+            </button>
+            {% if request.GET %}
+                <a href="/document/warehouse/list" class="btn btn-sm btn-ghost"><i class="bi bi-x-lg"></i> {% trans "Tozalash" %}</a>
+            {% endif %}
+        </div>
+        {% endwith %}
+
+        <dialog class="modal modal-bottom sm:modal-middle" id="filterModal" aria-labelledby="filterModalLabel">
+            <div class="modal-box w-11/12 max-w-lg">
+                <div class="mb-3 flex items-center justify-between">
+                    <h2 class="font-semibold" id="filterModalLabel">{% trans "Qoldiq bo'yicha filtr" %}</h2>
+                    <button type="button" class="btn btn-sm btn-circle btn-ghost" aria-label="{% trans "Yopish" %}"
+                            onclick="document.getElementById('filterModal').close()">✕</button>
+                </div>
+                <form novalidate method="get">
+                    <input type="hidden" name="search" value="{{ request.GET.search|default:'' }}">
+                    <input type="hidden" name="category" value="{{ request.GET.category|default:'' }}">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="field">
+                            <label for="id_min_quantity" class="label">{% trans "Kamida" %}</label>
+                            {{ filter.form.min_quantity }}
+                        </div>
+                        <div class="field">
+                            <label for="id_max_quantity" class="label">{% trans "Ko'pi bilan" %}</label>
+                            {{ filter.form.max_quantity }}
+                        </div>
+                    </div>
+                    <div class="modal-action max-sm:flex-col-reverse max-sm:items-stretch">
+                        <a href="/document/warehouse/list" class="btn btn-sm btn-ghost">{% trans "Tozalash" %}</a>
+                        <button type="submit" class="btn btn-sm btn-primary">{% trans "Qo'llash" %}</button>
+                    </div>
+                </form>
+            </div>
+            <form novalidate method="dialog" class="modal-backdrop"><button>{% trans "yopish" %}</button></form>
+        </dialog>
+
+        <select class="select m-sort" data-sort-select aria-label="{% trans "Saralash" %}">
+            <option value="{% querystring o='product__name' page=None %}" {% if sort_key == 'product__name' and not sort_desc %}selected{% endif %}>{% trans "Saralash: mahsulot (A–Z)" %}</option>
+            <option value="{% querystring o='product__category__name' page=None %}" {% if sort_key == 'product__category__name' and not sort_desc %}selected{% endif %}>{% trans "Saralash: kategoriya (A–Z)" %}</option>
+            <option value="{% querystring o='quantity' page=None %}" {% if sort_key == 'quantity' and not sort_desc %}selected{% endif %}>{% trans "Saralash: qoldiq (kami avval)" %}</option>
+            <option value="{% querystring o='-quantity' page=None %}" {% if sort_key == 'quantity' and sort_desc %}selected{% endif %}>{% trans "Saralash: qoldiq (ko'pi avval)" %}</option>
+            <option value="{% querystring o='-sell_price' page=None %}" {% if sort_key == 'sell_price' and sort_desc %}selected{% endif %}>{% trans "Saralash: narx (qimmati avval)" %}</option>
+            <option value="{% querystring o='-updated_at' page=None %}" {% if sort_key == 'updated_at' and sort_desc %}selected{% endif %}>{% trans "Saralash: o'zgartirilgan (yangisi avval)" %}</option>
+        </select>
+
+        <div class="m-list">
+            {% for object in object_list %}
+                <article class="m-card m-card-main" data-wh-card="{{ object.id }}" data-quantity="{{ object.quantity|stringformat:'s' }}">
+                    <span class="m-card-row">
+                        <span class="m-card-title">{{ object.product.name|default:"—" }}</span>
+                        {% if object.quantity <= 0 %}
+                            <span class="badge badge-sm badge-soft badge-error gap-1"><i class="bi bi-x-circle"></i>{% trans "tugagan" %}</span>
+                        {% elif object.quantity <= 5 %}
+                            <span class="badge badge-sm badge-soft badge-warning gap-1"><i class="bi bi-exclamation-triangle"></i>{% trans "kam" %}</span>
+                        {% endif %}
+                    </span>
+                    <span class="m-card-row">
+                        <span class="m-card-meta">{{ object.product.category.name|default:"—" }} · {{ object.quantity|floatformat:"-2" }} {{ object.product.measurement.name|default:"" }}</span>
+                        <button type="button" class="js-price-open btn btn-ghost gap-1 px-2" data-id="{{ object.id }}" data-price="{{ object.sell_price|stringformat:'s' }}"
+                                aria-label="{% trans "Sotish narxini o'zgartirish" %}: {{ object.product.name|default:'' }}">
+                            <span class="js-card-price m-card-value">{{ object.sell_price|default:"0"|floatformat:"2g" }}</span><i class="bi bi-pencil text-base-content/40"></i>
+                        </button>
+                    </span>
+                    <span class="m-card-meta">{% trans "Qiymati" %}: <span class="js-card-total">{{ object.get_total_sell_price|default:"0"|floatformat:"2g" }}</span></span>
+                </article>
+            {% empty %}
+                <div class="m-card empty-state">
+                    <i class="bi bi-boxes"></i>
+                    {% if request.GET %}{% trans "Filtr bo'yicha mahsulot topilmadi." %}
+                        <a href="/document/warehouse/list" class="btn btn-sm">{% trans "Filtrni tozalash" %}</a>
+                    {% else %}{% trans "Ombor bo'sh. Mahsulotlar sotib olish orqali kiradi." %}
+                        <a href="/document/purchase/create" class="btn btn-primary btn-sm mt-1"><i class="bi bi-bag-plus"></i> {% trans "Sotib olish" %}</a>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+
+        <dialog class="modal modal-bottom sm:modal-middle" id="price-dialog" aria-labelledby="price-dialog-title">
+            <div class="modal-box">
+                <h2 class="font-semibold" id="price-dialog-title">{% trans "Sotish narxi" %}</h2>
+                <p class="text-sm text-base-content/72" data-price-name></p>
+                <label for="price-dialog-input" class="label mt-3">{% trans "Yangi narx (so'm)" %}</label>
+                <input type="number" id="price-dialog-input" class="input w-full text-right" min="0" step="0.01" inputmode="decimal">
+                <div class="modal-action max-sm:flex-col-reverse max-sm:items-stretch">
+                    <button type="button" class="btn btn-ghost" data-price-cancel>{% trans "Bekor qilish" %}</button>
+                    <button type="button" class="btn btn-primary" data-price-save><i class="bi bi-check2"></i> {% trans "Saqlash" %}</button>
+                </div>
+            </div>
+            <form novalidate method="dialog" class="modal-backdrop"><button>{% trans "yopish" %}</button></form>
+        </dialog>
+
+        <div class="table-wrap max-md:hidden">
+            {% csrf_token %}
+            <table class="table table-sm table-data" id="warehouse-table">
+                <thead>
+                <tr>
+                    {% include "widgets/sort_th.html" with key="product__name" label=_("Mahsulot") %}
+                    {% include "widgets/sort_th.html" with key="product__category__name" label=_("Kategoriya") %}
+                    {% include "widgets/sort_th.html" with key="quantity" label=_("Qoldiq") th_class="num" %}
+                    <th scope="col">{% trans "O'lchov" %}</th>
+                    {% include "widgets/sort_th.html" with key="sell_price" label=_("Sotish narxi") th_class="num" first="desc" %}
+                    <th scope="col" class="num">{% trans "Qiymati" %}</th>
+                    {% include "widgets/sort_th.html" with key="updated_at" label=_("O'zgartirilgan") first="desc" th_class="hidden wide:table-cell" %}
+                    <th scope="col" class="hidden wide:table-cell">{% trans "Kim" %}</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for object in object_list %}
+                    <tr data-id="{{ object.id }}" data-quantity="{{ object.quantity|stringformat:'s' }}">
+                        <td class="font-medium">{{ object.product.name|default:"—" }}</td>
+                        <td class="cell-muted">{{ object.product.category.name|default:"—" }}</td>
+                        <td class="num">
+                            {% if object.quantity <= 0 %}
+                                <span class="badge badge-sm badge-soft badge-error gap-1"><i class="bi bi-x-circle"></i>{% trans "tugagan" %}</span>
+                            {% elif object.quantity <= 5 %}
+                                <span class="badge badge-sm badge-soft badge-warning gap-1"><i class="bi bi-exclamation-triangle"></i>{% trans "kam" %}</span>
+                                {{ object.quantity|floatformat:"-2" }}
+                            {% else %}
+                                {{ object.quantity|floatformat:"-2" }}
+                            {% endif %}
+                        </td>
+                        <td class="cell-muted">{{ object.product.measurement.name|default:"—" }}</td>
+                        <td class="num" data-error-box>
+                            <button type="button" class="price-view btn btn-ghost btn-xs font-normal tabular-nums"
+                                    title="{% trans "Sotish narxini o'zgartirish" %}">
+                                <span class="price-text">{{ object.sell_price|default:"0"|floatformat:"2g" }}</span>
+                                <i class="bi bi-pencil text-base-content/40"></i>
+                            </button>
+                            <span class="price-edit hidden">
+                                <span class="join">
+                                    <input type="number" name="sell_price" class="price-input input input-xs join-item w-28 text-right" min="0" step="0.01"
+                                           value="{{ object.sell_price|stringformat:'s' }}" aria-label="{% trans "Yangi sotish narxi" %}">
+                                    <button type="button" class="price-save btn btn-primary btn-xs join-item" title="{% trans "Saqlash (Enter)" %}" aria-label="{% trans "Saqlash" %}"><i class="bi bi-check2"></i></button>
+                                    <button type="button" class="price-cancel btn btn-xs join-item" title="{% trans "Bekor qilish (Esc)" %}" aria-label="{% trans "Bekor qilish" %}"><i class="bi bi-x-lg"></i></button>
+                                </span>
+                            </span>
+                        </td>
+                        <td class="num total-cell">{{ object.get_total_sell_price|default:"0"|floatformat:"2g" }}</td>
+                        <td class="cell-muted whitespace-nowrap hidden wide:table-cell">{{ object.updated_at|date:"d.m.Y H:i" }}</td>
+                        <td class="cell-muted hidden wide:table-cell">{{ object.modified_by|default:"—" }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="8">
+                            <div class="empty-state">
+                                <i class="bi bi-boxes"></i>
+                                {% if request.GET %}{% trans "Filtr bo'yicha mahsulot topilmadi." %}
+                                    <a href="/document/warehouse/list" class="link link-primary">{% trans "Filtrni tozalash" %}</a>
+                                {% else %}{% trans "Ombor bo'sh. Mahsulotlar sotib olish orqali kiradi." %}
+                                    <a href="/document/purchase/create" class="btn btn-primary btn-sm mt-1"><i class="bi bi-bag-plus"></i> {% trans "Sotib olish" %}</a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include "widgets/pagination.html" %}
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const table = document.getElementById('warehouse-table');
+
+            // phones: the card shows the price with a pencil; the same endpoint, edited in a dialog
+            const dialog = document.getElementById('price-dialog');
+            const dialogInput = document.getElementById('price-dialog-input');
+            let editing = null;
+            document.addEventListener('click', function (e) {
+                const opener = e.target.closest('.js-price-open');
+                if (opener) {
+                    editing = opener;
+                    dialogInput.value = opener.dataset.price;
+                    dialog.querySelector('[data-price-name]').textContent = opener.closest('[data-wh-card]').querySelector('.m-card-title').textContent;
+                    dialog.showModal();
+                    dialogInput.focus();
+                } else if (e.target.closest('[data-price-cancel]')) {
+                    dialog.close();
+                } else if (e.target.closest('[data-price-save]')) {
+                    savePhone(e.target.closest('[data-price-save]'));
+                }
+            });
+            dialogInput.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    savePhone(dialog.querySelector('[data-price-save]'));
+                }
+            });
+
+            function savePhone(button) {
+                const value = dialogInput.value.trim();
+                if (!editing) return;
+                if (value === '' || Number(value) < 0) {
+                    dialogInput.classList.add('input-error');
+                    Ekopen.toast(gettext("Narx 0 yoki undan katta bo'lishi kerak."), 'error');
+                    return;
+                }
+                dialogInput.classList.remove('input-error');
+                button.classList.add('btn-disabled');
+                const card = editing.closest('[data-wh-card]');
+                Ekopen.postJSON(`/document/warehouse/update/${editing.dataset.id}`, {sell_price: value})
+                    .then(res => {
+                        if (!res.data.success) {
+                            dialogInput.classList.add('input-error');
+                            Ekopen.showErrors(null, res.data, gettext("Narxni saqlab bo'lmadi."));
+                            return;
+                        }
+                        const price = Number(value);
+                        const total = Ekopen.fmt(price * Number(card.dataset.quantity || 0));
+                        editing.dataset.price = value;
+                        card.querySelector('.js-card-price').textContent = Ekopen.fmt(price);
+                        card.querySelector('.js-card-total').textContent = total;
+                        const row = table.querySelector(`tr[data-id="${editing.dataset.id}"]`);
+                        if (row) {
+                            row.querySelector('.price-text').textContent = Ekopen.fmt(price);
+                            row.querySelector('.total-cell').textContent = total;
+                            row.querySelector('.price-input').value = row.querySelector('.price-input').defaultValue = value;
+                        }
+                        dialog.close();
+                        Ekopen.toast(gettext("Sotish narxi saqlandi"), 'success');
+                    })
+                    .catch(() => Ekopen.showErrors(null, null, gettext("Narxni saqlab bo'lmadi. Server bilan aloqani tekshiring.")))
+                    .finally(() => button.classList.remove('btn-disabled'));
+            }
+
+            function open(row) {
+                row.querySelector('.price-view').classList.add('hidden');
+                row.querySelector('.price-edit').classList.remove('hidden');
+                const input = row.querySelector('.price-input');
+                input.focus();
+                input.select();
+            }
+
+            function close(row) {
+                Ekopen.clearErrors(row);
+                row.querySelector('.price-edit').classList.add('hidden');
+                row.querySelector('.price-view').classList.remove('hidden');
+                row.querySelector('.price-view').focus();
+            }
+
+            function save(row) {
+                const input = row.querySelector('.price-input');
+                const button = row.querySelector('.price-save');
+                const value = input.value.trim();
+                if (value === '' || Number(value) < 0) {
+                    Ekopen.showErrors(row, {detail: gettext("Narx 0 yoki undan katta bo'lishi kerak."),
+                                            fields: {sell_price: [gettext("Narx 0 yoki undan katta bo'lishi kerak.")]}});
+                    return;
+                }
+                Ekopen.clearErrors(row);
+                button.classList.add('btn-disabled');
+                button.innerHTML = '<span class="loading loading-spinner loading-xs"></span>';
+                Ekopen.postJSON(`/document/warehouse/update/${row.dataset.id}`, {sell_price: value})
+                    .then(res => {
+                        if (!res.data.success) {
+                            Ekopen.showErrors(row, res.data, gettext("Narxni saqlab bo'lmadi."));
+                            return;
+                        }
+                        const price = Number(value);
+                        row.querySelector('.price-text').textContent = Ekopen.fmt(price);
+                        row.querySelector('.total-cell').textContent = Ekopen.fmt(price * Number(row.dataset.quantity || 0));
+                        input.defaultValue = value;
+                        close(row);
+                        Ekopen.toast(gettext("Sotish narxi saqlandi"), 'success');
+                    })
+                    .catch(() => {
+                        Ekopen.showErrors(row, null, gettext("Narxni saqlab bo'lmadi. Server bilan aloqani tekshiring."));
+                        input.focus();
+                    })
+                    .finally(() => {
+                        button.classList.remove('btn-disabled');
+                        button.innerHTML = '<i class="bi bi-check2"></i>';
+                    });
+            }
+
+            table.addEventListener('click', function (e) {
+                const row = e.target.closest('tr[data-id]');
+                if (!row) return;
+                if (e.target.closest('.price-view')) open(row);
+                else if (e.target.closest('.price-save')) save(row);
+                else if (e.target.closest('.price-cancel')) {
+                    row.querySelector('.price-input').value = row.querySelector('.price-input').defaultValue;
+                    close(row);
+                }
+            });
+
+            table.addEventListener('keydown', function (e) {
+                if (!e.target.matches('.price-input')) return;
+                const row = e.target.closest('tr');
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    save(row);
+                } else if (e.key === 'Escape') {
+                    e.preventDefault();
+                    e.target.value = e.target.defaultValue;
+                    close(row);
+                }
+            });
+        });
+    </script>
+{% endblock %}

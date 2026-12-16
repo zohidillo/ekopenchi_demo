@@ -1,0 +1,70 @@
+{% extends "home.html" %}
+{% load i18n %}
+
+
+{% block title %}{% trans "O'lchov birliklari" %}{% endblock %}
+
+{% block main %}
+    <main class="page">
+        <div class="page-head">
+            <div>
+                <h1 class="page-title">{% trans "O'lchov birliklari" %}</h1>
+                <p class="page-sub">{% trans "Jami" %} {{ page_obj.paginator.count|default:0 }} {% trans "ta · Ma'lumotnoma" %}</p>
+            </div>
+            <div class="page-actions">
+                <a href="/product/measurement/create" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg"></i> {% trans "Yangi o'lchov birligi" %}</a>
+            </div>
+        </div>
+
+        <div class="m-list">
+            {% for object in object_list %}
+                <a class="m-card m-card-main" href="/product/measurement/update/{{ object.id }}" aria-label="{% trans "Tahrirlash" %}: {{ object.name }}">
+                    <span class="m-card-row">
+                        <span class="m-card-title">{{ object.name }}</span>
+                        <span class="m-card-meta">{% trans "ID" %} {{ object.id }} <i class="bi bi-pencil"></i></span>
+                    </span>
+                </a>
+            {% empty %}
+                <div class="m-card empty-state">
+                    <i class="bi bi-rulers"></i>{% trans "Hali yozuv yo'q." %}
+                    <a href="/product/measurement/create" class="btn btn-primary btn-sm mt-1"><i class="bi bi-plus-lg"></i> {% trans "Yangi o'lchov birligi" %}</a>
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="table-wrap max-w-3xl max-md:hidden">
+            <table class="table table-sm table-data">
+                <thead>
+                <tr>
+                    <th scope="col" class="num w-16">{% trans "ID" %}</th>
+                    <th scope="col">{% trans "Nomi" %}</th>
+                    <th scope="col" class="text-right">{% trans "Amallar" %}</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for object in object_list %}
+                    <tr>
+                        <td class="num cell-muted">{{ object.id }}</td>
+                        <td class="font-medium">{{ object.name }}</td>
+                        <td>
+                            <div class="row-actions">
+                                <a href="/product/measurement/update/{{ object.id }}" class="btn btn-ghost btn-xs" title="{% trans "Tahrirlash" %}"><i class="bi bi-pencil"></i> {% trans "Tahrirlash" %}</a>
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="3">
+                            <div class="empty-state">
+                                <i class="bi bi-rulers"></i>{% trans "Hali yozuv yo'q." %}
+                                <a href="/product/measurement/create" class="btn btn-primary btn-sm mt-1"><i class="bi bi-plus-lg"></i> {% trans "Yangi o'lchov birligi" %}</a>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="max-w-3xl">{% include "widgets/pagination.html" %}</div>
+    </main>
+{% endblock %}

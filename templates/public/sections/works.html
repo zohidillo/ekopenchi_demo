@@ -1,0 +1,27 @@
+<section id="ishlar" class="section" aria-labelledby="ishlar-title">
+    <div class="wrap">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <p class="label text-brand-strong">Portfolio</p>
+                <h2 id="ishlar-title" class="h-section mt-2">Bajarilgan ishlar</h2>
+            </div>
+            {% if works %}<a href="/ishlar/" class="btn btn-ghost btn-sm">Barcha ishlar {% include "public/partials/icon.html" with name="arrow" %}</a>{% endif %}
+        </div>
+        <nav class="chips mt-6" aria-label="Turlar">
+            <a class="chip" href="/ishlar/">Barchasi</a>
+            {% for value, label in categories %}<a class="chip" href="/ishlar/?tur={{ value }}">{{ label }}</a>{% endfor %}
+        </nav>
+        {% if works %}
+            <div class="rail-scope mt-6">
+                <div class="rail rail-desktop-grid reveal-stagger" data-dots style="--n: {{ works|length }}">
+                    {% for work in works %}
+                        <div style="--i: {{ forloop.counter0 }}">{% include "public/partials/work_card.html" %}</div>
+                    {% endfor %}
+                </div>
+                <div class="rail-dots" aria-hidden="true" style="--n: {{ works|length }}">{% for work in works %}<span></span>{% endfor %}<span class="rail-thumb"></span></div>
+            </div>
+        {% else %}
+            <p class="lead mt-6">Tez orada bu yerda bajarilgan ishlarimiz rasmlari chiqadi.</p>
+        {% endif %}
+    </div>
+</section>

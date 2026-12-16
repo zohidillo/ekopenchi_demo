@@ -1,0 +1,309 @@
+{% extends "home.html" %}
+
+{% block title %}Sozlamalar · Telegram{% endblock %}
+
+{% block main %}
+    <main class="page">
+        <div class="breadcrumbs py-0 text-xs text-base-content/60" aria-label="breadcrumb">
+            <ul>
+                <li><a href="/home">Bosh sahifa</a></li>
+                <li>Sozlamalar</li>
+                <li aria-current="page">Telegram</li>
+            </ul>
+        </div>
+        <div class="page-head">
+            <div>
+                <h1 class="page-title">Telegram sozlamalari</h1>
+                <p class="page-sub">Bot, xodimlar (qabul qiluvchilar), kunlik hisobot va haridorlarga xabarlar</p>
+            </div>
+            <span class="badge {% if is_online %}badge-soft badge-success{% else %}badge-soft badge-warning{% endif %} gap-1">
+                <i class="bi {% if is_online %}bi-wifi{% else %}bi-wifi-off{% endif %}"></i>
+                Internet: {% if is_online %}bor{% else %}yo'q{% endif %}
+            </span>
+        </div>
+
+        <div class="grid grid-cols-1 items-start gap-5 xl:grid-cols-5">
+            <section class="panel xl:col-span-2">
+                <div class="panel-head"><h2 class="panel-title">1. Bot tokeni</h2></div>
+                <form id="telegram-settings-form" method="POST" novalidate data-dirty-guard>
+                    {% csrf_token %}
+                    <div class="panel-body flex flex-col gap-4">
+                        <div class="field">
+                            <span class="label">Hozirgi token</span>
+                            <div class="readout font-mono">
+                                {% if masked_token %}{{ masked_token }}{% else %}<span class="text-error">Kiritilmagan</span>{% endif %}
+                            </div>
+                            {% if updated_at %}
+                                <p class="field-hint">Oxirgi o'zgarish: {{ updated_at }}{% if modified_by %} ({{ modified_by.username }}){% endif %}</p>
+                            {% endif %}
+                        </div>
+                        <div class="field">
+                            <label class="label" for="{{ form.bot_token.id_for_label }}">{{ form.bot_token.label }}</label>
+                            {{ form.bot_token }}
+                            {% if form.bot_token.help_text %}<p class="field-hint">{{ form.bot_token.help_text }}</p>{% endif %}
+                            {% if form.bot_token.errors %}<p class="field-error">{{ form.bot_token.errors|join:" " }}</p>{% endif %}
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap justify-end gap-2 border-t border-base-300 px-4 py-3">
+                        <button type="submit" name="action" value="check" class="btn btn-sm"><i class="bi bi-plug"></i> Tekshirish</button>
+                        <button type="submit" name="action" value="save" class="btn btn-sm btn-primary"><i class="bi bi-check2"></i> Saqlash</button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="panel xl:col-span-3">
+                <div class="panel-head"><h2 class="panel-title">2. Qabul qiluvchilar</h2></div>
+                <div class="px-4 pt-3 text-sm text-base-content/65">
+                    Do'kon xodimlari: botda "👥 Haridorlar" va "📊 Bugungi hisobot" menyusini ko'radi va 23:00 hisobotini oladi.
+                    Qabul qiluvchi avval botga /start yozishi kerak. O'z ID raqamini @userinfobot orqali bilish mumkin.
+                    "Telegramga yuborish" tugmasi endi yuk xatini sotuv haridoriga yuboradi.
+                    <span class="mt-1 block"><i class="bi bi-globe2"></i> Ustaning Telegram ID'sini shu yerga qo'shing va 'Saytga rasm joylay oladi'ni yoqing.</span>
+                    <span class="mt-1 block"><i class="bi bi-telephone-inbound"></i> Ariza kimga borsin — ustaga va o'zingizga belgilang.</span>
+                </div>
+                <div class="m-list p-4">
+                    {% for recipient in recipients %}
+                        <article class="m-card">
+                            <div class="m-card-main">
+                                <span class="m-card-row">
+                                    <span class="m-card-title">{{ recipient.name }}</span>
+                                    {% if recipient.is_active %}
+                                        <span class="badge badge-sm badge-soft badge-success gap-1"><i class="bi bi-check2"></i>Faol</span>
+                                    {% else %}
+                                        <span class="badge badge-sm badge-ghost gap-1"><i class="bi bi-pause"></i>O'chirilgan</span>
+                                    {% endif %}
+                                    {% if recipient.can_post_to_site %}<span class="badge badge-sm badge-soft badge-info gap-1" title="Saytga rasm joylay oladi"><i class="bi bi-globe2"></i>Sayt</span>{% endif %}
+                                    {% if recipient.receives_site_leads %}<span class="badge badge-sm badge-soft badge-primary gap-1" title="Saytdan arizalar keladi"><i class="bi bi-telephone-inbound"></i>Arizalar</span>{% endif %}
+                                </span>
+                                <span class="m-card-meta">ID {{ recipient.chat_id }} ·
+                                    {% if recipient.last_error %}<span class="text-error">{{ recipient.last_error }}</span>
+                                    {% elif recipient.last_ok_at %}<span class="text-success">✓ {{ recipient.last_ok_at|date:"d.m.Y H:i" }}</span>
+                                    {% else %}—{% endif %}</span>
+                            </div>
+                            <div class="m-card-actions">
+                                <button type="submit" form="recipient-test-{{ recipient.id }}" name="action" value="test_recipient" class="btn btn-sm"><i class="bi bi-send"></i> Sinov</button>
+                                <button type="submit" form="recipient-toggle-{{ recipient.id }}" name="action" value="toggle_recipient" class="btn btn-sm">{% if recipient.is_active %}O'chirib qo'yish{% else %}Yoqish{% endif %}</button>
+                                <button type="submit" form="recipient-site-{{ recipient.id }}" name="action" value="toggle_site_recipient" class="btn btn-sm"><i class="bi bi-globe2"></i> {% if recipient.can_post_to_site %}Saytni o'chirish{% else %}Saytga ruxsat{% endif %}</button>
+                                <button type="submit" form="recipient-leads-{{ recipient.id }}" name="action" value="toggle_leads_recipient" class="btn btn-sm"><i class="bi bi-telephone-inbound"></i> {% if recipient.receives_site_leads %}Arizalarni o'chirish{% else %}Arizalar yuborilsin{% endif %}</button>
+                                <button type="submit" form="recipient-delete-{{ recipient.id }}" name="action" value="delete_recipient" class="btn btn-sm text-error ml-auto"
+                                        aria-label="O'chirish" data-confirm="{{ recipient.name }} qabul qiluvchilar ro'yxatidan o'chirilsinmi?"><i class="bi bi-trash"></i></button>
+                            </div>
+                        </article>
+                    {% empty %}
+                        <div class="m-card empty-state"><i class="bi bi-telegram"></i>Qabul qiluvchilar yo'q. Quyidagi forma orqali qo'shing.</div>
+                    {% endfor %}
+                </div>
+                <div class="overflow-x-auto p-4 max-md:hidden">
+                    <table class="table table-sm table-data">
+                        <thead>
+                        <tr>
+                            <th scope="col" class="w-10">#</th>
+                            <th scope="col">Ism</th>
+                            <th scope="col" class="num">Telegram ID</th>
+                            <th scope="col">Holati</th>
+                            <th scope="col">Yuborish holati</th>
+                            <th scope="col" class="text-right">Amallar</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for recipient in recipients %}
+                            <tr>
+                                <td class="cell-muted">{{ forloop.counter }}</td>
+                                <td class="font-medium">{{ recipient.name }}</td>
+                                <td class="num">{{ recipient.chat_id }}</td>
+                                <td>
+                                    {% if recipient.is_active %}
+                                        <span class="badge badge-sm badge-soft badge-success gap-1"><i class="bi bi-check2"></i>Faol</span>
+                                    {% else %}
+                                        <span class="badge badge-sm badge-ghost gap-1"><i class="bi bi-pause"></i>O'chirilgan</span>
+                                    {% endif %}
+                                    {% if recipient.can_post_to_site %}<span class="badge badge-sm badge-soft badge-info gap-1" title="Saytga rasm joylay oladi"><i class="bi bi-globe2"></i>Sayt</span>{% endif %}
+                                    {% if recipient.receives_site_leads %}<span class="badge badge-sm badge-soft badge-primary gap-1" title="Saytdan arizalar keladi"><i class="bi bi-telephone-inbound"></i>Arizalar</span>{% endif %}
+                                </td>
+                                <td class="text-sm">
+                                    {% if recipient.last_error %}
+                                        <span class="text-error">{{ recipient.last_error }}</span>
+                                        {% if recipient.last_error_at %}<span class="cell-muted">({{ recipient.last_error_at|date:"d.m.Y H:i" }})</span>{% endif %}
+                                    {% elif recipient.last_ok_at %}
+                                        <span class="text-success">✓ {{ recipient.last_ok_at|date:"d.m.Y H:i" }}</span>
+                                    {% else %}
+                                        <span class="cell-muted">—</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="row-actions">
+                                        <form novalidate method="post" action="/settings/telegram" id="recipient-test-{{ recipient.id }}">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="recipient_id" value="{{ recipient.id }}">
+                                            <button type="submit" name="action" value="test_recipient" class="btn btn-ghost btn-xs" title="Sinov xabari yuborish"><i class="bi bi-send"></i> Sinov</button>
+                                        </form>
+                                        <form novalidate method="post" action="/settings/telegram" id="recipient-toggle-{{ recipient.id }}">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="recipient_id" value="{{ recipient.id }}">
+                                            <button type="submit" name="action" value="toggle_recipient" class="btn btn-ghost btn-xs">{% if recipient.is_active %}O'chirib qo'yish{% else %}Yoqish{% endif %}</button>
+                                        </form>
+                                        <form novalidate method="post" action="/settings/telegram" id="recipient-site-{{ recipient.id }}">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="recipient_id" value="{{ recipient.id }}">
+                                            <button type="submit" name="action" value="toggle_site_recipient" class="btn btn-ghost btn-xs"
+                                                    title="Saytga rasm joylay oladi: {% if recipient.can_post_to_site %}ha{% else %}yo'q{% endif %}"><i class="bi bi-globe2"></i> {% if recipient.can_post_to_site %}Saytni o'chirish{% else %}Saytga ruxsat{% endif %}</button>
+                                        </form>
+                                        <form novalidate method="post" action="/settings/telegram" id="recipient-leads-{{ recipient.id }}">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="recipient_id" value="{{ recipient.id }}">
+                                            <button type="submit" name="action" value="toggle_leads_recipient" class="btn btn-ghost btn-xs"
+                                                    title="Saytdan arizalar keladi: {% if recipient.receives_site_leads %}ha{% else %}yo'q{% endif %}"><i class="bi bi-telephone-inbound"></i> {% if recipient.receives_site_leads %}Arizalarni o'chirish{% else %}Arizalar yuborilsin{% endif %}</button>
+                                        </form>
+                                        <form novalidate method="post" action="/settings/telegram" id="recipient-delete-{{ recipient.id }}">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="recipient_id" value="{{ recipient.id }}">
+                                            <button type="submit" name="action" value="delete_recipient" class="btn btn-ghost btn-xs text-error"
+                                                    aria-label="O'chirish" title="O'chirish"
+                                                    data-confirm="{{ recipient.name }} qabul qiluvchilar ro'yxatidan o'chirilsinmi?"><i class="bi bi-trash"></i></button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="6"><div class="empty-state"><i class="bi bi-telegram"></i>Qabul qiluvchilar yo'q. Quyidagi forma orqali qo'shing.</div></td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <form id="telegram-recipient-form" method="POST" action="/settings/telegram" novalidate
+                      class="border-t border-base-300 p-4">
+                    {% csrf_token %}
+                    <h3 class="section-label">Yangi qabul qiluvchi</h3>
+                    <div class="grid grid-cols-1 items-start gap-3 md:grid-cols-[1fr_1fr_auto]">
+                        <div class="field">
+                            <label class="label" for="{{ recipient_form.name.id_for_label }}">Ism</label>
+                            {{ recipient_form.name }}
+                            {% if recipient_form.name.help_text %}<p class="field-hint">{{ recipient_form.name.help_text }}</p>{% endif %}
+                            {% for error in recipient_form.name.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                        </div>
+                        <div class="field">
+                            <label class="label" for="{{ recipient_form.chat_id.id_for_label }}">Telegram ID</label>
+                            {{ recipient_form.chat_id }}
+                            {% if recipient_form.chat_id.help_text %}<p class="field-hint">{{ recipient_form.chat_id.help_text }}</p>{% endif %}
+                            {% for error in recipient_form.chat_id.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                        </div>
+                        <button type="submit" name="action" value="add_recipient" class="btn btn-sm btn-primary md:mt-7"><i class="bi bi-plus-lg"></i> Qo'shish</button>
+                    </div>
+                    <label class="mt-3 flex cursor-pointer items-start gap-3">
+                        {{ recipient_form.can_post_to_site }}
+                        <span class="min-w-0">
+                            <span class="font-medium">{{ recipient_form.can_post_to_site.label }}</span>
+                            <span class="field-hint block">{{ recipient_form.can_post_to_site.help_text }}</span>
+                        </span>
+                    </label>
+                    <label class="mt-3 flex cursor-pointer items-start gap-3">
+                        {{ recipient_form.receives_site_leads }}
+                        <span class="min-w-0">
+                            <span class="font-medium">{{ recipient_form.receives_site_leads.label }}</span>
+                            <span class="field-hint block">{{ recipient_form.receives_site_leads.help_text }}</span>
+                        </span>
+                    </label>
+                </form>
+            </section>
+        </div>
+
+        <div class="mt-5 grid grid-cols-1 items-start gap-5 xl:grid-cols-5">
+            <section class="panel xl:col-span-2" id="bot-status">
+                <div class="panel-head"><h2 class="panel-title">3. Bot holati</h2></div>
+                <div class="panel-body flex flex-col gap-4">
+                    <div class="field">
+                        <span class="label">Holat</span>
+                        <div class="readout">
+                            {% if bot_running %}
+                                <span class="badge badge-sm badge-soft badge-success gap-1"><i class="bi bi-check2"></i>Ishlayapti</span>
+                            {% else %}
+                                <span class="badge badge-sm badge-soft badge-warning gap-1"><i class="bi bi-pause"></i>To'xtagan</span>
+                            {% endif %}
+                        </div>
+                        <p class="field-hint">Oxirgi faollik: {% if bot_state.last_seen_at %}{{ bot_state.last_seen_at|date:"d.m.Y H:i:s" }}{% else %}hali yo'q{% endif %}</p>
+                    </div>
+                    {% if bot_state.last_error %}
+                        <div class="field">
+                            <span class="label">Oxirgi muammo</span>
+                            <p class="field-error">{{ bot_state.last_error }}{% if bot_state.last_error_at %} ({{ bot_state.last_error_at|date:"d.m.Y H:i" }}){% endif %}</p>
+                        </div>
+                    {% endif %}
+                    <p class="field-hint">Bot alohida jarayon ("bot" konteyneri). Haridorlar ro'yxati, yuk xati va kunlik hisobot faqat u ishlab turganda yuboriladi.</p>
+                </div>
+            </section>
+
+            <section class="panel xl:col-span-3" id="daily-report">
+                <div class="panel-head"><h2 class="panel-title">4. Kunlik hisobot</h2></div>
+                <div class="px-4 pt-3 text-sm text-base-content/65">
+                    Har kuni {{ report_time }} da faol qabul qiluvchilarga yuboriladi. Kompyuter o'chiq yoki internet yo'q bo'lsa, keyin "Kechikib yuborildi" belgisi bilan yuboriladi (oxirgi {{ catchup_days }} kun).
+                </div>
+                <div class="overflow-x-auto p-4">
+                    <table class="table table-sm table-data">
+                        <thead>
+                        <tr>
+                            <th scope="col">Sana</th>
+                            {% for recipient in recipients %}<th scope="col">{{ recipient.name }}</th>{% endfor %}
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for row in report_rows %}
+                            <tr>
+                                <td class="cell-muted">{{ row.day|date:"d.m.Y" }}</td>
+                                {% for delivery in row.cells %}
+                                    <td class="text-sm">
+                                        {% if not delivery %}
+                                            <span class="cell-muted">—</span>
+                                        {% elif delivery.status == "sent" %}
+                                            <span class="text-success">✓ {{ delivery.sent_at|date:"H:i" }}</span>
+                                        {% elif delivery.status == "pending" %}
+                                            <span>Kutilmoqda{% if delivery.attempts %} ({{ delivery.attempts }} urinish){% endif %}</span>
+                                        {% else %}
+                                            <span class="text-error">{{ delivery.last_error|default:"Yuborilmadi" }}</span>
+                                        {% endif %}
+                                    </td>
+                                {% endfor %}
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <form method="post" action="/settings/telegram" novalidate class="flex justify-end border-t border-base-300 px-4 py-3">
+                    {% csrf_token %}
+                    <button type="submit" name="action" value="send_report_now" class="btn btn-sm"><i class="bi bi-send"></i> Hozir yuborish</button>
+                </form>
+            </section>
+        </div>
+
+        <div class="mt-5 grid grid-cols-1 items-start gap-5 xl:grid-cols-5">
+            <section class="panel xl:col-span-2" id="customer-notify">
+                <div class="panel-head">
+                    <h2 class="panel-title">5. Haridorlarga xabarlar</h2>
+                    <a href="/customers/telegram-requests/" class="btn btn-ghost btn-xs text-primary"><i class="bi bi-inbox"></i> Telegram so'rovlar</a>
+                </div>
+                <form method="post" action="/settings/telegram" novalidate>
+                    {% csrf_token %}
+                    <div class="panel-body flex flex-col gap-3">
+                        <p class="text-sm text-base-content/65">
+                            Botga ulangan haridorlar: <b>{{ linked_customers }}</b>. Xabar faqat ulangan va botni bloklamagan haridorga boradi;
+                            internet bo'lmasa navbatda turadi (7 kungacha). 23:00 hisobot haridorlarga hech qachon bormaydi.
+                        </p>
+                        {% for field in switches_form %}
+                            <label class="flex cursor-pointer items-start gap-3">
+                                {{ field }}
+                                <span class="min-w-0">
+                                    <span class="font-medium">{{ field.label }}</span>
+                                    <span class="field-hint block">{{ field.help_text }}</span>
+                                </span>
+                            </label>
+                        {% endfor %}
+                    </div>
+                    <div class="flex justify-end border-t border-base-300 px-4 py-3">
+                        <button type="submit" name="action" value="save_switches" class="btn btn-sm btn-primary"><i class="bi bi-check2"></i> Saqlash</button>
+                    </div>
+                </form>
+            </section>
+        </div>
+    </main>
+{% endblock %}

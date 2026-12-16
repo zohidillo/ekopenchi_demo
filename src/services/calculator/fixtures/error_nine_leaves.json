@@ -1,0 +1,112 @@
+{
+ "name": "Nine leaves",
+ "construction": {
+  "v": 1,
+  "kind": "window",
+  "width": 3200,
+  "height": 2400,
+  "qty": 1,
+  "root": {
+   "t": "split",
+   "dir": "v",
+   "sizes": [
+    800,
+    800,
+    800,
+    800
+   ],
+   "items": [
+    {
+     "t": "split",
+     "dir": "h",
+     "sizes": [
+      1200,
+      1200
+     ],
+     "items": [
+      {
+       "t": "leaf",
+       "open": "fixed",
+       "fill": "glass"
+      },
+      {
+       "t": "leaf",
+       "open": "fixed",
+       "fill": "glass"
+      }
+     ]
+    },
+    {
+     "t": "split",
+     "dir": "h",
+     "sizes": [
+      1200,
+      1200
+     ],
+     "items": [
+      {
+       "t": "leaf",
+       "open": "fixed",
+       "fill": "glass"
+      },
+      {
+       "t": "leaf",
+       "open": "fixed",
+       "fill": "glass"
+      }
+     ]
+    },
+    {
+     "t": "split",
+     "dir": "h",
+     "sizes": [
+      1200,
+      1200
+     ],
+     "items": [
+      {
+       "t": "leaf",
+       "open": "fixed",
+       "fill": "glass"
+      },
+      {
+       "t": "leaf",
+       "open": "fixed",
+       "fill": "glass"
+      }
+     ]
+    },
+    {
+     "t": "split",
+     "dir": "h",
+     "sizes": [
+      800,
+      800,
+      800
+     ],
+     "items": [
+      {
+       "t": "leaf",
+       "open": "fixed",
+       "fill": "glass"
+      },
+      {
+       "t": "leaf",
+       "open": "fixed",
+       "fill": "glass"
+      },
+      {
+       "t": "leaf",
+       "open": "fixed",
+       "fill": "glass"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "error": {
+  "message": "Bo'laklar soni 8 tadan oshmasin.",
+  "path": "root.items[3].items[2]"
+ }
+}

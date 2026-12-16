@@ -1,0 +1,124 @@
+{% extends "home.html" %}
+{% load site_tags %}
+
+{% block title %}Sayt · Arizalar{% endblock %}
+
+{% block main %}
+    <main class="page">
+        <div class="page-head">
+            <div>
+                <h1 class="page-title">Saytdan arizalar</h1>
+                <p class="page-sub">Bu oy: {{ numbers.month_new }} ta ariza · {{ numbers.month_agreed }} ta kelishildi · {{ numbers.month_rejected }} ta bekor · kelishuv {{ numbers.month_rate }}%</p>
+            </div>
+            <div class="page-actions">
+                <a href="/settings/telegram" class="btn btn-sm btn-ghost"><i class="bi bi-telegram"></i> Kimga boradi</a>
+            </div>
+        </div>
+
+        <nav class="tabs tabs-box tabs-sm mb-3 w-fit max-w-full overflow-x-auto" aria-label="Holati">
+            {% for tab in tabs %}
+                <a href="{{ tab.url }}" class="tab gap-1.5 whitespace-nowrap{% if tab.active %} tab-active{% endif %}"{% if tab.active %} aria-current="page"{% endif %}>
+                    {{ tab.label }} <span class="badge badge-xs {% if tab.active %}badge-primary{% else %}badge-ghost{% endif %}">{{ tab.count }}</span>
+                </a>
+            {% endfor %}
+        </nav>
+
+        <form novalidate method="get" class="toolbar" role="search">
+            {{ filter_form.status }}
+            <label class="input input-sm w-full sm:w-72 max-md:w-auto max-md:min-w-48 max-md:flex-1">
+                <i class="bi bi-search text-base-content/50"></i>
+                {{ filter_form.q }}
+                <kbd class="kbd kbd-xs">/</kbd>
+            </label>
+            <button type="button" class="btn md:hidden" data-sheet-open="site-lead-filters" aria-expanded="false">
+                <i class="bi bi-funnel"></i> Filtr <span class="badge badge-sm badge-primary hidden" data-filter-count="site-lead-filters"></span>
+            </button>
+            <div class="filter-sheet" id="site-lead-filters" data-sheet tabindex="-1">
+                <div class="flex items-center justify-between md:hidden"><h2 class="font-semibold">Filtr</h2><button type="button" class="btn btn-ghost btn-square" data-sheet-close aria-label="Yopish"><i class="bi bi-x-lg"></i></button></div>
+                <label class="sr-only" for="{{ filter_form.source.id_for_label }}">Manba</label>
+                <div class="w-full sm:w-48 [&_select]:select-sm">{{ filter_form.source }}</div>
+                <label class="sr-only" for="{{ filter_form.date_from.id_for_label }}">Sanadan</label>
+                <div class="w-full sm:w-40 [&_input]:input-sm">{{ filter_form.date_from }}</div>
+                <label class="sr-only" for="{{ filter_form.date_to.id_for_label }}">Sanagacha</label>
+                <div class="w-full sm:w-40 [&_input]:input-sm">{{ filter_form.date_to }}</div>
+                <button type="submit" class="btn btn-sm">Qidirish</button>
+                {% if filtered %}
+                    <a href="/site/leads/" class="btn btn-sm btn-ghost"><i class="bi bi-x-lg"></i> Tozalash</a>
+                {% endif %}
+            </div>
+        </form>
+
+        <div class="m-list">
+            {% for lead in leads %}
+                {% with state=lead.delivery_state %}
+                    <article class="m-card">
+                        <a class="m-card-main" href="/site/leads/{{ lead.id }}/" aria-label="Ariza #{{ lead.id }}: {{ lead.name }}">
+                            <span class="m-card-row">
+                                <span class="m-card-title">{{ lead.name }}</span>
+                                {% include "pages/site/leads/status_badge.html" %}
+                            </span>
+                            <span class="m-card-meta">{{ lead.added_at|date:"d.m.Y H:i" }} · {% if lead.work_id %}Ish: {{ lead.work.title }}{% else %}{{ lead.get_source_display }}{% endif %}</span>
+                            {% if lead.construction %}<span class="m-card-meta">{{ lead.model_label }}, {{ lead.size_text }}{% if lead.estimate_price is not None %} · {{ lead.estimate_price|money }} so'm{% endif %}</span>{% endif %}
+                            <span class="m-card-meta">{% include "pages/site/leads/delivery_state.html" %}</span>
+                        </a>
+                        <div class="m-card-actions">
+                            <a href="tel:{{ lead.phone }}" class="btn btn-sm"><i class="bi bi-telephone"></i> {{ lead.phone|uz_phone }}</a>
+                        </div>
+                    </article>
+                {% endwith %}
+            {% empty %}
+                <div class="m-card empty-state">
+                    <i class="bi bi-telephone-inbound"></i>
+                    {% if request.GET %}Filtr bo'yicha ariza topilmadi.
+                        <a href="/site/leads/" class="btn btn-sm">Filtrni tozalash</a>
+                    {% else %}Hali ariza yo'q. Saytdagi "Menga qo'ng'iroq qiling" formalari orqali kelgan arizalar shu yerda chiqadi.{% endif %}
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="table-wrap max-md:hidden">
+            <table class="table table-sm table-data">
+                <thead>
+                <tr>
+                    <th scope="col">Sana</th>
+                    <th scope="col">Ism</th>
+                    <th scope="col">Telefon</th>
+                    <th scope="col">Manba</th>
+                    <th scope="col">Model va o'lcham</th>
+                    <th scope="col" class="num">Taxminiy narx, so'm</th>
+                    <th scope="col">Holati</th>
+                    <th scope="col">Bot</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for lead in leads %}
+                    {% with state=lead.delivery_state %}
+                        <tr>
+                            <td class="cell-muted whitespace-nowrap">{{ lead.added_at|date:"d.m.Y H:i" }}</td>
+                            <td><a class="link link-primary font-medium" href="/site/leads/{{ lead.id }}/">{{ lead.name }}</a></td>
+                            <td class="whitespace-nowrap"><a class="link" href="tel:{{ lead.phone }}">{{ lead.phone|uz_phone }}</a></td>
+                            <td>{% if lead.work_id %}Ish: {{ lead.work.title }}{% else %}{{ lead.get_source_display }}{% endif %}</td>
+                            <td>{% if lead.construction %}{{ lead.model_label }}, {{ lead.size_text }}{% else %}<span class="cell-muted">—</span>{% endif %}</td>
+                            <td class="num">{% if lead.estimate_price is not None %}{{ lead.estimate_price|money }}{% else %}<span class="cell-muted">—</span>{% endif %}</td>
+                            <td>{% include "pages/site/leads/status_badge.html" %}</td>
+                            <td class="text-sm">{% include "pages/site/leads/delivery_state.html" %}</td>
+                        </tr>
+                    {% endwith %}
+                {% empty %}
+                    <tr>
+                        <td colspan="8">
+                            <div class="empty-state">
+                                <i class="bi bi-telephone-inbound"></i>
+                                {% if request.GET %}Filtr bo'yicha ariza topilmadi.
+                                    <a href="/site/leads/" class="link link-primary">Filtrni tozalash</a>
+                                {% else %}Hali ariza yo'q. Saytdagi "Menga qo'ng'iroq qiling" formalari orqali kelgan arizalar shu yerda chiqadi.{% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include "widgets/pagination.html" %}
+    </main>
+{% endblock %}

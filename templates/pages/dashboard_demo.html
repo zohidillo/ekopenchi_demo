@@ -1,0 +1,175 @@
+{% load i18n %}
+<section class="erp-metrics" aria-label="{% trans "Bugungi ko‘rsatkichlar" %}">
+    <a class="erp-metric erp-metric-primary" href="/document/sales/list?status=completed&amp;completed_on={{ today|date:'Y-m-d' }}">
+        <span class="erp-metric-label"><i class="bi bi-cart-check" aria-hidden="true"></i> {% trans "Bugungi savdo" %}</span>
+        <strong>{{ today_sold_sum }} <small>UZS</small></strong>
+        <span class="erp-metric-detail">{% trans "Yakunlangan sotuvlar" %} <b>{{ today_orders }}</b></span>
+    </a>
+    <a class="erp-metric" href="/payments/customer/list">
+        <span class="erp-metric-label"><i class="bi bi-cash-stack" aria-hidden="true"></i> {% trans "Bugungi pul tushumi" %}</span>
+        <strong>{{ today_paid_sum }} <small>UZS</small></strong>
+        <span class="erp-metric-detail">{% trans "Sotuvda to'langan va haridor to'lovlari" %}</span>
+    </a>
+    <a class="erp-metric" href="/reports/customer/">
+        <span class="erp-metric-label"><i class="bi bi-wallet2" aria-hidden="true"></i> {% trans "Haridorlar qarzi" %}</span>
+        <strong>{{ total_debt }} <small>UZS</small></strong>
+        <span class="erp-metric-detail">{% trans "Muddati o'tgan qarzlar" %} <b>{{ overdue_orders_count }}</b></span>
+    </a>
+    <a class="erp-metric" href="/document/warehouse/list">
+        <span class="erp-metric-label"><i class="bi bi-boxes" aria-hidden="true"></i> {% trans "Zahira qiymati" %}</span>
+        <strong>{{ total_product_price }} <small>UZS</small></strong>
+        <span class="erp-metric-detail">{% trans "Ombordagi mahsulotlar" %} <b>{{ stock_count }}</b></span>
+    </a>
+</section>
+
+<div class="erp-dashboard-grid">
+    {% include "pages/dashboard_trend.html" %}
+    <section class="panel erp-attention" aria-labelledby="erp-attention-title">
+        <div class="panel-head">
+            <h2 class="panel-title" id="erp-attention-title">{% trans "Nazoratdagi ko‘rsatkichlar" %}</h2>
+        </div>
+        <ul class="erp-attention-list">
+            <li><a href="/document/warehouse/list?max_quantity={{ low_stock_limit }}">
+                <i class="bi bi-box-seam" aria-hidden="true"></i>
+                <span>{% trans "Kam qolgan mahsulot" %}</span>
+                <strong>{{ low_stock_count }}</strong>
+            </a></li>
+            <li><a href="/document/sales/list?status=completed&amp;payment_status=overdue">
+                <i class="bi bi-clock-history" aria-hidden="true"></i>
+                <span>{% trans "Muddati o'tgan qarzlar" %}</span>
+                <strong>{{ overdue_orders_count }}</strong>
+            </a></li>
+            <li><a href="/document/sales/list?status=pending">
+                <i class="bi bi-file-earmark-text" aria-hidden="true"></i>
+                <span>{% trans "Yakunlanmagan sotuvlar" %}</span>
+                <strong>{{ count_orders_pending }}</strong>
+            </a></li>
+            <li><a href="/payments/organization/list">
+                <i class="bi bi-bank" aria-hidden="true"></i>
+                <span>{% trans "Tashkilot qarzi" %}</span>
+                <strong>{{ organization_debt }} <small>UZS</small></strong>
+            </a></li>
+        </ul>
+    </section>
+
+    <section class="panel erp-activity" aria-labelledby="erp-activity-title">
+        <div class="panel-head">
+            <h2 class="panel-title" id="erp-activity-title">{% trans "Oxirgi operatsiyalar" %}</h2>
+            <a href="/document/sales/list" class="erp-panel-link">{% trans "Sotuvlar" %}<i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        </div>
+        <div class="erp-activity-scroll overflow-x-auto" role="region" aria-labelledby="erp-activity-title" tabindex="0">
+            <table class="table table-data erp-activity-table">
+                <thead>
+                    <tr>
+                        <th scope="col">{% trans "Hujjat raqami" %}</th>
+                        <th scope="col">{% trans "Haridor / yetkazib beruvchi" %}</th>
+                        <th scope="col">{% trans "Sana" %}</th>
+                        <th scope="col" class="num">{% trans "Summa" %} (UZS)</th>
+                        <th scope="col">{% trans "To'lov holati" %}</th>
+                        <th scope="col">PDF</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for kind, entry in recent_operations %}
+                    <tr>
+                        {% if kind == "sale" %}
+                            <td><a href="{% url 'order-update' entry.pk %}" class="erp-activity-item">
+                                <i class="bi bi-receipt" aria-hidden="true"></i>
+                                <span><b>{{ entry.waybill_number|default:"—" }}</b><small>{% trans "Savdo hujjati" %}</small></span>
+                            </a></td>
+                            <td class="erp-activity-party">{{ entry.customer.get_full_name|default:"—" }}</td>
+                        {% elif kind == "purchase" %}
+                            <td><a href="/document/purchase/update/{{ entry.pk }}" class="erp-activity-item">
+                                <i class="bi bi-bag" aria-hidden="true"></i>
+                                <span><b>№{{ entry.pk }}</b><small>{% trans "Xarid" %}</small></span>
+                            </a></td>
+                            <td class="erp-activity-party">{{ entry.supplier|default:"—" }}</td>
+                        {% else %}
+                            <td><a href="/customers/{{ entry.customer_id }}" class="erp-activity-item">
+                                <i class="bi bi-cash-coin" aria-hidden="true"></i>
+                                <span><b>№{{ entry.pk }}</b><small>{% trans "Haridor to‘lovi" %}</small></span>
+                            </a></td>
+                            <td class="erp-activity-party">{{ entry.customer.get_full_name }}</td>
+                        {% endif %}
+                        <td class="erp-activity-date cell-muted whitespace-nowrap"><time datetime="{{ entry.added_at|date:'c' }}">{{ entry.added_at|date:"d.m.Y" }} <small>{{ entry.added_at|date:"H:i" }}</small></time></td>
+                        <td class="num font-semibold whitespace-nowrap">
+                            {% if kind == "sale" %}{{ entry.total_sum|floatformat:"2g" }}{% elif kind == "purchase" %}{{ entry.total_purchase_sum|floatformat:"2g" }}{% else %}{{ entry.amount|floatformat:"2g" }}{% endif %}
+                        </td>
+                        <td>
+                            {% if kind == "sale" %}
+                                {% include "widgets/payment_status_badge.html" with order=entry %}
+                            {% elif kind == "payment" or kind == "purchase" and entry.writen_to_warehouse and entry.paid_amount >= entry.total_purchase_sum %}
+                                <span class="badge badge-sm badge-soft badge-success whitespace-nowrap">{% trans "To'langan" %}</span>
+                            {% elif kind == "purchase" and entry.writen_to_warehouse %}
+                                {% if entry.paid_amount > 0 %}
+                                    <span class="badge badge-sm badge-soft badge-warning whitespace-nowrap">{% trans "Qisman to'langan" %}</span>
+                                {% else %}
+                                    <span class="badge badge-sm badge-soft badge-error whitespace-nowrap">{% trans "Qarzga olingan" %}</span>
+                                {% endif %}
+                            {% else %}
+                                <span class="cell-muted">—</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if kind == "sale" and entry.is_completed %}
+                                <a class="btn btn-ghost btn-sm btn-square" href="{% url 'waybill-test' entry.pk %}" target="_blank" rel="noopener"
+                                   title="{% trans 'Yuk xati (PDF)' %}" aria-label="{% trans 'Yuk xati (PDF)' %} {{ entry.waybill_number }}">
+                                    <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>
+                                </a>
+                            {% else %}<span class="cell-muted">—</span>{% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="6"><p class="empty-state">{% trans "Hali operatsiya yo‘q" %}</p></td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel erp-stock" aria-labelledby="erp-stock-title">
+        <div class="panel-head">
+            <h2 class="panel-title" id="erp-stock-title">{% trans "Ombor holati" %}</h2>
+            <a href="/document/warehouse/list" class="erp-panel-link">{% trans "Omborxona" %}<i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        </div>
+        <div class="erp-stock-meta">
+            <span>{% trans "Eng kam qoldiqlar" %}</span>
+            <span>{% trans "Miqdor" %}</span>
+        </div>
+        <ul class="erp-stock-list">
+            {% for item in little_of_products|slice:":5" %}
+                {% include "pages/dashboard_stock_row.html" %}
+            {% empty %}
+                <li class="empty-state">{% trans "Ombor bo'sh" %}</li>
+            {% endfor %}
+        </ul>
+        {% if little_of_products|length > 5 %}
+            <details class="erp-stock-more">
+                <summary>{% trans "Ko‘proq mahsulot" %}</summary>
+                <ul class="erp-stock-list">
+                    {% for item in little_of_products|slice:"5:" %}
+                        {% include "pages/dashboard_stock_row.html" %}
+                    {% endfor %}
+                </ul>
+            </details>
+        {% endif %}
+    </section>
+</div>
+
+<details class="erp-dashboard-more">
+    <summary>{% trans "Qo‘shimcha ko‘rsatkichlar" %}</summary>
+    <div class="erp-dashboard-more-grid">
+        <a href="/document/sales/list"><span>{% trans "Savdo summasi" %} ({{ today|date:"Y" }})</span><strong>{{ total_sold_sum }} <small>UZS</small></strong></a>
+        <a href="/payments/customer/list"><span>{% trans "To'langan" %} ({{ today|date:"Y" }})</span><strong>{{ total_paid_sum }} <small>UZS</small></strong></a>
+        <a href="/document/sales-return/list"><span>{% trans "Bugun qaytarildi" %}</span><strong>{{ today_returns_sum }} <small>UZS</small></strong></a>
+        <a href="/document/sales-return/list">
+            <span>{% trans "Bugun qaytarilgan mahsulot turlari" %}</span>
+            <strong>{{ today_returned_products }}</strong>
+            <span>{% trans "Qaytarish hujjatlari" %} · {{ today_returns_count }}</span>
+        </a>
+        <a href="/document/sales-return/list"><span>{% trans "Bugun qaytarilgan pul" %}</span><strong>{{ today_returns_refund_sum }} <small>UZS</small></strong></a>
+        <a href="/document/sales-return/list"><span>{% trans "Qaytarilgan" %} ({{ today|date:"Y" }})</span><strong>{{ total_order_return_sum }} <small>UZS</small></strong></a>
+        <a href="/document/sales/list"><span>{% trans "Jami buyurtmalar" %}</span><strong>{{ count_orders }}</strong></a>
+        <a href="/document/purchase/list"><span>{% trans "Xarid sarfi" %} ({{ today|date:"Y" }})</span><strong>{{ total_purchase_sum }} <small>UZS</small></strong></a>
+    </div>
+</details>

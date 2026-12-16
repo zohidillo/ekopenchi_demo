@@ -1,0 +1,36 @@
+{% load site_tags %}
+<div class="lead" data-lead>
+    <form class="lead-form" method="post" action="/ariza/" novalidate data-lead-form>
+        {% csrf_token %}
+        <input type="hidden" name="source" value="{{ source }}">
+        {% if source == "work" %}<input type="hidden" name="work_id" value="{{ work.pk }}">{% endif %}
+        <input type="hidden" name="t" value="{{ lead_token }}" data-lead-t>
+        <div class="lead-hp" aria-hidden="true">
+            <label for="{{ prefix }}-website">Veb-sayt</label>
+            <input id="{{ prefix }}-website" type="text" name="website" tabindex="-1" autocomplete="off">
+        </div>
+        <p class="lead-alert" role="alert" data-lead-alert{% if not lead_error %} hidden{% endif %}>{{ lead_error }}</p>
+        <div class="lead-field">
+            <label for="{{ prefix }}-name">Ismingiz</label>
+            <input id="{{ prefix }}-name" class="lead-input" type="text" name="name" autocomplete="name" maxlength="60" required value="{{ lead_values.name }}" aria-describedby="{{ prefix }}-name-error"{% if lead_errors.name %} aria-invalid="true"{% endif %}>
+            <p class="lead-error" id="{{ prefix }}-name-error" data-error-for="name">{{ lead_errors.name }}</p>
+        </div>
+        <div class="lead-field">
+            <label for="{{ prefix }}-phone">Telefon raqamingiz</label>
+            <input id="{{ prefix }}-phone" class="lead-input" type="tel" name="phone" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="+998 90 123 45 67" required value="{{ lead_values.phone }}" aria-describedby="{{ prefix }}-phone-error"{% if lead_errors.phone %} aria-invalid="true"{% endif %}>
+            <p class="lead-error" id="{{ prefix }}-phone-error" data-error-for="phone">{{ lead_errors.phone }}</p>
+        </div>
+        <div class="lead-field">
+            <label for="{{ prefix }}-comment">Izoh (ixtiyoriy)</label>
+            <textarea id="{{ prefix }}-comment" class="lead-input" name="comment" rows="2" maxlength="500" aria-describedby="{{ prefix }}-comment-error"{% if lead_errors.comment %} aria-invalid="true"{% endif %}>{{ lead_values.comment }}</textarea>
+            <p class="lead-error" id="{{ prefix }}-comment-error" data-error-for="comment">{{ lead_errors.comment }}</p>
+        </div>
+        <button type="submit" class="btn btn-brand" data-lead-submit>{{ label|default:"Qo'ng'iroq qilishimni so'rayman" }}</button>
+    </form>
+    <div class="lead-done" data-lead-done role="status" tabindex="-1" hidden>
+        <p class="font-semibold">{{ site.lead_success_text }}</p>
+        {% with phone=site.phones|first %}
+            {% if phone %}<a href="tel:{{ phone }}" class="btn btn-outline mt-3">{% include "public/partials/icon.html" with name="phone" %}Qo'ng'iroq qilish</a>{% endif %}
+        {% endwith %}
+    </div>
+</div>

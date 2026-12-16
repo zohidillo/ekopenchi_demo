@@ -1,0 +1,11 @@
+{% load i18n %}
+<li>
+    <span>{{ item.product.name }}<small>{{ item.product.category.name }}</small>
+        <small>{% trans "Yangilangan" %} <time datetime="{{ item.updated_at|date:'c' }}">{{ item.updated_at|date:"d.m.Y" }}</time></small>
+    </span>
+    {% if item.quantity <= 0 %}
+        <span class="badge badge-error badge-soft badge-sm">{% trans "tugagan" %}</span>
+    {% else %}
+        <strong>{{ item.quantity|floatformat:"-2" }} <small>{{ item.product.measurement.name }}</small></strong>
+    {% endif %}
+</li>

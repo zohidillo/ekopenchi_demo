@@ -1,0 +1,5 @@
+{% load i18n %}
+<th scope="col" class="{{ th_class|default:'' }}"{% if sort_key == key %} aria-sort="{% if sort_desc %}descending{% else %}ascending{% endif %}"{% endif %}>
+    <a class="sort-link {% if sort_key == key %}text-base-content{% endif %}" title="{% blocktrans %}{{ label }} bo'yicha saralash{% endblocktrans %}"
+       href="{% if sort_key == key and not sort_desc %}{% querystring o='-'|add:key %}{% elif sort_key == key %}{% querystring o=key %}{% elif first == 'desc' %}{% querystring o='-'|add:key %}{% else %}{% querystring o=key %}{% endif %}">{{ label }}{% if sort_key == key %}<i class="bi {% if sort_desc %}bi-caret-down-fill{% else %}bi-caret-up-fill{% endif %}" aria-hidden="true"></i>{% else %}<i class="bi bi-chevron-expand opacity-40" aria-hidden="true"></i>{% endif %}</a>
+</th>

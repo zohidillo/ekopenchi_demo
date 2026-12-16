@@ -1,0 +1,322 @@
+{% extends "home.html" %}
+{% load static i18n %}
+{% load humanize %}
+
+{% block title %}{% trans "Bosh sahifa" %}{% endblock %}
+
+{% block main %}
+    <main class="page{% if erp_demo %} erp-dashboard{% endif %}">
+        <div class="page-head">
+            <div>
+                <h1 class="page-title">{% trans "Bosh sahifa" %}</h1>
+                {% if erp_demo %}
+                    <p class="page-sub">{% trans "Savdo, to‘lov va ombor holati" %}</p>
+                {% else %}
+                    <p class="page-sub">{% trans "Bugungi kassa," %} {% now "Y" %}{% trans "-yil savdosi, qarz va zahira bugungi holatda" %}</p>
+                {% endif %}
+            </div>
+            {% if erp_demo %}
+                <div class="page-actions erp-overview-actions">
+                    <a class="btn btn-sm" href="/customers/create"><i class="bi bi-person-plus" aria-hidden="true"></i> {% trans "Yangi haridor" %}</a>
+                    <a class="btn btn-sm" href="/document/purchase/create"><i class="bi bi-bag-plus" aria-hidden="true"></i> {% trans "Yangi sotib olish" %}</a>
+                    <a class="btn btn-sm" href="/payments/customer/create"><i class="bi bi-cash-coin" aria-hidden="true"></i> {% trans "To'lov qabul qilish" %}</a>
+                    <span class="erp-overview-date"><i class="bi bi-calendar3" aria-hidden="true"></i> <time datetime="{{ today|date:'Y-m-d' }}">{{ today|date:"j E Y" }}</time></span>
+                    <a class="btn btn-sm" href="/reports/sales/"><i class="bi bi-bar-chart-line" aria-hidden="true"></i> {% trans "Savdo hisoboti" %}</a>
+                </div>
+            {% endif %}
+        </div>
+
+        {% if erp_demo %}
+            {% include "pages/dashboard_demo.html" %}
+        {% else %}
+            {% include "pages/dashboard_trend.html" %}
+        <div class="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <a href="/document/sales/create" class="btn btn-primary h-auto min-h-12 justify-start gap-3 py-2">
+                <i class="bi bi-cart-plus text-xl"></i>
+                <span class="flex flex-col items-start leading-tight"><span>{% trans "Yangi sotuv" %}</span><span class="text-xs font-normal opacity-80">F2</span></span>
+            </a>
+            <a href="/payments/customer/create" class="btn h-auto min-h-12 justify-start gap-3 border-base-300 bg-base-100 py-2">
+                <i class="bi bi-cash-coin text-xl text-success"></i>
+                <span class="flex flex-col items-start leading-tight"><span>{% trans "To'lov qabul qilish" %}</span><span class="text-xs font-normal text-base-content/72">F8</span></span>
+            </a>
+            <a href="/document/purchase/create" class="btn h-auto min-h-12 justify-start gap-3 border-base-300 bg-base-100 py-2">
+                <i class="bi bi-bag-plus text-xl text-primary"></i>
+                <span class="flex flex-col items-start leading-tight"><span>{% trans "Sotib olish" %}</span><span class="text-xs font-normal text-base-content/72">F4</span></span>
+            </a>
+            <a href="/customers/create" class="btn h-auto min-h-12 justify-start gap-3 border-base-300 bg-base-100 py-2">
+                <i class="bi bi-person-plus text-xl text-base-content/70"></i>
+                <span class="flex flex-col items-start leading-tight"><span>{% trans "Yangi haridor" %}</span><span class="text-xs font-normal text-base-content/72">{% trans "ro'yxatga qo'shish" %}</span></span>
+            </a>
+        </div>
+
+        <h2 class="section-label">{% trans "Bugun" %} · {{ today|date:"d.m.Y" }}</h2>
+        <div class="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-3 wide:grid-cols-5">
+            <a href="/document/sales/list?status=completed&amp;completed_on={{ today|date:'Y-m-d' }}" class="kpi">
+                <span class="kpi-label"><i class="bi bi-cart-check"></i> {% trans "Bugungi savdo" %}</span>
+                <span class="kpi-value">{{ today_sold_sum }}<span class="money-suffix">{% trans "so'm" %}</span></span>
+                <span class="kpi-hint">{% trans "Yakunlangan sotuvlar" %}: {{ today_orders }} {% trans "ta" %}</span>
+            </a>
+            <a href="/payments/customer/list" class="kpi">
+                <span class="kpi-label"><i class="bi bi-cash-coin"></i> {% trans "Bugun kelgan pul" %}</span>
+                <span class="kpi-value text-success">{{ today_paid_sum }}<span class="money-suffix">{% trans "so'm" %}</span></span>
+                <span class="kpi-hint">{% trans "Sotuvda to'langan va haridor to'lovlari" %}</span>
+            </a>
+            <a href="/document/sales-return/list" class="kpi">
+                <span class="kpi-label"><i class="bi bi-arrow-counterclockwise"></i> {% trans "Bugun qaytarildi" %}</span>
+                <span class="kpi-value">{{ today_returns_sum }}<span class="money-suffix">{% trans "so'm" %}</span></span>
+                <span class="kpi-hint">{{ today_returns_count }} {% trans "ta, pulini qaytarish" %}: {{ today_returns_refund_sum }} {% trans "so'm" %}</span>
+            </a>
+            <a href="/document/sales/list?status=completed&amp;payment_status=overdue" class="kpi">
+                <span class="kpi-label"><i class="bi bi-alarm"></i> {% trans "Muddati o'tgan qarzlar" %}</span>
+                <span class="kpi-value {% if overdue_orders_count %}text-error{% endif %}">{{ overdue_orders_count }}<span class="money-suffix">{% trans "ta" %}</span></span>
+                <span class="kpi-hint">{% trans "To'lov muddati bugundan oldin tugagan sotuvlar" %}</span>
+            </a>
+            <a href="/document/warehouse/list?max_quantity={{ low_stock_limit }}" class="kpi">
+                <span class="kpi-label"><i class="bi bi-exclamation-triangle {% if low_stock_count %}text-warning{% endif %}"></i> {% trans "Kam qolgan mahsulot" %}</span>
+                <span class="kpi-value">{{ low_stock_count }}<span class="money-suffix">{% trans "ta" %}</span></span>
+                <span class="kpi-hint">{% trans "Qoldig'i" %} {{ low_stock_limit }} {% trans "yoki undan kam" %}</span>
+            </a>
+        </div>
+
+        <h2 class="section-label">{% trans "Savdo" %} · {% now "Y" %}</h2>
+        <div class="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 wide:grid-cols-4">
+            <a href="/document/sales/list" class="kpi">
+                <span class="kpi-label"><i class="bi bi-graph-up-arrow"></i> {% trans "Savdo summasi" %}</span>
+                <span class="kpi-value">{{ total_sold_sum }}<span class="money-suffix">{% trans "so'm" %}</span></span>
+                <span class="kpi-hint">{% trans "Yakunlangan sotuvlar" %}</span>
+            </a>
+            <a href="/payments/customer/list" class="kpi">
+                <span class="kpi-label"><i class="bi bi-cash-stack"></i> {% trans "To'langan" %}</span>
+                <span class="kpi-value text-success">{{ total_paid_sum }}<span class="money-suffix">{% trans "so'm" %}</span></span>
+                <span class="kpi-hint">{% trans "Sotuvlar bo'yicha kelgan pul" %}</span>
+            </a>
+            <a href="/document/sales-return/list" class="kpi">
+                <span class="kpi-label"><i class="bi bi-arrow-counterclockwise"></i> {% trans "Qaytarilgan" %}</span>
+                <span class="kpi-value">{{ total_order_return_sum }}<span class="money-suffix">{% trans "so'm" %}</span></span>
+                <span class="kpi-hint">{% trans "Haridorlar qaytargan mahsulotlar" %}</span>
+            </a>
+            <a href="/document/sales/list" class="kpi">
+                <span class="kpi-label"><i class="bi bi-receipt"></i> {% trans "Buyurtmalar" %}</span>
+                <span class="kpi-value">{{ count_orders }}</span>
+                <span class="kpi-hint">
+                    {% trans "Yakunlanmagan" %}:
+                    <span class="badge badge-warning badge-sm font-semibold">{{ count_orders_pending }}</span>
+                </span>
+            </a>
+        </div>
+
+        <h2 class="section-label">{% trans "Qarz va zahira · bugun" %}</h2>
+        <div class="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 wide:grid-cols-4">
+            <a href="/customers/list" class="kpi">
+                <span class="kpi-label"><i class="bi bi-people"></i> {% trans "Haridorlar qarzi" %}</span>
+                <span class="kpi-value text-error">{{ total_debt }}<span class="money-suffix">{% trans "so'm" %}</span></span>
+                <span class="kpi-hint">{% trans "Bizga qaytishi kerak bo'lgan pul" %}</span>
+            </a>
+            <a href="/payments/organization/list" class="kpi">
+                <span class="kpi-label"><i class="bi bi-bank"></i> {% trans "Tashkilot qarzi" %}</span>
+                <span class="kpi-value">{{ organization_debt }}<span class="money-suffix">{% trans "so'm" %}</span></span>
+                <span class="kpi-hint">{% trans "Yetkazib beruvchilarga to'lanadigan" %}</span>
+            </a>
+            <a href="/document/warehouse/list" class="kpi">
+                <span class="kpi-label"><i class="bi bi-boxes"></i> {% trans "Zahira qiymati" %}</span>
+                <span class="kpi-value">{{ total_product_price }}<span class="money-suffix">{% trans "so'm" %}</span></span>
+                <span class="kpi-hint">{% trans "Ombordagi mahsulot, sotuv narxida" %}</span>
+            </a>
+            <a href="/document/purchase/list" class="kpi">
+                <span class="kpi-label"><i class="bi bi-bag"></i> {% trans "Xarid sarfi" %} · {% now "Y" %}</span>
+                <span class="kpi-value">{{ total_purchase_sum }}<span class="money-suffix">{% trans "so'm" %}</span></span>
+                <span class="kpi-hint">{% trans "Yakunlangan sotib olishlar" %}</span>
+            </a>
+        </div>
+
+        <div class="grid grid-cols-1 gap-5 2xl:grid-cols-5">
+            <section class="panel 2xl:col-span-3">
+                <div class="panel-head">
+                    <h2 class="panel-title">{% trans "Oxirgi buyurtmalar" %}</h2>
+                    <a href="/document/sales/list" class="link link-primary tap text-sm">{% trans "Hammasi" %} <i class="bi bi-arrow-right-short"></i></a>
+                </div>
+                <div class="m-list p-3">
+                    {% for obj in last_orders %}
+                        <a class="m-card m-card-main" href="/document/sales/update/{{ obj.id }}">
+                            <span class="m-card-row"><span class="m-card-title">{{ obj.waybill_number|default:"—" }}</span>{% include "widgets/payment_status_badge.html" with order=obj %}</span>
+                            <span class="m-card-row"><span class="min-w-0 truncate">{{ obj.customer.get_full_name }}</span><span class="m-card-value">{{ obj.total_sum|floatformat:"2g" }}</span></span>
+                            <span class="m-card-meta">{{ obj.added_at|date:"d.m.Y H:i" }}</span>
+                        </a>
+                    {% empty %}
+                        <div class="empty-state"><i class="bi bi-receipt"></i>{% trans "Hali buyurtma yo'q" %}</div>
+                    {% endfor %}
+                </div>
+                <div class="overflow-x-auto max-md:hidden">
+                    <table class="table table-sm table-data">
+                        <thead>
+                        <tr>
+                            <th>{% trans "Buyurtma" %}</th>
+                            <th>{% trans "Haridor" %}</th>
+                            <th>{% trans "Sana" %}</th>
+                            <th class="num">{% trans "Summa" %}</th>
+                            <th>{% trans "To'lov" %}</th>
+                            <th class="text-right">{% trans "Yuk xati" %}</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for obj in last_orders %}
+                            <tr>
+                                <td><a class="link link-primary font-medium whitespace-nowrap" href="/document/sales/update/{{ obj.id }}">{{ obj.waybill_number|default:"—" }}</a></td>
+                                <td class="max-w-56 truncate" title="{{ obj.customer.get_full_name }}">{{ obj.customer.get_full_name }}</td>
+                                <td class="cell-muted whitespace-nowrap">{{ obj.added_at|date:"d.m.Y H:i" }}</td>
+                                <td class="num">{{ obj.total_sum|floatformat:"2g" }}</td>
+                                <td>{% include "widgets/payment_status_badge.html" with order=obj %}</td>
+                                <td class="text-right">
+                                    {% if erp_demo and obj.is_completed or obj.waybill_path %}
+                                        <a href="{% if erp_demo %}{% url 'waybill-test' obj.pk %}{% else %}{{ obj.waybill_path }}{% endif %}" target="_blank" class="btn btn-ghost btn-xs" title="{% trans "Yuk xatini ochish" %}">
+                                            <i class="bi bi-file-earmark-pdf"></i> PDF
+                                        </a>
+                                    {% else %}
+                                        <span class="cell-muted">—</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="6"><div class="empty-state"><i class="bi bi-receipt"></i>{% trans "Hali buyurtma yo'q" %}</div></td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="panel 2xl:col-span-2">
+                <div class="panel-head">
+                    <h2 class="panel-title">{% trans "Omborda kam qolganlar" %}</h2>
+                    <a href="/document/warehouse/list" class="link link-primary tap text-sm">{% trans "Omborxona" %} <i class="bi bi-arrow-right-short"></i></a>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="table table-sm table-data">
+                        <thead>
+                        <tr>
+                            <th>{% trans "Mahsulot" %}</th>
+                            <th class="num">{% trans "Qoldiq" %}</th>
+                            <th>{% trans "Yangilangan" %}</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for obj in little_of_products %}
+                            <tr>
+                                <td>{{ obj.product.name }}</td>
+                                <td class="num">
+                                    {% if obj.quantity <= 0 %}
+                                        <span class="badge badge-error badge-sm">{% trans "tugagan" %}</span>
+                                    {% else %}
+                                        {{ obj.quantity|floatformat:"-2" }}
+                                    {% endif %}
+                                    <span class="cell-muted text-xs">{{ obj.product.measurement.name }}</span>
+                                </td>
+                                <td class="cell-muted whitespace-nowrap">{{ obj.updated_at|date:"d.m.Y" }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="3"><div class="empty-state"><i class="bi bi-boxes"></i>{% if erp_demo %}{% trans "Kam qolgan mahsulot yo‘q" %}{% else %}{% trans "Ombor bo'sh" %}{% endif %}</div></td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+        {% endif %}
+    </main>
+
+    <script src="{% static 'vendor/chartjs/4.5.1/chart.umd.min.js' %}"></script>
+    <script>
+        (function () {
+            let chart, chartRequest, lastData, activePeriod;
+            const periods = [...document.querySelectorAll('[data-chart-url]')];
+            const canvas = document.getElementById('dashboardTrendChart');
+            const skeleton = document.getElementById('chartSkeleton');
+            const errorBox = document.getElementById('chartError');
+            const compactNumber = new Intl.NumberFormat(document.documentElement.lang, {notation: 'compact', maximumFractionDigits: 1});
+
+            function options() {
+                return {
+                    responsive: true,
+                    animation: false,
+                    maintainAspectRatio: false,
+                    interaction: {mode: 'index', intersect: false},
+                    plugins: {
+                        legend: {position: 'bottom', align: 'start', labels: {boxWidth: 8, boxHeight: 8, padding: 18, usePointStyle: true}},
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => `${ctx.dataset.label}: ${Ekopen.fmt(ctx.parsed.y, 0)} UZS`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {grid: {display: false}, ticks: window.innerWidth < 640 ? {maxTicksLimit: 6} : {}},
+                        y: {beginAtZero: true, ticks: {callback: v => compactNumber.format(v)}}
+                    }
+                };
+            }
+
+            function draw() {
+                const {chartBucket} = activePeriod.dataset;
+                const daily = chartBucket === 'days';
+                const colors = Ekopen.chartTheme(Chart);
+                const series = [
+                    {label: gettext("Sotuv"), data: lastData.sales, color: colors.sales},
+                    {label: gettext("Pul tushumi"), data: lastData.payments, color: colors.payments}
+                ];
+                chart?.destroy();
+                canvas.hidden = false;
+                chart = new Chart(canvas, {
+                    type: daily ? 'line' : 'bar',
+                    data: {
+                        labels: lastData[chartBucket],
+                        datasets: series.map(({label, data, color}, i) => daily ? {
+                            label, data, borderColor: color, backgroundColor: Ekopen.alpha(color, i ? 0 : 0.15),
+                            pointBackgroundColor: color, fill: i === 0, tension: 0.3, pointRadius: 2
+                        } : {label, data, backgroundColor: color, borderRadius: 3, maxBarThickness: 24})
+                    },
+                    options: options()
+                });
+            }
+
+            function activate(period) {
+                chartRequest?.abort();
+                chart?.destroy();
+                chart = lastData = null;
+                canvas.hidden = true;
+                activePeriod = period;
+                for (const button of periods) {
+                    const selected = button === period;
+                    button.classList.toggle('tab-active', selected);
+                    button.setAttribute('aria-pressed', String(selected));
+                }
+                skeleton.classList.remove('hidden');
+                errorBox.classList.add('hidden');
+                chartRequest = $.ajax({url: period.dataset.chartUrl, method: 'GET'})
+                    .done(([data]) => {
+                        lastData = data;
+                        draw();
+                    })
+                    .fail((xhr, status) => {
+                        if (status === 'abort') return;
+                        errorBox.classList.remove('hidden');
+                        if (xhr.responseJSON) Ekopen.showErrors(null, xhr.responseJSON);
+                    })
+                    .always(() => skeleton.classList.add('hidden'));
+            }
+
+            $(function () {
+                if (typeof Chart === 'undefined') {
+                    skeleton.classList.add('hidden');
+                    errorBox.classList.remove('hidden');
+                    return;
+                }
+                activate(periods.find(period => period.getAttribute('aria-pressed') === 'true'));
+                for (const period of periods) {
+                    period.addEventListener('click', () => activate(period));
+                }
+                document.addEventListener('ekopen:theme', () => {
+                    if (lastData) draw();
+                });
+            });
+        })();
+    </script>
+{% endblock %}

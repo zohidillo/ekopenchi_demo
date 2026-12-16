@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% load static i18n %}
+
+{% block content %}
+    <div class="drawer lg:drawer-open">
+        <input id="sidebarMenu" type="checkbox" class="drawer-toggle" aria-label="{% trans "Menyu" %}">
+
+        <div class="drawer-content flex min-h-screen min-w-0 flex-col">
+            <header class="topbar sticky top-0 z-30 flex h-14 items-center gap-1 border-b border-base-300 bg-base-100 px-2 sm:h-12 sm:gap-2 sm:px-3 md:px-4">
+                <button type="button" data-drawer-toggle class="btn btn-ghost btn-sm btn-square lg:hidden" aria-label="{% trans "Menyu" %}" aria-controls="sidebar-navigation" aria-expanded="false">
+                    <i class="bi bi-list text-lg" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="btn btn-ghost btn-sm btn-square hidden lg:inline-flex" data-rail-toggle
+                        aria-label="{% trans "Menyuni yig'ish / yoyish" %}" title="{% trans "Menyuni yig'ish / yoyish" %}">
+                    <i class="bi bi-layout-sidebar text-base"></i>
+                </button>
+                <span class="min-w-0 flex-1 truncate font-semibold{% if not erp_demo %} sm:hidden{% endif %}" data-topbar-title></span>
+
+                <button type="button" data-cmd-open aria-label="{% trans "Qidirish" %}"
+                        class="{% if erp_demo %}erp-global-search{% endif %} btn btn-sm h-8 min-w-0 flex-1 justify-start gap-2 border-base-300 bg-base-200 font-normal text-base-content/60 shadow-none max-sm:flex-none max-sm:justify-center max-sm:border-transparent max-sm:bg-transparent max-sm:px-0 sm:max-w-80">
+                    <i class="bi bi-search max-sm:text-base"></i>
+                    <span class="hidden truncate sm:inline">{% trans "Qidirish: bo'lim, amal, haridor…" %}</span>
+                    <kbd class="kbd kbd-xs ml-auto hidden sm:inline-flex">Ctrl K</kbd>
+                </button>
+
+                <div class="ml-auto flex items-center gap-1 sm:gap-1.5{% if erp_demo %} erp-topbar-actions{% endif %}">
+                    {% if erp_demo %}{% include "widgets/demo_language.html" %}{% endif %}
+                    <button type="button" class="theme-toggle btn btn-ghost btn-sm btn-square" data-theme-toggle
+                            title="{% trans "Qorong'i temaga o'tish" %}" aria-label="{% trans "Qorong'i temaga o'tish" %}">
+                        <i class="bi bi-moon-stars text-base" aria-hidden="true"></i>
+                        <i class="bi bi-sun text-base" aria-hidden="true"></i>
+                    </button>
+                    <span id="net-status" class="badge badge-warning badge-sm hidden gap-1"
+                          title="{% trans "Kompyuterda internet yo'q. CRM ishlayveradi; Telegram xabarlari navbatga qo'yiladi va internet kelganda yuboriladi." %}">
+                        <i class="bi bi-wifi-off"></i> <span class="hidden sm:inline">{% trans "Internet yo'q" %}</span><span class="sr-only sm:hidden">{% trans "Internet yo'q" %}</span>
+                    </span>
+                    {% if erp_demo %}
+                    <a href="/document/purchase/create" class="btn btn-ghost btn-sm btn-square hidden sm:inline-flex" title="{% trans "Yangi sotib olish (F4)" %}" aria-label="{% trans "Yangi sotib olish" %}">
+                        <i class="bi bi-bag-plus text-base" aria-hidden="true"></i>
+                    </a>
+                    <a href="/payments/customer/create" class="btn btn-ghost btn-sm btn-square hidden sm:inline-flex" title="{% trans "To'lov qabul qilish (F8)" %}" aria-label="{% trans "To'lov qabul qilish" %}">
+                        <i class="bi bi-cash-coin text-base" aria-hidden="true"></i>
+                    </a>
+                    <details class="pop sm:hidden" data-topbar-operations>
+                        <summary class="btn btn-ghost btn-sm btn-square" aria-label="{% trans "Qo‘shimcha amallar" %}" title="{% trans "Qo‘shimcha amallar" %}">
+                            <i class="bi bi-three-dots text-base" aria-hidden="true"></i>
+                        </summary>
+                        <ul class="pop-panel menu w-60">
+                            <li><a href="/document/purchase/create"><i class="bi bi-bag-plus" aria-hidden="true"></i> {% trans "Yangi sotib olish" %}</a></li>
+                            <li><a href="/payments/customer/create"><i class="bi bi-cash-coin" aria-hidden="true"></i> {% trans "To'lov qabul qilish" %}</a></li>
+                        </ul>
+                    </details>
+                    {% else %}<a href="/payments/customer/create" class="btn btn-ghost btn-sm hidden xl:inline-flex" title="{% trans "To'lov qabul qilish (F8)" %}">
+                        <i class="bi bi-cash-coin"></i> {% trans "To'lov" %} <kbd class="kbd kbd-xs">F8</kbd>
+                    </a>
+                    <a href="/document/purchase/create" class="btn btn-ghost btn-sm hidden md:inline-flex" title="{% trans "Sotib olish (F4)" %}">
+                        <i class="bi bi-bag-plus"></i> {% trans "Sotib olish" %} <kbd class="kbd kbd-xs hidden xl:inline-flex">F4</kbd>
+                    </a>
+                    {% endif %}
+                    <a href="/document/sales/create" class="btn btn-primary btn-sm max-lg:btn-square max-sm:-order-1" title="{% trans "Yangi sotuv (F2)" %}" aria-label="{% trans "Yangi sotuv" %}">
+                        <i class="bi bi-plus-lg text-base lg:hidden"></i><i class="bi bi-cart-plus hidden lg:inline-block"></i> <span class="hidden lg:inline">{% trans "Yangi sotuv" %}</span>
+                        <kbd class="kbd kbd-xs hidden border-primary-content/30 bg-primary-content/15 text-primary-content xl:inline-flex">F2</kbd>
+                    </a>
+                    <details class="pop {% if not erp_demo %}sm:hidden{% endif %}">
+                        <summary class="btn btn-ghost btn-sm btn-square{% if erp_demo %} erp-avatar{% endif %}" aria-label="{% trans "Profil" %}: {{ request.user.get_username }}">
+                            <i class="bi bi-person-circle text-lg" aria-hidden="true"></i>
+                        </summary>
+                        <ul class="pop-panel menu w-60">
+                            <li class="menu-title truncate">{{ request.user.get_username }}</li>
+                            {% if erp_demo %}
+                                <li><a href="{% url 'demo-profile' %}"><i class="bi bi-person"></i> {% trans "Profil" %}</a></li>
+                            {% elif request.user.is_superuser %}
+                                <li><a href="/settings/telegram"><i class="bi bi-gear"></i> {% trans "Sozlamalar" %}</a></li>
+                            {% endif %}
+                            <li><a href="/logout" data-confirm="{% trans "Tizimdan chiqasizmi?" %}"><i class="bi bi-box-arrow-right"></i> {% trans "Chiqish" %}</a></li>
+                        </ul>
+                    </details>
+                </div>
+            </header>
+
+            {% if demo_read_only %}
+                <p class="erp-read-only"><i class="bi bi-eye" aria-hidden="true"></i> {% trans "Demo ma’lumotlari" %} · {% trans "Ko‘rish rejimi" %}</p>
+            {% endif %}
+            {% if erp_demo %}<a class="erp-skip" href="#workspace">{% trans "Asosiy mazmunga o‘tish" %}</a>{% endif %}
+            <div class="min-w-0" id="workspace" tabindex="-1">
+                {% block main %}{% endblock %}
+            </div>
+        </div>
+
+        <div class="drawer-side z-40">
+            <label for="sidebarMenu" aria-label="{% trans "Menyuni yopish" %}" class="drawer-overlay"></label>
+            <aside class="sidebar flex min-h-full w-72 max-w-[85vw] flex-col border-r border-base-300 bg-base-100 transition-[width] duration-150 lg:w-60">
+                <a href="/home" class="flex h-12 shrink-0 items-center gap-2.5 border-b border-base-300 px-4 font-semibold">
+                    <span class="erp-brand-mark" aria-hidden="true">{% trans "E" %}</span>
+                    <span class="rail-hide">{% if erp_demo %}Ekopen ERP{% else %}Ekopen CRM{% endif %}</span>
+                </a>
+                <nav id="sidebar-navigation" class="flex flex-1 flex-col overflow-y-auto py-2" aria-label="{% trans "Asosiy menyu" %}">
+                    {% include "widgets/sidebar.html" %}
+                </nav>
+            </aside>
+        </div>
+    </div>
+
+    {% include "widgets/command_palette.html" %}
+{% endblock %}

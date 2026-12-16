@@ -1,0 +1,66 @@
+{% extends "home.html" %}
+
+{% block title %}Sayt · Sozlamalar{% endblock %}
+
+{% block main %}
+    <main class="page">
+        <div class="breadcrumbs py-0 text-xs text-base-content/60" aria-label="breadcrumb">
+            <ul>
+                <li><a href="/home">Bosh sahifa</a></li>
+                <li>Sayt</li>
+                <li aria-current="page">Sozlamalar</li>
+            </ul>
+        </div>
+        <div class="page-head">
+            <div>
+                <h1 class="page-title">Sayt sozlamalari</h1>
+                <p class="page-sub">Saytda tashrif buyuruvchilar ko'radigan nom, aloqa va matnlar</p>
+            </div>
+            <div class="page-actions">
+                <span class="badge {% if site.is_site_enabled %}badge-soft badge-success{% else %}badge-soft badge-warning{% endif %} gap-1">
+                    <i class="bi {% if site.is_site_enabled %}bi-check2{% else %}bi-pause{% endif %}"></i>
+                    Sayt {% if site.is_site_enabled %}ochiq{% else %}yopiq{% endif %}
+                </span>
+                <a href="{{ public_site_url }}/" target="_blank" rel="noopener" class="btn btn-sm"><i class="bi bi-box-arrow-up-right"></i> Saytni ochish</a>
+            </div>
+        </div>
+
+        <form method="POST" action="/site/settings/" novalidate data-dirty-guard>
+            {% csrf_token %}
+            {% include "widgets/form_errors.html" %}
+            <div class="grid grid-cols-1 items-start gap-5 xl:grid-cols-2">
+                {% for title, fields in form.groups %}
+                    <section class="panel">
+                        <div class="panel-head"><h2 class="panel-title">{{ forloop.counter }}. {{ title }}</h2></div>
+                        <div class="panel-body flex flex-col gap-4">
+                            {% for field in fields %}
+                                {% if field.field.widget.input_type == "checkbox" %}
+                                    <label class="flex cursor-pointer items-start gap-3">
+                                        {{ field }}
+                                        <span class="min-w-0">
+                                            <span class="font-medium">{{ field.label }}</span>
+                                            <span class="field-hint block">{{ field.help_text }}</span>
+                                            {% for error in field.errors %}<span class="field-error block">{{ error }}</span>{% endfor %}
+                                        </span>
+                                    </label>
+                                {% else %}
+                                    <div class="field">
+                                        <label class="label" for="{{ field.id_for_label }}">
+                                            {{ field.label }}{% if field.field.required %} <span class="text-error">*</span>{% endif %}
+                                        </label>
+                                        {{ field }}
+                                        {% if field.help_text %}<p class="field-hint">{{ field.help_text }}</p>{% endif %}
+                                        {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </section>
+                {% endfor %}
+            </div>
+            <div class="mt-5 flex justify-end">
+                <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-check2"></i> Saqlash</button>
+            </div>
+        </form>
+    </main>
+{% endblock %}

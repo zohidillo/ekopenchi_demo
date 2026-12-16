@@ -1,0 +1,4 @@
+{% load i18n %}
+{% with chosen=filter.form.cleaned_data.customer %}{% if chosen %}
+    <a href="{% querystring customer=None page=None %}" class="btn btn-soft btn-primary md:hidden" data-customer-chip title="{% trans "Haridor filtrini olib tashlash" %}"><i class="bi bi-person"></i> <span class="max-w-40 truncate">{{ chosen.get_full_name }}</span> <i class="bi bi-x-lg"></i></a>
+{% endif %}{% endwith %}

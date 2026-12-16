@@ -1,0 +1,19 @@
+{
+ "name": "A height that is not an integer",
+ "construction": {
+  "v": 1,
+  "kind": "window",
+  "width": 900,
+  "height": 1400.5,
+  "qty": 1,
+  "root": {
+   "t": "leaf",
+   "open": "fixed",
+   "fill": "glass"
+  }
+ },
+ "error": {
+  "message": "O'lcham butun son (mm) bo'lsin.",
+  "path": "height"
+ }
+}

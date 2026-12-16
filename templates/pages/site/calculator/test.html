@@ -1,0 +1,58 @@
+{% extends "home.html" %}
+{% load static %}
+
+{% block title %}Kalkulyator · Sinab ko'rish{% endblock %}
+
+{% block main %}
+    <main class="page">
+        <div class="breadcrumbs py-0 text-xs text-base-content/60" aria-label="breadcrumb">
+            <ul>
+                <li><a href="/home">Bosh sahifa</a></li>
+                <li><a href="/site/calculator/">Kalkulyator</a></li>
+                <li aria-current="page">Sinab ko'rish</li>
+            </ul>
+        </div>
+        <div class="page-head">
+            <div>
+                <h1 class="page-title">Sinab ko'rish</h1>
+                <p class="page-sub">Saytdagi konstruktor, lekin narx batafsil: har bir material, miqdor, barlar, narx va ustama. Kalkulyator o'chiq bo'lsa ham ishlaydi.</p>
+            </div>
+            <div class="page-actions">
+                <a href="/site/calculator/components/" class="btn btn-sm btn-ghost"><i class="bi bi-layers"></i> Materiallar</a>
+            </div>
+        </div>
+
+        <section class="panel">
+            <div class="panel-body">
+                {% include "pages/site/calculator/constructor.html" with mode="test" %}
+            </div>
+        </section>
+
+        <section class="panel mt-5" aria-labelledby="breakdown-title">
+            <div class="panel-head"><h2 class="panel-title" id="breakdown-title">Hisob-kitob</h2></div>
+            <div class="table-wrap rounded-none border-0">
+                <table class="table table-sm table-data">
+                    <thead>
+                    <tr>
+                        <th scope="col">Material</th>
+                        <th scope="col" class="num">Miqdor (1 dona)</th>
+                        <th scope="col" class="num">Chiqindi</th>
+                        <th scope="col" class="num">Jami</th>
+                        <th scope="col" class="num">Dona uzunligi</th>
+                        <th scope="col" class="num">Barlar</th>
+                        <th scope="col" class="num">Birlik narxi</th>
+                        <th scope="col" class="num">Summa</th>
+                    </tr>
+                    </thead>
+                    <tbody data-calc-breakdown>
+                    <tr><td colspan="8" class="cell-muted">Hisoblanmoqda…</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <dl class="grid grid-cols-2 gap-3 border-t border-base-300 p-4 sm:grid-cols-4 [&_dd]:text-lg [&_dd]:font-bold [&_dt]:text-sm [&_dt]:text-base-content/70" data-calc-summary></dl>
+        </section>
+    </main>
+    <script src="{% static 'js/calc-model.js' %}" defer></script>
+    <script src="{% static 'js/calc.js' %}" defer></script>
+    <script src="{% static 'js/calc-test.js' %}" defer></script>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% if site.about %}
+<section id="biz-haqimizda" class="section-tight" aria-labelledby="biz-title">
+    <div class="wrap grid items-center gap-8 lg:grid-cols-2">
+        <div class="reveal">
+            <h2 id="biz-title" class="h-section">Biz haqimizda</h2>
+            <div class="prose-text mt-5 text-muted">{{ site.about|linebreaks }}</div>
+        </div>
+        {% if about_photo %}
+            <img src="{{ about_photo.image_medium.url }}" srcset="{{ about_photo.image_small.url }} {{ about_photo.small_width }}w, {{ about_photo.image_medium.url }} {{ about_photo.medium_width }}w"
+                 sizes="(min-width: 1024px) 560px, 92vw" width="{{ about_photo.width }}" height="{{ about_photo.height }}" alt="Bajarilgan ish"
+                 loading="lazy" decoding="async" class="parallax-soft aspect-[4/3] w-full rounded-[28px] object-cover">
+        {% endif %}
+    </div>
+</section>
+{% endif %}

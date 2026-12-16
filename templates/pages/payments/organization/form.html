@@ -1,0 +1,158 @@
+{% extends "home.html" %}
+{% load i18n %}
+
+{% load static %}
+{% load humanize %}
+
+{% block title %}{% if payment %}{% trans "Tashkilot to'lovini tahrirlash" %}{% else %}{% trans "Tashkilotga to'lov" %}{% endif %}{% endblock %}
+
+{% block main %}
+    <main class="page">
+        <div class="breadcrumbs py-0 text-xs text-base-content/60" aria-label="{% trans "breadcrumb" %}">
+            <ul>
+                <li><a href="/home">{% trans "Bosh sahifa" %}</a></li>
+                <li><a href="/payments/organization/list">{% trans "Tashkilot to'lovlari" %}</a></li>
+                <li aria-current="page">{% if payment %}{% trans "Tahrirlash" %}{% else %}{% trans "Yangi to'lov" %}{% endif %}</li>
+            </ul>
+        </div>
+
+        <div class="page-head">
+            <div>
+                <h1 class="page-title">{% if payment %}{% trans "Tashkilot to'lovini tahrirlash" %}{% else %}{% trans "Tashkilotga to'lov" %}{% endif %}</h1>
+                <p class="page-sub">{% trans "Yetkazib beruvchiga qaysi sotib olish (partiya) uchun pul to'langanini yozing" %}</p>
+            </div>
+        </div>
+
+        <form id="payment-form" method="POST" novalidate data-dirty-guard class="max-w-2xl">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <div role="alert" class="alert alert-error mb-4 py-2 text-sm">
+                    <i class="bi bi-x-circle"></i><span>{{ form.non_field_errors|join:" " }}</span>
+                </div>
+            {% endif %}
+
+            <section class="panel mb-4">
+                <div class="panel-body flex flex-col gap-4">
+                    <div class="field">
+                        <label class="label" for="doc-order">{% trans "Sotib olish (partiya)" %} <span class="text-error">*</span></label>
+                        {% if payment %}
+                            <div class="readout">{{ payment.doc_purchase }}</div>
+                            <p class="field-hint">{% trans "Partiyani o'zgartirib bo'lmaydi, faqat summani" %}</p>
+                        {% else %}
+                            <select id="doc-order" name="doc_purchase" class="select w-full {% if form.doc_purchase.errors %}select-error{% endif %}" required>
+                                <option value="">{% trans "Yuklanmoqda…" %}</option>
+                            </select>
+                            <p class="field-hint" id="purchase-hint">{% trans "Faqat qarzi qolgan sotib olishlar ko'rsatiladi" %}</p>
+                        {% endif %}
+                        {% for error in form.doc_purchase.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                    </div>
+
+                    <div class="field max-w-md">
+                        <label class="label" for="amount">{% trans "To'lanayotgan summa" %} <span class="text-error">*</span></label>
+                        <div class="join w-full">
+                            <input type="number" id="amount" name="amount" min="0" step="0.01" placeholder="0.00" inputmode="decimal"
+                                   class="input join-item w-full text-right text-lg {% if form.amount.errors %}input-error{% endif %}"
+                                   value="{% if form.amount.value %}{{ form.amount.value|stringformat:'s' }}{% endif %}" required>
+                            <button type="button" id="fill-full" class="btn join-item" disabled title="{% trans "Qolgan qarzni to'liq to'lash" %}">{% trans "To'liq" %}</button>
+                        </div>
+                        {% for error in form.amount.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                        <p id="amount-error" class="field-error hidden">{% trans "Summa qarzdan oshmasligi kerak" %}</p>
+                    </div>
+
+                    <div class="grid max-w-md grid-cols-1 gap-1 rounded-box bg-base-200 p-3 text-sm">
+                        <div class="summary-row"><span>{% trans "Partiya bo'yicha qarz" %}</span><span class="num" id="sum-limit">—</span></div>
+                        <div class="summary-row"><span>{% trans "To'lovdan keyin qoladi" %}</span><span class="num font-semibold" id="sum-after">—</span></div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="action-bar mx-0 rounded-box border md:mx-0 md:px-4">
+                <a href="/payments/organization/list" class="btn btn-sm btn-ghost">{% trans "Bekor qilish" %}</a>
+                <button type="submit" id="submit-button" class="btn btn-primary">
+                    <i class="bi bi-check2-circle"></i> {% if payment %}{% trans "O'zgarishni saqlash" %}{% else %}{% trans "To'lovni saqlash" %}{% endif %}
+                </button>
+            </div>
+        </form>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const form = document.getElementById('payment-form');
+            const select = document.getElementById('doc-order');
+            const amount = document.getElementById('amount');
+            const fillFull = document.getElementById('fill-full');
+            const amountError = document.getElementById('amount-error');
+            const debts = {};
+            {% if payment %}
+                // the saved amount is already paid: it may be entered again on top of the remaining debt
+                let limit = {{ payment.doc_purchase.remaining_balance|default:0|stringformat:'s' }} + {{ payment.amount|stringformat:'s' }};
+            {% else %}
+                let limit = null;
+            {% endif %}
+
+            function refresh() {
+                const value = Ekopen.parse(amount.value);
+                const over = limit !== null && value > limit + 0.001;
+                amountError.classList.toggle('hidden', !over);
+                amount.classList.toggle('input-error', over);
+                fillFull.disabled = !(limit > 0);
+                document.getElementById('sum-limit').textContent = limit === null ? '—' : Ekopen.fmt(limit);
+                document.getElementById('sum-after').textContent = limit === null ? '—' : Ekopen.fmt(Math.max(limit - value, 0));
+            }
+
+            if (select) {
+                const selected = '{{ form.doc_purchase.value|default_if_none:"" }}';
+                Ekopen.getJSON('/api/purchase/list/')
+                    .then(data => {
+                        const rows = Array.isArray(data) ? data : (data.results || []);
+                        let html = `<option value="">${rows.length ? gettext("Sotib olishni tanlang") : gettext("Qarzi qolgan sotib olish yo'q")}</option>`;
+                        rows.forEach(item => {
+                            debts[item.id] = Number(item.debt) || 0;
+                            html += `<option value="${item.id}" ${String(item.id) === selected ? 'selected' : ''}>${Ekopen.escape(item.name)} · ${gettext("Qarz")}: ${Ekopen.fmt(item.debt)}</option>`;
+                        });
+                        select.innerHTML = html;
+                        select.dispatchEvent(new Event('change'));
+                        if (!selected) select.focus();
+                    })
+                    .catch(err => {
+                        if (err.data) Ekopen.showErrors(null, err.data);
+                        select.replaceChildren(new Option(gettext("Ro'yxatni yuklab bo'lmadi"), ""));
+                        Ekopen.toast(gettext("Sotib olishlar ro'yxatini yuklab bo'lmadi."), 'error');
+                    });
+                select.addEventListener('change', () => {
+                    limit = select.value ? (debts[select.value] || 0) : null;
+                    refresh();
+                });
+            }
+
+            amount.addEventListener('input', refresh);
+            fillFull.addEventListener('click', () => {
+                if (limit > 0) {
+                    amount.value = limit.toFixed(2);
+                    form.dataset.dirty = '1';
+                    refresh();
+                }
+            });
+
+            form.addEventListener('submit', function (e) {
+                let problem = null;
+                let focus = amount;
+                if (select && !select.value) {
+                    problem = gettext("To'lov qaysi xarid uchun ekanini tanlang.");
+                    focus = select;
+                } else if (!(Ekopen.parse(amount.value) > 0)) {
+                    problem = gettext("Summa 0 dan katta bo'lishi kerak.");
+                } else if (limit !== null && Ekopen.parse(amount.value) > limit + 0.001) {
+                    problem = Ekopen.formatMessage("Summa qarzdan (%(limit)s) oshmasligi kerak.", {limit: Ekopen.fmt(limit)});
+                }
+                if (problem) {
+                    e.preventDefault();
+                    Ekopen.toast(problem, 'error');
+                    focus.focus();
+                }
+            });
+
+            refresh();
+        });
+    </script>
+{% endblock %}

@@ -1,0 +1,43 @@
+<section id="qanday-yasaladi" class="story theme-night" aria-labelledby="story-title" data-story>
+    <div class="story-stage wrap">
+        <div class="story-text">
+            <p class="label text-brand-strong">Ustaxonadan</p>
+            <h2 id="story-title" class="h-section mt-2">Deraza qanday yasaladi</h2>
+            <ol class="story-steps mt-8">
+                <li class="story-step" style="--s: 0"><span class="story-num">1</span><h3 class="h-card">Profil</h3><p class="text-muted">Ekopen profili — ko'p kamerali, issiqni ushlaydi.</p></li>
+                <li class="story-step" style="--s: 1"><span class="story-num">2</span><h3 class="h-card">Armatura</h3><p class="text-muted">Ichiga po'lat armatura — rom egilmaydi.</p></li>
+                <li class="story-step" style="--s: 2"><span class="story-num">3</span><h3 class="h-card">Impost va tabaqa</h3><p class="text-muted">Impost va ochiladigan tabaqa — o'lchamingizga qarab.</p></li>
+                <li class="story-step" style="--s: 3"><span class="story-num">4</span><h3 class="h-card">Oyna</h3><p class="text-muted">Ikki yoki uch qavatli steklopaket — shovqin va sovuq kirmaydi.</p></li>
+                <li class="story-step" style="--s: 4"><span class="story-num">5</span><h3 class="h-card">Furnitura</h3><p class="text-muted">Furnitura va tutqich — ochiladi, qiyalaydi, yillar xizmat qiladi.</p></li>
+            </ol>
+            <div class="story-cta mt-8">
+                {% if site.calc_enabled %}
+                    <a href="/kalkulyator/" class="btn btn-flame btn-lg">O'zingiznikini hisoblang {% include "public/partials/icon.html" with name="arrow" %}</a>
+                {% elif site.phone_1 %}
+                    <a href="tel:{{ site.phone_1 }}" class="btn btn-flame btn-lg">{% include "public/partials/icon.html" with name="phone" %}Qo'ng'iroq qiling</a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="story-visual">
+            <svg class="story-art" viewBox="0 0 300 360" role="img" aria-label="Plastik deraza: profil, armatura, impost, oyna va furnitura">
+                <defs>
+                    <clipPath id="story-glass-clip"><rect x="36" y="36" width="104" height="288" rx="3"/><rect x="170" y="42" width="92" height="276" rx="3"/></clipPath>
+                </defs>
+                <g class="b-glass">
+                    <rect class="w-glass" x="36" y="36" width="104" height="288" rx="3"/>
+                    <rect class="w-glass" x="170" y="42" width="92" height="276" rx="3"/>
+                </g>
+                <g clip-path="url(#story-glass-clip)"><path class="w-glint b-glint" d="M-40 0h28L-102 360h-28z"/></g>
+                <rect class="w-steel b-steel" x="30" y="30" width="240" height="300" rx="2"/>
+                <rect class="w-frame b-frame" x="20" y="20" width="260" height="320" rx="8" pathLength="1"/>
+                <path class="w-frame b-impost" d="M150 24v312"/>
+                <g class="b-sash">
+                    <rect class="w-frame b-sash-frame" x="160" y="32" width="112" height="296" rx="5" pathLength="1"/>
+                    <path class="w-sym b-sym" d="M262 42 170 180l92 138M170 318l46-276 46 276" pathLength="1"/>
+                    <g class="b-handle"><rect class="w-handle" x="164" y="166" width="7" height="30" rx="3.5"/><path class="w-accent" d="M248 50h10v10z"/></g>
+                </g>
+            </svg>
+            <ol class="story-rail" aria-hidden="true">{% for n in "12345" %}<li style="--s: {{ forloop.counter0 }}"></li>{% endfor %}</ol>
+        </div>
+    </div>
+</section>

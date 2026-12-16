@@ -1,0 +1,40 @@
+{% load site_tags %}
+<section id="aloqa" class="section scroll-mt-20" aria-labelledby="aloqa-title">
+    <div class="wrap">
+        <div class="night-band theme-night grid grid-cols-1 gap-10 p-6 md:p-10 lg:grid-cols-[1fr_1.1fr] lg:p-14">
+            <div>
+                <p class="label text-brand-strong">Aloqa</p>
+                <h2 id="aloqa-title" class="h-section mt-2">{% if site.free_measure %}O'lchovga bepul boramiz{% else %}Bog'laning{% endif %}</h2>
+                <p class="mt-4 text-muted">Qo'ng'iroq qiling, Telegram'ga yozing yoki raqamingizni qoldiring — usta o'zi qo'ng'iroq qiladi.</p>
+                <ul class="mt-8 grid gap-2">
+                    {% for phone in site.phones %}
+                        <li><a href="tel:{{ phone }}" class="contact-row big-phone">{% include "public/partials/icon.html" with name="phone" %}<span>{{ phone|uz_phone }}</span></a></li>
+                    {% endfor %}
+                    {% if site.telegram_username %}
+                        <li><a href="{{ site.telegram_url }}" class="contact-row" rel="noopener">{% include "public/partials/icon.html" with name="telegram" %}<span>@{{ site.telegram_username }}</span></a></li>
+                    {% endif %}
+                    {% if site.instagram_url %}
+                        <li><a href="{{ site.instagram_url }}" class="contact-row" rel="noopener">{% include "public/partials/icon.html" with name="instagram" %}<span>Instagram</span></a></li>
+                    {% endif %}
+                    {% if site.address %}
+                        <li class="contact-row">{% include "public/partials/icon.html" with name="pin" %}<span>{{ site.address }}</span></li>
+                    {% endif %}
+                    {% if site.working_hours %}
+                        <li class="contact-row">{% include "public/partials/icon.html" with name="clock" %}<span>{{ site.working_hours }}</span></li>
+                    {% endif %}
+                </ul>
+                <div class="mt-6 flex flex-wrap gap-3">
+                    {% if site.phone_1 %}<a href="tel:{{ site.phone_1 }}" class="btn btn-flame">{% include "public/partials/icon.html" with name="phone" %}Qo'ng'iroq qilish</a>{% endif %}
+                    {% if site.map_url %}<a href="{{ site.map_url }}" class="btn btn-indigo" rel="noopener">{% include "public/partials/icon.html" with name="pin" %}Xaritada ochish</a>{% endif %}
+                </div>
+            </div>
+            {% if site.leads_enabled %}
+                <div class="card p-5 md:p-7">
+                    <h3 id="aloqa-lead-title" class="h-card">Qo'ng'iroq qilishimizni xohlaysizmi?</h3>
+                    <p class="mt-1 text-muted">Ism va raqamingizni qoldiring — usta o'zi qo'ng'iroq qiladi.</p>
+                    <div class="mt-5">{% include "public/partials/lead_form.html" with source="contact" prefix="aloqa" %}</div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</section>

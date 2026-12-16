@@ -1,0 +1,103 @@
+{% extends "public/base.html" %}
+{% load static site_tags %}
+
+{% block title %}{{ work.title }} — {{ work.get_category_display|lower }} | {{ site.company_name }}{% endblock %}
+{% block description %}{% if work.description %}{{ work.description|truncatechars:155 }}{% else %}{{ work.title }}. {{ site.company_name }}: {{ site.tagline }}{% endif %}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block og_title %}{{ work.title }} | {{ site.company_name }}{% endblock %}
+{% block og_description %}{% if work.description %}{{ work.description|truncatechars:155 }}{% else %}{{ work.title }}{% endif %}{% endblock %}
+{% block twitter_title %}{{ work.title }} | {{ site.company_name }}{% endblock %}
+
+{% block content %}
+    <article class="wrap pt-6 md:pt-10">
+        <nav class="flex flex-wrap items-center gap-x-1 text-sm text-muted" aria-label="Siz shu yerdasiz">
+            <a class="link inline-flex min-h-11 min-w-11 items-center justify-center" href="/">Bosh sahifa</a> ›
+            <a class="link inline-flex min-h-11 min-w-11 items-center justify-center" href="/ishlar/">Ishlar</a> ›
+            <a class="link inline-flex min-h-11 min-w-11 items-center justify-center" href="/ishlar/?tur={{ work.category }}">{{ work.get_category_display }}</a>
+        </nav>
+        <h1 class="h-display mt-2 max-w-4xl">{{ work.title }}</h1>
+        <p class="mt-4 flex flex-wrap items-center gap-2 text-muted">
+            <span class="badge badge-indigo">{{ work.get_category_display }}</span>
+            <time class="chip chip-soft num" datetime="{{ work.published_at|date:'Y-m-d' }}">{{ work.published_at|date:"d.m.Y" }}</time>
+            {% if work.public_price %}<span class="badge num">{{ work.public_price|money }} so'm</span>{% endif %}
+        </p>
+
+        <div class="mt-8 grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
+            <div class="min-w-0">
+                {% for photo in photos %}
+                    {% if forloop.first %}
+                        <a href="{{ photo.image_large.url }}" class="block rounded-[28px]" data-lightbox data-width="{{ photo.width }}" data-height="{{ photo.height }}"
+                           aria-label="Rasmni kattalashtirish: {{ work.title }}, 1/{{ photos|length }}">
+                            <img src="{{ photo.image_medium.url }}"
+                                 srcset="{{ photo.image_small.url }} {{ photo.small_width }}w, {{ photo.image_medium.url }} {{ photo.medium_width }}w, {{ photo.image_large.url }} {{ photo.width }}w"
+                                 sizes="(min-width: 1200px) 800px, (min-width: 1024px) 66vw, 92vw"
+                                 width="{{ photo.width }}" height="{{ photo.height }}" alt="{{ work.title }}{% if photos|length > 1 %} — 1-rasm{% endif %}"
+                                 fetchpriority="high" decoding="async" class="detail-hero" style="view-transition-name: work-{{ work.pk }}">
+                        </a>
+                    {% endif %}
+                {% endfor %}
+                {% if photos|length > 1 %}
+                    <div class="gallery mt-4" data-gallery>
+                        {% for photo in photos %}
+                            {% if not forloop.first %}
+                                <a href="{{ photo.image_large.url }}" class="gallery-item" data-lightbox data-width="{{ photo.width }}" data-height="{{ photo.height }}"
+                                   aria-label="Rasmni kattalashtirish: {{ work.title }}, {{ forloop.counter }}/{{ photos|length }}">
+                                    <img src="{{ photo.image_medium.url }}"
+                                         srcset="{{ photo.image_small.url }} {{ photo.small_width }}w, {{ photo.image_medium.url }} {{ photo.medium_width }}w"
+                                         sizes="(min-width: 1024px) 400px, (min-width: 640px) 46vw, 82vw"
+                                         width="{{ photo.width }}" height="{{ photo.height }}" alt="{{ work.title }} — {{ forloop.counter }}-rasm"
+                                         loading="lazy" decoding="async" class="h-full w-full object-cover">
+                                </a>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                {% if work.description %}
+                    <div class="prose-text mt-8 text-lg">{{ work.description|linebreaks }}</div>
+                {% endif %}
+            </div>
+
+            <aside class="card side-cta" aria-labelledby="cta-title">
+                <h2 id="cta-title" class="h-card">Shunga o'xshash ish kerakmi? Qo'ng'iroq qiling</h2>
+                {% if site.phones %}
+                    <ul class="mt-3 grid gap-1">
+                        {% for phone in site.phones %}<li><a class="contact-row num text-lg font-bold" href="tel:{{ phone }}">{% include "public/partials/icon.html" with name="phone" %}<span>{{ phone|uz_phone }}</span></a></li>{% endfor %}
+                    </ul>
+                {% endif %}
+                <div class="mt-4">{% include "public/partials/contact_actions.html" %}</div>
+                {% if site.leads_enabled %}
+                    <div class="mt-6 border-t border-line pt-6">
+                        <h3 class="h-card">Shunga o'xshash ish kerak — qo'ng'iroq qiling</h3>
+                        <p class="mt-1 text-muted">Ism va raqamingizni qoldiring, usta shu ish bo'yicha o'zi qo'ng'iroq qiladi.</p>
+                        <div class="mt-4">{% include "public/partials/lead_form.html" with source="work" prefix="ish" %}</div>
+                    </div>
+                {% endif %}
+            </aside>
+        </div>
+    </article>
+
+    {% if related %}
+        <section class="wrap section-tight" aria-labelledby="related-title">
+            <div class="flex items-end justify-between gap-4">
+                <h2 id="related-title" class="h-section">Boshqa ishlar</h2>
+                <a href="/ishlar/?tur={{ work.category }}" class="btn btn-ghost btn-sm">Hammasi {% include "public/partials/icon.html" with name="arrow" %}</a>
+            </div>
+            <div class="rail mt-6">
+                {% for work in related %}
+                    {% include "public/partials/work_card.html" %}
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+{% endblock %}
+
+{% block after %}
+    <dialog class="lightbox" data-lightbox-dialog aria-label="Rasm">
+        <div class="lb-stage" data-lightbox-stage></div>
+        <button type="button" class="lb-btn lb-close" data-lightbox-close aria-label="Yopish">{% include "public/partials/icon.html" with name="close" %}</button>
+        <button type="button" class="lb-btn lb-prev" data-lightbox-prev aria-label="Oldingi rasm">{% include "public/partials/icon.html" with name="prev" %}</button>
+        <button type="button" class="lb-btn lb-next" data-lightbox-next aria-label="Keyingi rasm">{% include "public/partials/icon.html" with name="next" %}</button>
+        <p class="lb-count" data-lightbox-count aria-live="polite"></p>
+    </dialog>
+    {% if site.leads_enabled %}<script src="{% static 'js/lead.js' %}" defer></script>{% endif %}
+{% endblock %}

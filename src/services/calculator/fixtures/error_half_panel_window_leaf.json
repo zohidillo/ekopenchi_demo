@@ -1,0 +1,19 @@
+{
+ "name": "\"Pasti panel\" on a leaf that is not a door",
+ "construction": {
+  "v": 1,
+  "kind": "door",
+  "width": 900,
+  "height": 2000,
+  "qty": 1,
+  "root": {
+   "t": "leaf",
+   "open": "fixed",
+   "fill": "half_panel"
+  }
+ },
+ "error": {
+  "message": "\"Pasti panel\" faqat eshik tabaqasida bo'ladi.",
+  "path": "root.fill"
+ }
+}

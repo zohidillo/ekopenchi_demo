@@ -1,0 +1,172 @@
+{% load i18n %}
+{% with p=request.path %}
+<ul class="menu">
+    <li>
+        <a href="/home" class="{% if p == '/home' %}menu-active{% endif %}" aria-label="{% trans "Bosh sahifa" %}" title="{% trans "Bosh sahifa" %}">
+            <i class="bi bi-house"></i><span class="rail-hide">{% trans "Bosh sahifa" %}</span>
+        </a>
+    </li>
+
+    <li class="menu-title">{% trans "Savdo" %}</li>
+    <li>
+        <a href="/document/sales/create" class="{% if p == '/document/sales/create' %}menu-active{% endif %}" aria-label="{% trans "Yangi sotuv" %}" title="{% trans "Yangi sotuv" %}">
+            <i class="bi bi-cart-plus"></i><span class="rail-hide">{% trans "Yangi sotuv" %}</span>
+            <kbd class="kbd kbd-xs rail-hide ml-auto">F2</kbd>
+        </a>
+    </li>
+    <li>
+        <a href="/document/sales/list" class="{% if p == '/document/sales/list' or '/document/sales/update' in p %}menu-active{% endif %}" aria-label="{% trans "Sotuvlar" %}" title="{% trans "Sotuvlar" %}">
+            <i class="bi bi-receipt"></i><span class="rail-hide">{% trans "Sotuvlar" %}</span>
+        </a>
+    </li>
+    <li>
+        <a href="/document/sales-return/list" class="{% if '/document/sales-return/' in p %}menu-active{% endif %}" aria-label="{% trans "Sotuvni qaytarish" %}" title="{% trans "Sotuvni qaytarish" %}">
+            <i class="bi bi-arrow-counterclockwise"></i><span class="rail-hide">{% trans "Sotuvni qaytarish" %}</span>
+        </a>
+    </li>
+    <li>
+        <a href="/customers/list" class="{% if '/customers/' in p and '/customers/telegram-requests/' not in p %}menu-active{% endif %}" aria-label="{% trans "Haridorlar" %}" title="{% trans "Haridorlar" %}">
+            <i class="bi bi-people"></i><span class="rail-hide">{% trans "Haridorlar" %}</span>
+        </a>
+    </li>
+    <li>
+        <a href="/customers/telegram-requests/" class="{% if '/customers/telegram-requests/' in p %}menu-active{% endif %}"
+           title="{% trans "Telegram so'rovlar" %}{% if tg_pending_requests %}: {{ tg_pending_requests }}{% endif %}" aria-label="{% trans "Telegram so'rovlar" %}">
+            <i class="bi bi-telegram"></i><span class="rail-hide">{% trans "Telegram so'rovlar" %}</span>
+            {% if tg_pending_requests %}<span class="badge badge-sm badge-primary rail-hide ml-auto">{{ tg_pending_requests }}</span>{% endif %}
+        </a>
+    </li>
+
+    <li class="menu-title">{% trans "Ombor va xarid" %}</li>
+    <li>
+        <a href="/document/warehouse/list" class="{% if '/document/warehouse/' in p %}menu-active{% endif %}" aria-label="{% trans "Omborxona" %}" title="{% trans "Omborxona" %}">
+            <i class="bi bi-boxes"></i><span class="rail-hide">{% trans "Omborxona" %}</span>
+        </a>
+    </li>
+    <li>
+        <a href="/document/purchase/list" class="{% if '/document/purchase/' in p %}menu-active{% endif %}" aria-label="{% trans "Sotib olishlar" %}" title="{% trans "Sotib olishlar" %}">
+            <i class="bi bi-bag-plus"></i><span class="rail-hide">{% trans "Sotib olishlar" %}</span>
+            <span class="nav-plus" role="link" tabindex="-1" title="{% trans "Yangi sotib olish (F4)" %}"
+                  onclick="event.preventDefault();event.stopPropagation();location.href='/document/purchase/create'"><i class="bi bi-plus-lg"></i></span>
+        </a>
+    </li>
+    <li>
+        <a href="/document/purchase-return/list" class="{% if '/document/purchase-return/' in p %}menu-active{% endif %}" aria-label="{% trans "Xaridni qaytarish" %}" title="{% trans "Xaridni qaytarish" %}">
+            <i class="bi bi-box-arrow-left"></i><span class="rail-hide">{% trans "Xaridni qaytarish" %}</span>
+        </a>
+    </li>
+
+    <li class="menu-title">{% trans "Moliya" %}</li>
+    <li>
+        <a href="/payments/customer/list" class="{% if '/payments/customer/' in p %}menu-active{% endif %}" aria-label="{% trans "Haridor to'lovlari" %}" title="{% trans "Haridor to'lovlari" %}">
+            <i class="bi bi-cash-coin"></i><span class="rail-hide">{% trans "Haridor to'lovlari" %}</span>
+            <span class="nav-plus" role="link" tabindex="-1" title="{% trans "To'lov qabul qilish (F8)" %}"
+                  onclick="event.preventDefault();event.stopPropagation();location.href='/payments/customer/create'"><i class="bi bi-plus-lg"></i></span>
+        </a>
+    </li>
+    <li>
+        <a href="/payments/manual-debt/list" class="{% if '/payments/manual-debt/' in p %}menu-active{% endif %}" aria-label="{% trans "Qo'lda qarz" %}" title="{% trans "Qo'lda qarz" %}">
+            <i class="bi bi-journal-plus"></i><span class="rail-hide">{% trans "Qo'lda qarz" %}</span>
+        </a>
+    </li>
+    <li>
+        <a href="/payments/organization/list" class="{% if '/payments/organization/' in p %}menu-active{% endif %}" aria-label="{% trans "Tashkilot to'lovlari" %}" title="{% trans "Tashkilot to'lovlari" %}">
+            <i class="bi bi-bank"></i><span class="rail-hide">{% trans "Tashkilot to'lovlari" %}</span>
+        </a>
+    </li>
+
+    <li class="menu-title">{% trans "Hisobotlar" %}</li>
+    <li>
+        <a href="/reports/sales" class="{% if '/reports/sales' in p %}menu-active{% endif %}" aria-label="{% trans "Savdo hisoboti" %}" title="{% trans "Savdo hisoboti" %}">
+            <i class="bi bi-graph-up-arrow"></i><span class="rail-hide">{% trans "Savdo hisoboti" %}</span>
+        </a>
+    </li>
+    <li>
+        <a href="/reports/customer" class="{% if '/reports/customer' in p %}menu-active{% endif %}" aria-label="{% trans "Haridor hisoboti" %}" title="{% trans "Haridor hisoboti" %}">
+            <i class="bi bi-bar-chart-line"></i><span class="rail-hide">{% trans "Haridor hisoboti" %}</span>
+        </a>
+    </li>
+
+    <li class="rail-sep"><hr class="my-2 border-base-300"></li>
+    <li class="mt-2">
+        <details id="productsSection" {% if '/product/' in p %}open{% endif %}>
+            <summary aria-label="{% trans "Ma'lumotnoma" %}" title="{% trans "Ma'lumotnoma" %}"><i class="bi bi-journal-bookmark"></i><span class="rail-hide">{% trans "Ma'lumotnoma" %}</span></summary>
+            <ul>
+                <li>
+                    <a href="/product/list" class="{% if p == '/product/list' or '/product/update' in p or p == '/product/create' %}menu-active{% endif %}" aria-label="{% trans "Mahsulotlar" %}" title="{% trans "Mahsulotlar" %}">
+                        <i class="bi bi-box"></i><span class="rail-hide">{% trans "Mahsulotlar" %}</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/product/category/list" class="{% if '/product/category/' in p %}menu-active{% endif %}" aria-label="{% trans "Kategoriyalar" %}" title="{% trans "Kategoriyalar" %}">
+                        <i class="bi bi-tag"></i><span class="rail-hide">{% trans "Kategoriyalar" %}</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/product/measurement/list" class="{% if '/product/measurement/' in p %}menu-active{% endif %}" aria-label="{% trans "O'lchov birliklari" %}" title="{% trans "O'lchov birliklari" %}">
+                        <i class="bi bi-rulers"></i><span class="rail-hide">{% trans "O'lchov birliklari" %}</span>
+                    </a>
+                </li>
+            </ul>
+        </details>
+    </li>
+    {% if request.user.is_superuser and not erp_demo %}
+        <li>
+            <details id="siteSection" {% if p|slice:":6" == "/site/" %}open{% endif %}>
+                <summary title="Sayt{% if site_leads_new %}: {{ site_leads_new }} ta yangi ariza{% endif %}"><i class="bi bi-globe2"></i><span class="rail-hide">{% trans "Sayt" %}</span>
+                    {% if site_leads_new %}<span class="badge badge-sm badge-primary rail-hide ml-auto [details[open]>summary>&]:hidden" data-site-leads-summary>{{ site_leads_new }}</span>{% endif %}</summary>
+                <ul>
+                    <li>
+                        <a href="/site/leads/" class="{% if p|slice:":12" == "/site/leads/" %}menu-active{% endif %}"
+                           title="Arizalar{% if site_leads_new %}: {{ site_leads_new }} ta yangi{% endif %}">
+                            <i class="bi bi-telephone-inbound"></i><span class="rail-hide">{% trans "Arizalar" %}</span>
+                            {% if site_leads_new %}<span class="badge badge-sm badge-primary rail-hide ml-auto" data-site-leads-badge>{{ site_leads_new }}</span>{% endif %}
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/site/works/" class="{% if p|slice:":12" == "/site/works/" %}menu-active{% endif %}">
+                            <i class="bi bi-images"></i><span class="rail-hide">{% trans "Ishlar" %}</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/site/settings/" class="{% if p == '/site/settings/' %}menu-active{% endif %}">
+                            <i class="bi bi-sliders"></i><span class="rail-hide">{% trans "Sayt sozlamalari" %}</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/site/calculator/" class="{% if p|slice:":16" == "/site/calculator" %}menu-active{% endif %}">
+                            <i class="bi bi-calculator"></i><span class="rail-hide">{% trans "Kalkulyator" %}</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ public_site_url }}/" target="_blank" rel="noopener">
+                            <i class="bi bi-box-arrow-up-right"></i><span class="rail-hide">{% trans "Saytni ochish" %}</span>
+                        </a>
+                    </li>
+                </ul>
+            </details>
+        </li>
+    {% endif %}
+</ul>
+
+<div class="mt-auto border-t border-base-300 pt-2">
+<ul class="menu">
+    {% if request.user.is_superuser and not erp_demo %}
+        <li>
+            <a href="/settings/telegram" class="{% if '/settings/' in p %}menu-active{% endif %}" aria-label="{% trans "Sozlamalar" %}" title="{% trans "Sozlamalar" %}">
+                <i class="bi bi-gear"></i><span class="rail-hide">{% trans "Sozlamalar" %}</span>
+            </a>
+        </li>
+    {% endif %}
+    <li>
+        <a href="/logout" aria-label="{% trans "Chiqish" %}" title="{% trans "Chiqish" %}" data-confirm="{% trans "Tizimdan chiqasizmi?" %}">
+            <i class="bi bi-box-arrow-right"></i>
+            <span class="rail-hide flex min-w-0 flex-1 items-center justify-between gap-2">
+                <span>{% trans "Chiqish" %}</span>
+                <span class="truncate text-xs text-base-content/50">{{ request.user.get_username }}</span>
+            </span>
+        </a>
+    </li>
+</ul>
+</div>
+{% endwith %}

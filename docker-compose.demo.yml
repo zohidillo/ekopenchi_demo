@@ -1,0 +1,114 @@
+name: ekopen-erp-portfolio
+services:
+  erp-demo-ingress:
+    image: nginx:alpine
+    entrypoint: [nginx, -g, daemon off;]
+    user: "101:101"
+    ports:
+      - "${DEMO_BIND_IP:-127.0.0.1}:${DEMO_PORT:-18088}:8000"
+    volumes:
+      - ./deploy/demo/ingress.conf:/etc/nginx/nginx.conf:ro
+      - erp-demo-socket:/run/ekopen-demo:ro
+    networks: [ingress]
+    depends_on:
+      erp-demo-web:
+        condition: service_healthy
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m,mode=1777
+    mem_limit: 64m
+    cpus: 0.5
+    pids_limit: 24
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8000/healthz"]
+      interval: 10s
+      timeout: 4s
+      retries: 5
+
+  erp-demo-web:
+    build:
+      context: .
+      dockerfile: Dockerfile.demo
+    command: sh deploy/demo/entrypoint.sh
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.demo
+      DEMO_SECRET_KEY: ${DEMO_SECRET_KEY:?Set DEMO_SECRET_KEY in .env.demo}
+      DEMO_DB_PASSWORD: ${DEMO_DB_PASSWORD:?Set DEMO_DB_PASSWORD in .env.demo}
+      DEMO_READ_ONLY: ${DEMO_READ_ONLY:-true}
+      DEMO_ALLOWED_HOSTS: ${DEMO_ALLOWED_HOSTS:-localhost,127.0.0.1}
+      DEMO_HTTPS: ${DEMO_HTTPS:-false}
+      DEMO_INGRESS: "true"
+      DEMO_PROXY_COUNT: ${DEMO_PROXY_COUNT:-0}
+      DEMO_CSRF_TRUSTED_ORIGINS: ${DEMO_CSRF_TRUSTED_ORIGINS:-}
+    volumes:
+      - erp-demo-documents:/var/lib/ekopen-demo/media
+      - erp-demo-socket:/run/ekopen-demo
+    networks: [erp-demo]
+    depends_on:
+      erp-demo-db:
+        condition: service_healthy
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    mem_limit: 768m
+    cpus: 2
+    pids_limit: 96
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "deploy/demo/socket-health.py"]
+      interval: 10s
+      timeout: 5s
+      start_period: 45s
+      retries: 5
+
+  erp-demo-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ekopen_portfolio_demo
+      POSTGRES_USER: erp_portfolio_bootstrap
+      POSTGRES_PASSWORD: ${DEMO_DB_ADMIN_PASSWORD:?Set DEMO_DB_ADMIN_PASSWORD in .env.demo}
+      ERP_DEMO_APP_PASSWORD: ${DEMO_DB_PASSWORD:?Set DEMO_DB_PASSWORD in .env.demo}
+    volumes:
+      - erp-demo-postgres:/var/lib/postgresql/data
+      - ./deploy/demo/init-db.sh:/docker-entrypoint-initdb.d/01-portfolio.sh:ro
+    networks: [erp-demo]
+    security_opt: [no-new-privileges:true]
+    # The stock PostgreSQL entrypoint prepares the mounted directory and drops to postgres.
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m,mode=1777
+      - /var/run/postgresql:size=8m
+    mem_limit: 512m
+    cpus: 1.5
+    pids_limit: 128
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          PGPASSWORD="$$ERP_DEMO_APP_PASSWORD"
+          psql -X -w -h 127.0.0.1 -U ekopen_portfolio_demo -d ekopen_portfolio_demo -Atqc
+          "SELECT shobj_description(oid, 'pg_database') FROM pg_database WHERE datname = current_database()"
+          | grep -qx 'ekopen:portfolio:isolated:v1'
+      interval: 5s
+      timeout: 4s
+      retries: 20
+
+networks:
+  erp-demo:
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+  ingress:
+
+volumes:
+  erp-demo-postgres:
+  erp-demo-documents:
+  erp-demo-socket:

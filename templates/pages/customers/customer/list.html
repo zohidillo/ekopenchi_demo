@@ -1,0 +1,166 @@
+{% extends "home.html" %}
+{% load i18n %}
+
+{% load humanize %}
+
+{% block title %}{% trans "Haridorlar" %}{% endblock %}
+
+{% block main %}
+    <main class="page">
+        <div class="page-head">
+            <div>
+                <h1 class="page-title">{% trans "Haridorlar" %}</h1>
+                <p class="page-sub">{% trans "Jami" %} {{ page_obj.paginator.count|default:0 }} {% trans "ta · eng ko'p qarzdorlar yuqorida" %}</p>
+            </div>
+            <div class="page-actions">
+                <a href="/customers/create" class="btn btn-sm btn-primary"><i class="bi bi-person-plus"></i> {% trans "Yangi haridor" %}</a>
+            </div>
+        </div>
+
+        {% with tg=request.GET.telegram %}
+        <div class="toolbar">
+            <form novalidate method="get" class="flex min-w-0 flex-1 flex-wrap items-end gap-2 max-md:basis-full" role="search">
+                {% for key, value in request.GET.items %}
+                    {% if key != "search" and key != "page" and value %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endif %}
+                {% endfor %}
+                <label class="input input-sm w-full sm:w-80">
+                    <i class="bi bi-search text-base-content/50"></i>
+                    <input type="search" name="search" data-search class="grow" placeholder="{% trans "Ism, familiya yoki telefon" %}"
+                           value="{{ request.GET.search|default:'' }}" aria-label="{% trans "Haridorni qidirish" %}">
+                    <kbd class="kbd kbd-xs">/</kbd>
+                </label>
+                <button type="submit" class="btn btn-sm">{% trans "Qidirish" %}</button>
+            </form>
+            <div class="join max-w-full overflow-x-auto" role="group" aria-label="{% trans "Telegram bo'yicha filtr" %}">
+                <a href="{% querystring telegram=None page=None %}" class="btn btn-sm join-item {% if not tg %}btn-active{% endif %}">{% trans "Barchasi" %}</a>
+                <a href="{% querystring telegram='linked' page=None %}" class="btn btn-sm join-item {% if tg == 'linked' %}btn-active{% endif %}"><i class="bi bi-telegram"></i> {% trans "Ulangan" %}</a>
+                <a href="{% querystring telegram='unlinked' page=None %}" class="btn btn-sm join-item {% if tg == 'unlinked' %}btn-active{% endif %}">{% trans "Ulanmagan" %}</a>
+                <a href="{% querystring telegram='blocked' page=None %}" class="btn btn-sm join-item {% if tg == 'blocked' %}btn-active{% endif %}">{% trans "Bloklagan" %}</a>
+            </div>
+            {% if request.GET.search or tg %}
+                <a href="/customers/list" class="btn btn-sm btn-ghost"><i class="bi bi-x-lg"></i> {% trans "Tozalash" %}</a>
+            {% endif %}
+        </div>
+        {% endwith %}
+
+        <select class="select m-sort" data-sort-select aria-label="{% trans "Saralash" %}">
+            <option value="{% querystring o='first_name' page=None %}" {% if sort_key == 'first_name' and not sort_desc %}selected{% endif %}>{% trans "Saralash: ism (A–Z)" %}</option>
+            <option value="{% querystring o='-total_debt' page=None %}" {% if sort_key == 'total_debt' and sort_desc %}selected{% endif %}>{% trans "Saralash: qarz (kattasi avval)" %}</option>
+            <option value="{% querystring o='total_debt' page=None %}" {% if sort_key == 'total_debt' and not sort_desc %}selected{% endif %}>{% trans "Saralash: qarz (kichigi avval)" %}</option>
+            <option value="{% querystring o='phone_number' page=None %}" {% if sort_key == 'phone_number' and not sort_desc %}selected{% endif %}>{% trans "Saralash: telefon" %}</option>
+        </select>
+
+        <div class="m-list">
+            {% for object in object_list %}
+                <article class="m-card">
+                    <a class="m-card-main" href="/customers/{{ object.id }}">
+                        <span class="m-card-row">
+                            <span class="m-card-title">{{ object.first_name }} {{ object.last_name }}</span>
+                            {% if object.tg_blocked %}
+                                <span class="badge badge-sm badge-soft badge-warning gap-1"><i class="bi bi-slash-circle"></i>{% trans "Telegram: bloklagan" %}</span>
+                            {% elif object.tg_linked %}
+                                <span class="badge badge-sm badge-soft badge-success gap-1"><i class="bi bi-telegram"></i>Telegram</span>
+                            {% endif %}
+                        </span>
+                        <span class="m-card-row">
+                            <span class="m-card-meta">{{ object.phone_number|default:"—" }}</span>
+                            {% if object.total_debt and object.total_debt > 0 %}
+                                <span class="m-card-value text-error">{{ object.total_debt|floatformat:"2g" }}</span>
+                            {% else %}
+                                <span class="m-card-value text-base-content/72">{{ object.total_debt|default:0|floatformat:"2g" }}</span>
+                            {% endif %}
+                        </span>
+                        {% if object.total_debt and object.total_debt > 0 %}<span class="m-card-meta">{% trans "Qarzi, so'm" %}</span>{% endif %}
+                    </a>
+                    <div class="m-card-actions">
+                        <a href="/payments/customer/create?customer={{ object.id }}" class="btn btn-sm"><i class="bi bi-cash-coin"></i> {% trans "To'lov" %}</a>
+                        <a href="/document/sales/create" class="btn btn-sm"><i class="bi bi-cart-plus"></i> {% trans "Sotuv" %}</a>
+                        <details class="pop ml-auto">
+                            <summary class="btn btn-sm btn-ghost" aria-label="{% trans "Boshqa amallar" %}"><i class="bi bi-three-dots"></i></summary>
+                            <ul class="pop-panel menu w-52">
+                                <li><a href="/customers/{{ object.id }}"><i class="bi bi-eye"></i> {% trans "Batafsil" %}</a></li>
+                                <li><a href="/customers/update/{{ object.id }}"><i class="bi bi-pencil"></i> {% trans "Tahrirlash" %}</a></li>
+                            </ul>
+                        </details>
+                    </div>
+                </article>
+            {% empty %}
+                <div class="m-card empty-state">
+                    <i class="bi bi-people"></i>
+                    {% if request.GET.telegram and not request.GET.search %}{% trans "Bu Telegram filtri bo'yicha haridor topilmadi." %}
+                        <a href="/customers/list" class="btn btn-sm">{% trans "Filtrni tozalash" %}</a>
+                    {% elif request.GET.search %}"{{ request.GET.search }}" bo'yicha haridor topilmadi.
+                        <a href="/customers/list" class="btn btn-sm">{% trans "Qidiruvni tozalash" %}</a>
+                    {% else %}{% trans "Hali haridor yo'q." %}
+                        <a href="/customers/create" class="btn btn-primary btn-sm mt-1"><i class="bi bi-person-plus"></i> {% trans "Birinchi haridor" %}</a>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="table-wrap max-md:hidden">
+            <table class="table table-sm table-data">
+                <thead>
+                <tr>
+                    <th scope="col" class="w-10">#</th>
+                    {% include "widgets/sort_th.html" with key="first_name" label=_("Haridor") %}
+                    {% include "widgets/sort_th.html" with key="phone_number" label=_("Telefon") %}
+                    {% include "widgets/sort_th.html" with key="total_debt" label=_("Qarzi, so'm") th_class="num" first="desc" %}
+                    <th scope="col" class="w-10 text-center" title="{% trans "Telegram bot" %}"><i class="bi bi-telegram" aria-hidden="true"></i><span class="sr-only">Telegram</span></th>
+                    <th scope="col" class="text-right">{% trans "Amallar" %}</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for object in object_list %}
+                    <tr>
+                        <td class="cell-muted">{{ page_obj.start_index|add:forloop.counter0 }}</td>
+                        <td><a class="link link-primary font-medium" href="/customers/{{ object.id }}">{{ object.first_name }} {{ object.last_name }}</a></td>
+                        <td class="cell-muted whitespace-nowrap">{{ object.phone_number|default:"—" }}</td>
+                        <td class="num">
+                            {% if object.total_debt and object.total_debt > 0 %}
+                                <span class="badge badge-sm badge-soft badge-error mr-1 align-middle">{% trans "qarzdor" %}</span>
+                                <span class="font-semibold text-error">{{ object.total_debt|floatformat:"2g" }}</span>
+                            {% else %}
+                                <span class="cell-muted">{{ object.total_debt|default:0|floatformat:"2g" }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            {% if object.tg_blocked %}
+                                <i class="bi bi-slash-circle text-warning" title="{% trans "Telegram: botni bloklagan" %}" aria-label="{% trans "Telegram: botni bloklagan" %}"></i>
+                            {% elif object.tg_linked %}
+                                <i class="bi bi-telegram text-success" title="{% trans "Telegram: ulangan" %}" aria-label="{% trans "Telegram: ulangan" %}"></i>
+                            {% else %}
+                                <span class="cell-muted" title="{% trans "Telegram: ulanmagan" %}" aria-label="{% trans "Telegram: ulanmagan" %}">—</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="row-actions">
+                                <a href="/payments/customer/create?customer={{ object.id }}" class="btn btn-ghost btn-xs" title="{% trans "To'lov qabul qilish" %}"><i class="bi bi-cash-coin"></i> {% trans "To'lov" %}</a>
+                                <a href="/document/sales/create" class="btn btn-ghost btn-xs" title="{% trans "Yangi sotuv" %}"><i class="bi bi-cart-plus"></i> {% trans "Sotuv" %}</a>
+                                <a href="/customers/{{ object.id }}" class="btn btn-ghost btn-xs" title="{% trans "Batafsil" %}"><i class="bi bi-eye"></i></a>
+                                <a href="/customers/update/{{ object.id }}" class="btn btn-ghost btn-xs" title="{% trans "Tahrirlash" %}"><i class="bi bi-pencil"></i></a>
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6">
+                            <div class="empty-state">
+                                <i class="bi bi-people"></i>
+                                {% if request.GET.telegram and not request.GET.search %}{% trans "Bu Telegram filtri bo'yicha haridor topilmadi." %}
+                                    <a href="/customers/list" class="link link-primary">{% trans "Filtrni tozalash" %}</a>
+                                {% elif request.GET.search %}"{{ request.GET.search }}" bo'yicha haridor topilmadi.
+                                    <a href="/customers/list" class="link link-primary">{% trans "Qidiruvni tozalash" %}</a>
+                                {% else %}{% trans "Hali haridor yo'q." %}
+                                    <a href="/customers/create" class="btn btn-primary btn-sm mt-1"><i class="bi bi-person-plus"></i> {% trans "Birinchi haridor" %}</a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include "widgets/pagination.html" %}
+    </main>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% if site.stats_shown %}
+<section class="section-tight" aria-labelledby="stats-title">
+    <div class="wrap">
+        <h2 id="stats-title" class="sr-only">Raqamlarda</h2>
+        <ul class="bento reveal-stagger">
+            {% if site.projects_count %}
+                <li class="card bento-cell bento-wide" style="--i: 0">
+                    <p class="stat-num"><span data-count="{{ site.projects_count }}">{{ site.projects_count }}</span><small>+</small></p>
+                    <p class="stat-label">ob'ektga deraza, eshik va balkon o'rnatdik — Andijon shahri va viloyatida</p>
+                </li>
+            {% endif %}
+            {% if site.years_experience %}
+                <li class="card bento-cell" style="--i: 1">
+                    <p class="stat-num"><span data-count="{{ site.years_experience }}">{{ site.years_experience }}</span><small> yil</small></p>
+                    <p class="stat-label">tajriba</p>
+                </li>
+            {% endif %}
+            {% if site.warranty_years %}
+                <li class="card bento-cell" style="--i: 2">
+                    <p class="stat-num"><span data-count="{{ site.warranty_years }}">{{ site.warranty_years }}</span><small> yil</small></p>
+                    <p class="stat-label">kafolat</p>
+                </li>
+            {% endif %}
+            {% if site.free_measure %}
+                <li class="card bento-cell" style="--i: 3">
+                    <p class="stat-num text-brand">Bepul</p>
+                    <p class="stat-label">O'lchovga bepul boramiz — Andijon shahri bo'ylab</p>
+                </li>
+            {% endif %}
+        </ul>
+    </div>
+</section>
+{% endif %}

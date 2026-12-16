@@ -1,0 +1,46 @@
+{
+ "name": "Default model: Balkon bloki",
+ "construction": {
+  "v": 1,
+  "kind": "balcony",
+  "width": 1600,
+  "height": 2100,
+  "qty": 1,
+  "root": {
+   "t": "split",
+   "dir": "v",
+   "sizes": [
+    700,
+    900
+   ],
+   "items": [
+    {
+     "t": "leaf",
+     "open": "door_left",
+     "fill": "half_panel"
+    },
+    {
+     "t": "split",
+     "dir": "h",
+     "sizes": [
+      1400,
+      700
+     ],
+     "items": [
+      {
+       "t": "leaf",
+       "open": "tilt_turn_right",
+       "fill": "glass"
+      },
+      {
+       "t": "leaf",
+       "open": "fixed",
+       "fill": "panel"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "error": null
+}

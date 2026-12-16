@@ -1,0 +1,59 @@
+{% load site_tags %}
+<div class="cz" data-calc hidden>
+    {% if mode != "editor" %}
+        <div class="cz-tabs" data-calc-tabs aria-label="Turi">
+            <button type="button" class="cz-tab" data-kind="window" aria-pressed="false">Deraza</button>
+            <button type="button" class="cz-tab" data-kind="door" aria-pressed="false">Eshik</button>
+            <button type="button" class="cz-tab" data-kind="balcony" aria-pressed="false">Balkon bloki</button>
+        </div>
+        <div class="cz-cards mt-3" data-calc-cards aria-label="Tayyor modellar"></div>
+    {% endif %}
+
+    <div class="cz-body mt-4">
+        <div class="cz-sizes">
+            <label class="cz-field"><span>Eni (sm)</span>
+                <input class="cz-input" type="number" inputmode="numeric" step="1" data-calc-width aria-describedby="calc-limits"></label>
+            <label class="cz-field"><span>Bo'yi (sm)</span>
+                <input class="cz-input" type="number" inputmode="numeric" step="1" data-calc-height aria-describedby="calc-limits"></label>
+            {% if mode != "editor" %}
+                <div class="cz-field"><span id="calc-qty-label">Soni</span>
+                    <div class="cz-stepper" role="group" aria-labelledby="calc-qty-label">
+                        <button type="button" class="cz-btn" data-calc-qty-dec aria-label="Kamaytirish">−</button>
+                        <output data-calc-qty aria-live="polite">1</output>
+                        <button type="button" class="cz-btn" data-calc-qty-inc aria-label="Ko'paytirish">+</button>
+                    </div>
+                </div>
+            {% endif %}
+            <p class="cz-hint col-span-2" id="calc-limits">Eni {{ site.calc_min_side_mm|cm }}–{{ site.calc_max_width_mm|cm }} sm, bo'yi {{ site.calc_min_side_mm|cm }}–{{ site.calc_max_height_mm|cm }} sm; har bir bo'lak kamida {{ site.calc_min_leaf_mm|cm }} sm.</p>
+        </div>
+
+        <div class="cz-stage">
+            <div class="cz-toolbar mt-4 lg:mt-0">
+                <button type="button" class="cz-btn" data-calc-undo disabled><i class="bi bi-arrow-counterclockwise"></i>Orqaga</button>
+                <button type="button" class="cz-btn" data-calc-reset><i class="bi bi-arrow-repeat"></i>Qaytadan</button>
+                {% if mode != "editor" %}
+                    <button type="button" class="cz-btn" data-calc-copy><i class="bi bi-link-45deg"></i>Havolani nusxalash</button>
+                    <span class="cz-hint" data-calc-copied role="status"></span>
+                {% endif %}
+            </div>
+            <div class="cz-draw" data-calc-draw>
+                <svg class="cz-svg" data-calc-svg role="group" aria-label="Chizma"></svg>
+            </div>
+            <p class="cz-error" data-calc-error role="alert" hidden></p>
+            <p class="cz-hint">Bo'lakni bosing: ochilishini tanlang, ikkiga bo'ling yoki birlashtiring. Impostni surib o'lchamini o'zgartiring.</p>
+        </div>
+
+        {% if mode != "editor" %}
+            <div class="cz-price" data-calc-price-bar aria-live="polite">
+                <p class="text-sm text-base-content/70">Yakuniy narx (saytda shunday chiqadi):</p>
+                <p class="cz-price-value" data-calc-price>—</p>
+                <p class="text-sm font-semibold" data-calc-status></p>
+                <p class="mt-1 text-xs text-base-content/70">{{ site.calc_note }} {% for phone in site.calc_phones %}{{ phone|uz_phone }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+            </div>
+        {% endif %}
+
+        <p class="cz-sheet-empty cz-hint" data-calc-sheet-empty>Chizmadagi bo'lakni tanlang: uning ochilishi, to'ldirilishi va o'lchami shu yerda o'zgaradi.</p>
+        {% include "public/partials/calc_sheet.html" %}
+    </div>
+</div>
+{{ calc_config|json_script:"calc-config" }}

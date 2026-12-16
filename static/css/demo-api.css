@@ -1,0 +1,18 @@
+.swagger-ui .btn.authorize { color: #17603c; border-color: #17603c; }
+.swagger-ui .btn.authorize svg { fill: #17603c; }
+.swagger-ui .opblock.opblock-get .opblock-summary-method { background: #235483; }
+.swagger-ui .opblock.opblock-post .opblock-summary-method { background: #17603c; }
+.swagger-ui .opblock.opblock-put .opblock-summary-method { background: #865014; }
+.swagger-ui .opblock.opblock-delete .opblock-summary-method { background: #9a2730; }
+.swagger-ui .opblock.opblock-patch .opblock-summary-method { background: #4b427e; }
+@media (max-width: 640px) {
+    .swagger-ui .scheme-container .schemes {
+        flex-wrap: wrap;
+        gap: 0.75rem;
+    }
+    .swagger-ui .scheme-container .auth-wrapper {
+        justify-content: flex-start;
+        margin-left: 0;
+    }
+    .swagger-ui .scheme-container .auth-wrapper .authorize { margin-left: 0; }
+}

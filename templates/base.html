@@ -1,0 +1,51 @@
+<!doctype html>
+{% load static i18n %}
+{% get_current_language as interface_language %}
+<html lang="{% if erp_demo %}{{ interface_language }}{% else %}uz{% endif %}"{% if erp_demo %} data-erp-demo{% endif %} data-theme="{% if user.theme == 'dark' %}ekopen-dark{% else %}ekopen{% endif %}"{% if user.is_authenticated %} data-theme-pref="{% if erp_demo %}{{ demo_theme }}{% else %}{{ user.theme|default:'system' }}{% endif %}"{% endif %}>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="{% if erp_demo %}oklch(96% 0.006 215){% else %}oklch(100% 0 0){% endif %}" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="{% if erp_demo %}oklch(22% 0.023 238){% else %}oklch(24% 0.014 262){% endif %}" media="(prefers-color-scheme: dark)">
+    <title>{% block title %}{% endblock %} | {% if erp_demo %}Ekopen ERP{% else %}Ekopen CRM{% endif %}</title>
+    <link rel="icon" href="data:,">
+    <script>
+        (function () {
+            var d = document.documentElement, p = d.dataset.themePref;
+            var demo = d.hasAttribute('data-erp-demo');
+            var rail = window.innerWidth < (demo ? 1200 : 1440);
+            d.dataset.preferencePrefix = demo ? 'ekopen.demo.' : 'ekopen.';
+            try {
+                if (p) localStorage.setItem(d.dataset.preferencePrefix + 'theme', p); else p = localStorage.getItem(d.dataset.preferencePrefix + 'theme');
+                var saved = localStorage.getItem(d.dataset.preferencePrefix + 'rail');
+                if (saved !== null) rail = JSON.parse(saved);
+            } catch (e) {}
+            d.dataset.rail = rail ? '1' : '0';
+            if (window.matchMedia && matchMedia('(hover: none)').matches) d.dataset.touch = '1';
+            if (p !== 'light' && p !== 'dark') {
+                p = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            }
+            d.dataset.theme = p === 'dark' ? 'ekopen-dark' : 'ekopen';
+        })();
+    </script>
+    {% if erp_demo %}<link rel="preload" href="{% if interface_language == 'ru' %}{% static 'fonts/onest-cyrillic.woff2' %}{% else %}{% static 'fonts/onest-latin.woff2' %}{% endif %}" as="font" type="font/woff2" crossorigin>{% endif %}
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+    {% if erp_demo %}<link rel="stylesheet" href="{% static 'css/portfolio.css' %}">{% endif %}
+    <link rel="stylesheet" href="{% static 'css/icons.css' %}">
+    <script src="{% static 'vendor/jquery/3.7.1/jquery.min.js' %}"></script>
+    {% if erp_demo %}<script src="{% url 'javascript-catalog' %}"></script>{% endif %}
+    <script>window.gettext = window.gettext || function (text) { return text; };</script>
+    <script src="{% static 'js/app.js' %}" defer></script>
+</head>
+<body class="min-h-screen bg-base-200 text-base-content antialiased">
+
+{% include 'widgets/messages.html' %}
+{% include 'widgets/confirm_dialog.html' %}
+{% block content %}
+
+{% endblock %}
+
+{% block extra_js %}
+{% endblock %}
+</body>
+</html>

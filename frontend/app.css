@@ -1,0 +1,920 @@
+@import "tailwindcss";
+@import "./calc.css";
+@source "../templates";
+@source "../static/js";
+@source not "../templates/docs";
+/* the public site has its own bundle (frontend/site.css): none of its classes may land in the CRM CSS */
+@source not "../templates/public";
+@source not "../static/js/site.js";
+@source not "../static/css/site.css";
+/* the change log quotes class names (e.g. a rejected md:aspect-[16/9]): docs are not UI */
+@source not "../docs";
+@source not "./site.css";
+@source not "./calc.css";
+@source not "./portfolio.css";
+/* the constructor draws only cz-* classes (frontend/calc.css): its SVG attribute names are not utilities */
+@source not "../static/js/calc.js";
+@source not "../static/js/calc-model.js";
+@source not "../static/js/lead.js";
+
+@plugin "./vendor/daisyui.mjs" {
+  themes: false;
+  logs: false;
+  /* only the components the templates use; anything else (chat, steps, carousel...) would be pulled in
+     by ordinary words such as "list" or "status" that Tailwind finds in the templates */
+  include: properties, rootcolor, rootscrollgutter, rootscrolllock, scrollbar, svg,
+    button, card, table, menu, drawer, modal, badge, alert, collapse, breadcrumbs,
+    checkbox, select, input, link, label, textarea, join, radius,
+    kbd, loading, toast, skeleton, tooltip;
+}
+
+/* Two themes: "ekopen" (light) and "ekopen-dark". The user's choice is CustomUser.theme (light / dark / system);
+   templates/base.html sets data-theme before the CSS paints. Neutral slate base + one accent (primary, same hue in
+   both). Status colours only on badges/alerts, and every status badge also carries a word, never colour alone.
+   Only DaisyUI tokens in templates (bg-base-100, text-base-content, border-base-300...): a test forbids fixed colours. */
+@plugin "./vendor/daisyui-theme.mjs" {
+  name: "ekopen";
+  default: true;
+  prefersdark: false;
+  color-scheme: light;
+  --color-base-100: oklch(100% 0 0);
+  --color-base-200: oklch(97.5% 0.004 260);
+  --color-base-300: oklch(91.5% 0.008 260);
+  --color-base-content: oklch(25% 0.025 262);
+  --color-primary: oklch(49% 0.17 259);
+  --color-primary-content: oklch(99% 0 0);
+  --color-secondary: oklch(44% 0.03 262);
+  --color-secondary-content: oklch(99% 0 0);
+  --color-accent: oklch(49% 0.17 259);
+  --color-accent-content: oklch(99% 0 0);
+  --color-neutral: oklch(28% 0.03 262);
+  --color-neutral-content: oklch(97% 0.005 260);
+  --color-info: oklch(52% 0.13 235);
+  --color-info-content: oklch(99% 0 0);
+  --color-success: oklch(50% 0.13 150);
+  --color-success-content: oklch(99% 0 0);
+  --color-warning: oklch(80% 0.15 80);
+  --color-warning-content: oklch(28% 0.06 70);
+  --color-error: oklch(52% 0.19 25);
+  --color-error-content: oklch(99% 0 0);
+  --radius-selector: 0.375rem;
+  --radius-field: 0.375rem;
+  --radius-box: 0.5rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+/* Dark: elevation by surface colour (page base-200 < panels base-100 < raised base-300 borders), borders lighter than
+   the background, text ~92% lightness. The accent keeps its hue but is lighter, with dark text on it (AA both ways). */
+@plugin "./vendor/daisyui-theme.mjs" {
+  name: "ekopen-dark";
+  default: false;
+  prefersdark: false;
+  color-scheme: dark;
+  --color-base-100: oklch(24% 0.014 262);
+  --color-base-200: oklch(19.5% 0.012 262);
+  --color-base-300: oklch(33% 0.017 262);
+  --color-base-content: oklch(92% 0.008 260);
+  --color-primary: oklch(70% 0.14 259);
+  --color-primary-content: oklch(18% 0.03 262);
+  --color-secondary: oklch(78% 0.02 262);
+  --color-secondary-content: oklch(20% 0.02 262);
+  --color-accent: oklch(70% 0.14 259);
+  --color-accent-content: oklch(18% 0.03 262);
+  --color-neutral: oklch(36% 0.02 262);
+  --color-neutral-content: oklch(94% 0.005 260);
+  --color-info: oklch(74% 0.11 235);
+  --color-info-content: oklch(18% 0.03 235);
+  --color-success: oklch(73% 0.14 150);
+  --color-success-content: oklch(18% 0.04 150);
+  --color-warning: oklch(80% 0.14 80);
+  --color-warning-content: oklch(22% 0.05 70);
+  --color-error: oklch(70% 0.17 25);
+  --color-error-content: oklch(18% 0.04 25);
+  --radius-selector: 0.375rem;
+  --radius-field: 0.375rem;
+  --radius-box: 0.5rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@theme {
+  /* "wide" = 1440 px and up (Full HD and big monitors). Below it are the HD laptops (1366x768, 1280x720): smaller
+     html font, sidebar as an icon rail, secondary table columns hidden (`hidden wide:table-cell`). */
+  --breakpoint-wide: 90rem;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, sans-serif;
+}
+
+@layer base {
+  html {
+    font-size: 15px;
+  }
+  svg.bi {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    fill: currentColor;
+    vertical-align: -0.125em;
+  }
+  /* keyboard users always see where they are (WCAG 2.4.7) */
+  :where(a, button, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+  /* money and quantities line up in columns */
+  input[type="number"] {
+    font-variant-numeric: tabular-nums;
+  }
+  /* HD laptops (1366x768, 1280x720): everything is rem-based (Tailwind + DaisyUI), so one number scales the whole UI.
+     1440 px and wider (Full HD) keeps 15px. Media queries measure rem from the browser default (16px), not from this. */
+  @media (max-width: 1439.98px) {
+    html {
+      font-size: 14px;
+    }
+  }
+  @media (max-width: 1279.98px) {
+    html {
+      font-size: 13px;
+    }
+  }
+  /* touch screens: tablets (below lg) 15px, phones (below sm) 16px, so 1rem = 16px and the 44 px targets are 2.75rem */
+  @media (width < 64rem) {
+    html {
+      font-size: 15px;
+    }
+  }
+  @media (width < 40rem) {
+    html {
+      font-size: 16px;
+    }
+  }
+}
+
+@layer components {
+  /* ---------- page skeleton ---------- */
+  /* below 1440 px (HD laptops, tablets, phones) the narrower side padding */
+  .page {
+    @apply mx-auto w-full max-w-screen-2xl flex-1 px-4 pt-4 pb-8 wide:px-6;
+  }
+  .page-head {
+    @apply mb-4 flex flex-wrap items-end justify-between gap-3;
+  }
+  .page-title {
+    @apply text-xl font-semibold tracking-tight;
+  }
+  .page-sub {
+    @apply text-sm text-base-content/72;
+  }
+  .page-actions {
+    @apply flex flex-wrap items-center gap-2;
+  }
+  .panel {
+    @apply rounded-box border border-base-300 bg-base-100;
+  }
+  .panel-head {
+    @apply flex flex-wrap items-center justify-between gap-2 border-b border-base-300 px-4 py-2.5;
+  }
+  .panel-title {
+    @apply text-sm font-semibold;
+  }
+  .panel-body {
+    @apply p-4;
+  }
+  .section-label {
+    @apply mb-2 text-xs font-semibold uppercase tracking-wide text-base-content/72;
+  }
+
+  /* ---------- forms ---------- */
+  .field {
+    @apply flex flex-col gap-1;
+  }
+  .field > .label {
+    @apply text-sm font-medium text-base-content/80;
+  }
+  .field-hint {
+    @apply text-xs text-base-content/72;
+  }
+  .field-error {
+    @apply text-xs text-error;
+  }
+  .form-grid {
+    @apply grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2 wide:grid-cols-3;
+  }
+  /* read-only value shown as text, not as a disabled input */
+  .readout {
+    @apply flex min-h-9 items-center rounded-field border border-base-300 bg-base-200/60 px-3 text-sm;
+  }
+
+  /* bar with the primary action, always visible at the bottom of long forms */
+  .action-bar {
+    @apply sticky bottom-0 z-20 -mx-4 mt-4 flex flex-wrap items-center justify-end gap-2 border-t border-base-300 bg-base-100/95 px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur wide:-mx-6 wide:px-6;
+  }
+
+  /* ---------- data tables ---------- */
+  .table-data thead th {
+    @apply sticky top-0 z-10 bg-base-200 text-xs font-semibold text-base-content/70;
+  }
+  .table-data tbody tr {
+    @apply border-base-300 hover:bg-base-200/70;
+  }
+  .table-data td,
+  .table-data th {
+    @apply h-8 py-1;
+  }
+  .table-data tfoot td {
+    @apply bg-base-200 font-semibold;
+  }
+  .num {
+    @apply text-right whitespace-nowrap tabular-nums;
+  }
+  .sort-link {
+    @apply inline-flex items-center gap-1 whitespace-nowrap hover:text-base-content focus-visible:underline;
+  }
+  .cell-muted {
+    @apply text-base-content/72;
+  }
+  .row-actions {
+    @apply flex justify-end gap-1 whitespace-nowrap;
+  }
+  .table-wrap {
+    @apply max-h-[calc(100vh-14rem)] overflow-auto rounded-box border border-base-300 bg-base-100;
+  }
+  .empty-state {
+    @apply flex flex-col items-center gap-2 py-10 text-center text-sm text-base-content/72;
+  }
+  .empty-state .bi {
+    @apply text-3xl text-base-content/30;
+  }
+
+  /* ---------- phone cards (below md): the rows of a list as cards, the table stays for md+ ----------
+     <div class="m-list"><article class="m-card"><a class="m-card-main" href=…> head / row / meta </a>
+     <div class="m-card-actions">buttons</div></article></div>; the table wrapper gets max-md:hidden */
+  .m-list {
+    @apply flex flex-col gap-2 md:hidden;
+  }
+  .m-card {
+    @apply rounded-box border border-base-300 bg-base-100;
+  }
+  .m-card-main {
+    @apply flex flex-col gap-1 p-3;
+  }
+  .m-card-row {
+    @apply flex items-center justify-between gap-2;
+  }
+  .m-card-title {
+    @apply min-w-0 truncate font-semibold;
+  }
+  .m-card-value {
+    @apply ml-auto text-lg font-semibold whitespace-nowrap tabular-nums;
+  }
+  .m-card-meta {
+    @apply flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm text-base-content/72;
+  }
+  .m-card-actions {
+    @apply flex flex-wrap items-center gap-2 border-t border-base-300 px-3 py-2;
+  }
+  .m-sort {
+    @apply mb-2 w-full;
+  }
+  /* filters: inline in the toolbar on md+ (display: contents), a bottom sheet on phones ([data-sheet-open] opens it) */
+  .filter-sheet {
+    @apply md:contents max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-[60] max-md:hidden max-md:max-h-[85dvh] max-md:flex-col max-md:gap-3 max-md:overflow-y-auto max-md:rounded-t-box max-md:bg-base-100 max-md:p-4 max-md:pb-[calc(1rem+env(safe-area-inset-bottom))] max-md:shadow-[0_0_0_100vmax_oklch(0%_0_0/0.4)];
+  }
+  .filter-sheet.is-open {
+    @apply max-md:flex;
+  }
+
+  /* ---------- KPI tiles ---------- */
+  .kpi {
+    @apply flex flex-col gap-1 rounded-box border border-base-300 bg-base-100 p-4 transition-colors;
+  }
+  a.kpi:hover {
+    @apply border-primary/50;
+  }
+  .kpi-label {
+    @apply flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-base-content/72;
+  }
+  .kpi-value {
+    @apply text-2xl font-semibold tabular-nums;
+  }
+  .kpi-hint {
+    @apply text-xs text-base-content/72;
+  }
+  .money-suffix {
+    @apply ml-1 text-xs font-normal text-base-content/72;
+  }
+
+  /* ---------- toolbar / filters ---------- */
+  .toolbar {
+    @apply mb-3 flex flex-wrap items-end gap-2;
+  }
+  /* Django filter widgets render full-size inputs; in a toolbar they match the small buttons */
+  .toolbar :is(.input, .select) {
+    @apply h-8 min-h-8 text-sm;
+  }
+
+  /* ---------- sidebar ---------- */
+  .sidebar .menu {
+    @apply w-full px-2 py-0 text-sm;
+  }
+  .sidebar .menu :is(a, summary) {
+    @apply gap-2.5 py-1.5 whitespace-normal;
+  }
+  .sidebar .menu-title {
+    @apply px-3 pt-4 pb-1 text-[0.7rem] font-semibold uppercase tracking-wider text-base-content/72;
+  }
+  .sidebar .menu .bi {
+    @apply w-4 shrink-0 text-center text-base-content/72;
+  }
+
+  .nav-plus {
+    @apply ml-auto rounded px-1 text-base-content/72 hover:bg-base-300 hover:text-base-content;
+  }
+
+  /* ---------- tabs: the one style the UI uses ("tabs tabs-box tabs-sm" with button.tab / .tab-active), the same
+     look as DaisyUI's, without its 13 KB of other tab styles (lift, border, top, bottom, radio tabs) ---------- */
+  .tabs {
+    @apply flex flex-wrap;
+  }
+  .tabs-box {
+    @apply bg-base-200 p-1;
+    border-radius: calc(min(1rem, var(--radius-field)) + 0.25rem);
+  }
+  .tab {
+    @apply relative inline-flex h-8 cursor-pointer flex-wrap items-center justify-center border-0 px-2 text-center select-none;
+    border-radius: var(--radius-field);
+    font-size: 0.875rem;
+  }
+  .tabs-box > .tab-active {
+    @apply bg-base-100;
+  }
+  .tab-disabled {
+    @apply pointer-events-none opacity-40;
+  }
+
+  /* ---------- small pop-up menu: <details class="pop"><summary>…</summary><ul class="pop-panel menu">… ---------- */
+  .pop {
+    @apply relative;
+  }
+  .pop > summary {
+    @apply list-none;
+  }
+  details > summary.list-none::-webkit-details-marker,
+  .pop > summary::-webkit-details-marker {
+    display: none;
+  }
+  .pop-panel {
+    @apply absolute top-full right-0 z-50 mt-1 rounded-box border border-base-300 bg-base-100 p-2 shadow-lg;
+  }
+
+  /* ---------- command palette ---------- */
+  .cmd-item {
+    @apply flex w-full cursor-pointer items-center gap-3 rounded-field px-3 py-2 text-left text-sm;
+  }
+  .cmd-item[aria-selected="true"] {
+    @apply bg-primary text-primary-content;
+  }
+  .cmd-item[aria-selected="true"] .cmd-meta {
+    @apply text-primary-content/90;
+  }
+  .cmd-meta {
+    @apply ml-auto text-xs text-base-content/72;
+  }
+
+  /* ---------- sale / document line items ---------- */
+  .line-table td {
+    @apply align-middle;
+  }
+  .combo {
+    @apply relative;
+  }
+  .combo-list {
+    @apply absolute top-full right-0 left-0 z-40 mt-1 max-h-72 overflow-auto rounded-box border border-base-300 bg-base-100 p-1 shadow-lg;
+  }
+  .combo-option {
+    @apply flex w-full cursor-pointer items-center gap-3 rounded-field px-3 py-1.5 text-left text-sm;
+  }
+  .combo-option[aria-selected="true"] {
+    @apply bg-primary text-primary-content;
+  }
+  .combo-option[aria-selected="true"] .cmd-meta {
+    @apply text-primary-content/90;
+  }
+  .combo-option[aria-disabled="true"] {
+    @apply cursor-not-allowed opacity-45;
+  }
+  /* quantity with - / + buttons on phones; on md+ the wrapper disappears (display: contents) and the input is as before */
+  .qty-step {
+    @apply flex gap-1 md:contents;
+  }
+  .summary-row {
+    @apply flex items-baseline justify-between gap-4 py-1 text-sm;
+  }
+  .summary-row .num {
+    @apply font-medium;
+  }
+  /* sale form, below 1440 px: total + "Sotuvni yakunlash" pinned to the bottom of the (scrolling) side panel */
+  .sale-foot {
+    @apply sticky bottom-0 -mx-4 -mb-4 flex flex-col gap-2 bg-base-100 px-4 pb-4;
+  }
+  .sale-foot-total {
+    @apply flex items-baseline justify-between gap-4 border-t border-base-300 pt-3 text-lg font-semibold wide:hidden;
+  }
+  .summary-total {
+    @apply flex items-baseline justify-between gap-4 border-t border-base-300 pt-2 text-lg font-semibold;
+  }
+}
+
+/* soft badges in the light theme: darker text so the word passes WCAG AA on the pale background (unlayered: beats
+   DaisyUI). In the dark theme the status colours themselves are light enough on the dark tint. */
+[data-theme="ekopen"] .badge-soft.badge-warning {
+  color: oklch(45% 0.11 65);
+}
+[data-theme="ekopen"] .badge-soft.badge-success {
+  color: oklch(42% 0.11 150);
+}
+[data-theme="ekopen"] .badge-soft.badge-error {
+  color: oklch(46% 0.17 25);
+}
+
+/* chart colours: read by Ekopen.chartTheme() (static/js/app.js), so Chart.js follows the theme */
+[data-theme="ekopen"] {
+  --chart-sales: var(--color-primary);
+  --chart-payments: oklch(50% 0.13 150);
+  --chart-cost: oklch(55% 0.14 60);
+  --chart-grid: color-mix(in oklab, var(--color-base-content) 10%, transparent);
+  --chart-text: color-mix(in oklab, var(--color-base-content) 70%, transparent);
+}
+[data-theme="ekopen-dark"] {
+  --chart-sales: var(--color-primary);
+  --chart-payments: oklch(74% 0.15 150);
+  --chart-cost: oklch(78% 0.13 70);
+  --chart-grid: color-mix(in oklab, var(--color-base-content) 14%, transparent);
+  --chart-text: color-mix(in oklab, var(--color-base-content) 72%, transparent);
+}
+
+/* dark: the raised layers (dropdowns, dialogs, toasts) are a step lighter than the panel under them, no heavy shadow */
+[data-theme="ekopen-dark"] :is(.combo-list, .modal-box) {
+  background-color: color-mix(in oklab, var(--color-base-100) 88%, var(--color-base-content));
+  box-shadow: none;
+}
+[data-theme="ekopen-dark"] .modal-box {
+  border: 1px solid var(--color-base-300);
+}
+
+/* theme toggle: the icon of the theme you switch TO, chosen by CSS (no flash before app.js runs) */
+.theme-toggle .bi-sun,
+[data-theme="ekopen-dark"] .theme-toggle .bi-moon-stars {
+  display: none;
+}
+[data-theme="ekopen-dark"] .theme-toggle .bi-sun {
+  display: inline-block;
+}
+
+/* WCAG AA in both themes: every "muted" text level used in the templates is one level (72% of the text colour),
+   which passes 4.5:1 on base-100 and base-200 in the light and the dark theme (tools/ui_check.py --contrast).
+   Hierarchy comes from size and weight, not from fading the text further. */
+.text-base-content\/45,
+.text-base-content\/50,
+.text-base-content\/55,
+.text-base-content\/60,
+.text-base-content\/65 {
+  color: color-mix(in oklab, var(--color-base-content) 72%, transparent);
+}
+/* DaisyUI gives .menu-title and .label their own faded colour: unlayered, so these win */
+.sidebar .menu .menu-title {
+  color: color-mix(in oklab, var(--color-base-content) 72%, transparent);
+}
+.label {
+  color: color-mix(in oklab, var(--color-base-content) 80%, transparent);
+}
+/* totals rows are read, not decoration: full text colour (DaisyUI fades tfoot) */
+.table tfoot {
+  color: var(--color-base-content);
+}
+.tabs .tab:not(.tab-active) {
+  color: color-mix(in oklab, var(--color-base-content) 78%, transparent);
+}
+
+/* keyboard hints: DaisyUI's 3D bottom border and a line box taller than the key pushed the letters to the top.
+   Equal borders, a 1-line box, and the key labels (capitals: F2, Ctrl K, Esc) centred on their cap height: the room
+   below the baseline is balanced by padding on top (measured in tools/, 3x screenshots). */
+.kbd {
+  line-height: 1;
+  border-bottom-width: var(--border);
+  padding-top: 0.4em;
+  padding-bottom: 0;
+}
+
+/* login: the hexagon picture on the light theme; on the dark theme the same picture, inverted and faint */
+.login-bg {
+  background-color: var(--color-base-200);
+  background-image: url("../images/bg-login.jpg");
+  background-size: cover;
+  background-position: center;
+}
+[data-theme="ekopen-dark"] .login-bg {
+  background-image: none;
+  position: relative;
+  isolation: isolate;
+}
+[data-theme="ekopen-dark"] .login-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("../images/bg-login.jpg") center / cover;
+  filter: invert(1);
+  opacity: 0.07;
+}
+
+/* toasts start below the top bar, never over the primary "Yangi sotuv" button */
+#toast-root.toast-top {
+  top: 3.25rem;
+}
+
+/* unlayered: must beat DaisyUI's own .menu-active (neutral background) */
+.sidebar .menu .menu-active,
+.sidebar .menu .menu-active:hover {
+  background-color: color-mix(in oklab, var(--color-primary) 10%, transparent);
+  color: var(--color-primary);
+  font-weight: 600;
+}
+.sidebar .menu .menu-active .bi {
+  color: var(--color-primary);
+}
+
+/* ---------- icon rail: sidebar collapsed to icons on large screens ---------- */
+@media (min-width: 1024px) {
+  html[data-rail="1"] .sidebar {
+    width: 3.75rem;
+  }
+  html[data-rail="1"] .sidebar .rail-hide,
+  html[data-rail="1"] .sidebar .menu-title,
+  html[data-rail="1"] .sidebar .nav-plus,
+  html[data-rail="1"] .sidebar details > ul {
+    display: none;
+  }
+  html[data-rail="1"] .sidebar .menu :is(a, summary) {
+    justify-content: center;
+    padding-inline: 0;
+  }
+  html[data-rail="1"] .sidebar details > summary::after {
+    display: none;
+  }
+  html[data-rail="1"] .sidebar .menu .bi {
+    font-size: 1.05rem;
+  }
+  html[data-rail="1"] .sidebar .rail-sep {
+    display: block;
+  }
+}
+.sidebar .rail-sep {
+  display: none;
+}
+
+/* unlayered: these must beat DaisyUI's own display / width of .select, .btn, .input (same components layer) */
+@media (width >= 48rem) {
+  .m-sort,
+  .qty-step > .btn {
+    display: none;
+  }
+}
+@media (width < 48rem) {
+  .filter-sheet > * {
+    width: 100%;
+  }
+}
+
+/* ---------- document line tables below md: every row is a stacked card ----------
+   <table class="… lines-stack">, cells by role: lc-prod, lc-qty, lc-price, lc-stock, lc-sum, lc-del (data-label = the
+   caption shown above the value). Same inputs, same order in the DOM: only the layout changes. */
+@media (width < 48rem) {
+  .lines-stack thead {
+    display: none;
+  }
+  .lines-stack,
+  .lines-stack :is(tbody, tfoot) {
+    display: block;
+  }
+  .lines-stack tr:is(.line, .rline, .item-line) {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-areas: "prod prod" "qty price" "stock stock" "sum del";
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--color-base-300);
+  }
+  .lines-stack tr > td {
+    display: block;
+    height: auto;
+    padding: 0;
+    border: 0;
+    text-align: left;
+  }
+  .lines-stack .line-no {
+    display: none;
+  }
+  .lines-stack tfoot tr {
+    display: flex;
+    justify-content: space-between;
+  }
+  .lines-stack tfoot td {
+    display: block;
+    flex: 1 1 auto;
+    padding: 0.75rem 1rem;
+  }
+  .lines-stack .lc-prod {
+    grid-area: prod;
+    font-weight: 500;
+  }
+  .lines-stack .lc-qty {
+    grid-area: qty;
+  }
+  .lines-stack .lc-price {
+    grid-area: price;
+  }
+  .lines-stack .lc-stock {
+    grid-area: stock;
+    font-size: 0.75rem;
+  }
+  .lines-stack .lc-sum {
+    grid-area: sum;
+  }
+  .lines-stack .lc-del {
+    grid-area: del;
+    justify-self: end;
+  }
+  .lines-stack td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: color-mix(in oklab, var(--color-base-content) 72%, transparent);
+  }
+  .lines-stack :is(.lc-stock, .lc-sum)[data-label]::before {
+    display: inline;
+    margin-right: 0.25rem;
+  }
+  .lines-stack .lc-qty input {
+    text-align: center;
+  }
+
+  /* report tables scroll sideways inside their panel; the first column stays in place */
+  .sticky-first :is(th, td):first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background-color: var(--color-base-100);
+  }
+  .sticky-first :is(thead th, tfoot td):first-child {
+    z-index: 11;
+    background-color: var(--color-base-200);
+  }
+  .kpi {
+    min-width: 0;
+    padding: 0.75rem;
+  }
+  .kpi-value {
+    font-size: 1.25rem;
+  }
+
+  /* the side panel of a document form: a bar fixed to the bottom (total, debt, the primary button); tapping the
+     total opens the whole panel as a bottom sheet. One copy of every field: CSS only hides it while closed. */
+  .doc-sheet {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 40;
+    max-height: 85dvh;
+    overflow-y: auto;
+    border-width: 1px 0 0;
+    border-radius: var(--radius-box) var(--radius-box) 0 0;
+    box-shadow: 0 -4px 16px oklch(0% 0 0 / 0.12);
+  }
+  .doc-sheet.is-open {
+    box-shadow: 0 0 0 100vmax oklch(0% 0 0 / 0.4);
+  }
+  .doc-sheet:not(.is-open) :is(.panel-body > :not(.sheet-foot), .sheet-only) {
+    display: none;
+  }
+  .doc-sheet > .panel-body {
+    padding-block: 0.5rem 0;
+  }
+  .sheet-foot {
+    position: sticky;
+    bottom: 0;
+    margin-bottom: 0;
+    padding-top: 0.5rem;
+    background-color: var(--color-base-100);
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    padding-bottom: calc(0.5rem + env(safe-area-inset-bottom));
+  }
+  .sheet-foot > .btn-primary {
+    width: auto;
+    flex: none;
+    white-space: nowrap;
+  }
+  .has-doc-sheet {
+    padding-bottom: 10rem;
+  }
+  /* the closed bar: "Haridor va to'lov" (+ who is chosen) on its own row above "Jami · Qarz" and the button */
+  .sheet-open-row {
+    flex: 1 0 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding-inline: 0.75rem;
+    border: 1px solid var(--color-base-300);
+    border-radius: var(--radius-field);
+    background-color: var(--color-base-200);
+    font-size: 0.875rem;
+    text-align: left;
+  }
+  .sheet-open-row > :first-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .sheet-head {
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: -0.5rem;
+    z-index: 2;
+    margin: -0.5rem -1rem 0;
+    padding: 0.25rem 0.5rem 0.25rem 1rem;
+    border-bottom: 1px solid var(--color-base-300);
+    background-color: var(--color-base-100);
+    font-weight: 600;
+  }
+}
+.sheet-toggle,
+.sheet-open-row,
+.sheet-head {
+  display: none;
+}
+@media (width < 48rem) {
+  .sheet-open-row,
+  .sheet-head {
+    display: flex;
+  }
+  .doc-sheet.is-open .sheet-open-row {
+    display: none;
+  }
+  .sheet-toggle {
+    display: flex;
+    min-width: 0;
+    flex: 1 1 0%;
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: 2.75rem;
+    text-align: left;
+    font-size: 0.875rem;
+    line-height: 1.25;
+  }
+  .sheet-toggle > span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+/* ---------- touch screens (html[data-touch], set in base.html when the device has no hover): no tooltips, so the
+   reason of the Telegram button is written under it ---------- */
+[data-touch] .js-tg-tip {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+[data-touch] .js-tg-tip::after,
+[data-touch] .js-tg-tip:is(:not([data-hint]), [data-hint=""])::before {
+  display: none;
+}
+[data-touch] .js-tg-tip[data-hint]::before {
+  content: attr(data-hint);
+  position: static;
+  width: auto;
+  max-width: none;
+  padding: 0;
+  opacity: 1;
+  transform: none;
+  background: none;
+  color: color-mix(in oklab, var(--color-base-content) 72%, transparent);
+  font-size: 0.75rem;
+  text-align: left;
+  order: 1;
+}
+
+/* ---------- phones (below sm, 640 px) ----------
+   Unlayered, so they beat DaisyUI's sizes (btn-xs, input-sm...) only here; tablets and desktops are untouched.
+   Every tap target is at least 44x44 (WCAG 2.5.5) and every input has a 16 px font (iOS zooms into smaller ones). */
+@media (width < 40rem) {
+  .btn {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+  }
+  .menu :is(a, summary, button),
+  .tab {
+    min-height: 2.75rem;
+  }
+  .menu :is(a, summary, button) {
+    align-items: center;
+  }
+  :is(.input, .select) {
+    min-height: 2.75rem;
+  }
+  :is(.input, .select, .textarea),
+  :is(.input, .select, .textarea) :is(input, select),
+  input:not([type="checkbox"], [type="radio"], [type="hidden"]),
+  select,
+  textarea {
+    font-size: 1rem;
+  }
+  button.link,
+  .page-actions a.link,
+  .tap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+  }
+  /* type-ahead lists: full width under the field, half the screen high, name and details on two lines */
+  .combo-list {
+    max-height: 50vh;
+  }
+  .combo-option {
+    min-height: 2.75rem;
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  .combo-option .cmd-meta {
+    width: 100%;
+    margin-left: 0;
+  }
+  /* no keyboard on a phone: no "/" or "Esc" key hints inside fields */
+  .input .kbd {
+    display: none;
+  }
+  /* the top bar names the page and the drawer navigates: no breadcrumb row of tiny links */
+  .breadcrumbs {
+    display: none;
+  }
+  /* toasts: full width under the top bar, 16 px from the edges, never over the bottom action bars */
+  #toast-root.toast {
+    inset-inline: 1rem;
+    top: 4rem;
+    bottom: auto;
+    width: auto;
+    max-width: none;
+    margin: 0;
+    translate: none;
+    transform: none;
+  }
+  #toast-root.toast > * {
+    width: 100%;
+  }
+}
+
+@media print {
+  /* paper is always light, whatever the screen theme */
+  :root {
+    color-scheme: light;
+  }
+  html[data-theme="ekopen-dark"] {
+    --color-base-100: oklch(100% 0 0);
+    --color-base-200: oklch(100% 0 0);
+    --color-base-300: oklch(88% 0.008 260);
+    --color-base-content: oklch(20% 0.02 262);
+    --color-primary: oklch(45% 0.17 259);
+  }
+  .sidebar,
+  .topbar,
+  .action-bar,
+  .no-print {
+    display: none !important;
+  }
+}
+
+/* the constructor of the "Kalkulyator" pages (frontend/calc.css): its colours from the DaisyUI theme, so both themes work.
+   Mixed in oklab: in oklch the achromatic base colour's hue 0 pulled the glass blue round to pink. */
+@layer components {
+  .cz { --cz-ink: var(--color-base-content); --cz-muted: color-mix(in oklab, var(--color-base-content) 68%, transparent);
+    --cz-line: var(--color-base-300); --cz-card: var(--color-base-100); --cz-profile: var(--color-base-100);
+    --cz-accent: var(--color-primary); --cz-accent-soft: color-mix(in oklab, var(--color-primary) 14%, var(--color-base-100));
+    --cz-on-accent: var(--color-primary-content); --cz-glass: color-mix(in oklab, oklch(72% 0.11 228) 24%, var(--color-base-100));
+    --cz-panel: color-mix(in oklab, var(--color-base-content) 16%, var(--color-base-100)); --cz-error: var(--color-error); }
+}

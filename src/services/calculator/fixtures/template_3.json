@@ -1,0 +1,37 @@
+{
+ "name": "Default model: Deraza 3 tabaqali",
+ "construction": {
+  "v": 1,
+  "kind": "window",
+  "width": 2000,
+  "height": 1400,
+  "qty": 1,
+  "root": {
+   "t": "split",
+   "dir": "v",
+   "sizes": [
+    650,
+    700,
+    650
+   ],
+   "items": [
+    {
+     "t": "leaf",
+     "open": "tilt_turn_left",
+     "fill": "glass"
+    },
+    {
+     "t": "leaf",
+     "open": "fixed",
+     "fill": "glass"
+    },
+    {
+     "t": "leaf",
+     "open": "tilt_turn_right",
+     "fill": "glass"
+    }
+   ]
+  }
+ },
+ "error": null
+}

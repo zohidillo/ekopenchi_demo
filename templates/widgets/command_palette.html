@@ -1,0 +1,51 @@
+{% load i18n %}
+<dialog id="cmd-palette" class="modal modal-top" aria-label="{% trans "Tezkor qidiruv" %}">
+    <div class="modal-box mx-auto mt-4 w-[calc(100%-2rem)] max-w-xl rounded-box p-0 sm:mt-16 sm:w-11/12">
+        <label class="input input-lg w-full rounded-b-none border-0 border-b border-base-300 shadow-none focus-within:outline-none">
+            <i class="bi bi-search text-base-content/50"></i>
+            <input type="text" data-cmd-input class="grow" placeholder="{% trans "Bo'lim, amal yoki haridor ismi…" %}" autocomplete="off"
+                   role="combobox" aria-controls="cmd-list" aria-expanded="true">
+            <kbd class="kbd kbd-xs hidden sm:inline-flex">Esc</kbd>
+        </label>
+        <ul id="cmd-list" data-cmd-list role="listbox" class="max-h-[60vh] overflow-y-auto p-2"></ul>
+        <div class="hidden flex-wrap gap-x-4 gap-y-1 border-t border-base-300 px-4 py-2 text-xs text-base-content/55 sm:flex">
+            <span><kbd class="kbd kbd-xs">↑</kbd> <kbd class="kbd kbd-xs">↓</kbd> {% trans "tanlash" %}</span>
+            <span><kbd class="kbd kbd-xs">Enter</kbd> {% trans "ochish" %}</span>
+            <span><kbd class="kbd kbd-xs">F2</kbd> {% trans "sotuv" %}</span>
+            <span><kbd class="kbd kbd-xs">F4</kbd> {% trans "sotib olish" %}</span>
+            <span><kbd class="kbd kbd-xs">F8</kbd> {% trans "to'lov" %}</span>
+            <span><kbd class="kbd kbd-xs">/</kbd> {% trans "ro'yxatda qidirish" %}</span>
+        </div>
+        <template data-cmd-source>
+            <a href="/document/sales/create" data-icon="bi-cart-plus" data-meta="F2" data-keywords="sotish sotuv savdo yangi buyurtma order">{% trans "Yangi sotuv" %}</a>
+            <a href="/document/purchase/create" data-icon="bi-bag-plus" data-meta="F4" data-keywords="xarid kirim yangi partiya purchase">{% trans "Yangi sotib olish" %}</a>
+            <a href="/payments/customer/create" data-icon="bi-cash-coin" data-meta="F8" data-keywords="tolov to'lov pul qabul qarz uzish">{% trans "To'lov qabul qilish" %}</a>
+            <a href="/customers/create" data-icon="bi-person-plus" data-keywords="haridor mijoz klient yangi qoshish">{% trans "Yangi haridor" %}</a>
+            <a href="/payments/manual-debt/create" data-icon="bi-journal-plus" data-keywords="qolda qarz eski qarz yangi">{% trans "Qo'lda qarz qo'shish" %}</a>
+            <a href="/document/sales-return/create" data-icon="bi-arrow-counterclockwise" data-keywords="qaytarish sotuv vozvrat">{% trans "Sotuvni qaytarish (yangi)" %}</a>
+            <a href="/document/purchase-return/create" data-icon="bi-box-arrow-left" data-keywords="xarid qaytarish vozvrat">{% trans "Xaridni qaytarish (yangi)" %}</a>
+            <a href="/payments/organization/create" data-icon="bi-bank" data-keywords="tashkilot tolov to'lov yetkazib beruvchi">{% trans "Tashkilotga to'lov" %}</a>
+            <a href="/product/create" data-icon="bi-box" data-keywords="mahsulot tovar yangi">{% trans "Yangi mahsulot" %}</a>
+            <a href="/home" data-icon="bi-house" data-keywords="bosh sahifa dashboard statistika">{% trans "Bosh sahifa" %}</a>
+            <a href="/document/sales/list" data-icon="bi-receipt" data-keywords="sotuvlar savdo royxat buyurtmalar yuk xati">{% trans "Sotuvlar" %}</a>
+            <a href="/document/sales-return/list" data-icon="bi-arrow-counterclockwise" data-keywords="qaytarish sotuv royxat">{% trans "Sotuvni qaytarishlar" %}</a>
+            <a href="/customers/list" data-icon="bi-people" data-keywords="haridorlar mijozlar qarzdorlar royxat">{% trans "Haridorlar" %}</a>
+            <a href="/document/warehouse/list" data-icon="bi-boxes" data-keywords="ombor omborxona qoldiq zahira narx">{% trans "Omborxona" %}</a>
+            <a href="/document/purchase/list" data-icon="bi-bag" data-keywords="sotib olishlar xaridlar royxat">{% trans "Sotib olishlar" %}</a>
+            <a href="/document/purchase-return/list" data-icon="bi-box-arrow-left" data-keywords="xarid qaytarish royxat">{% trans "Xaridni qaytarishlar" %}</a>
+            <a href="/payments/customer/list" data-icon="bi-cash-stack" data-keywords="haridor tolovlar to'lovlar royxat">{% trans "Haridor to'lovlari" %}</a>
+            <a href="/payments/manual-debt/list" data-icon="bi-journal-text" data-keywords="qolda qarz royxat eski">{% trans "Qo'lda qarzlar" %}</a>
+            <a href="/payments/organization/list" data-icon="bi-bank" data-keywords="tashkilot tolovlari royxat">{% trans "Tashkilot to'lovlari" %}</a>
+            <a href="/reports/sales" data-icon="bi-graph-up-arrow" data-keywords="hisobot savdo statistika oylik">{% trans "Savdo hisoboti" %}</a>
+            <a href="/reports/customer" data-icon="bi-bar-chart-line" data-keywords="hisobot haridor top">{% trans "Haridor hisoboti" %}</a>
+            <a href="/product/list" data-icon="bi-box" data-keywords="mahsulotlar tovarlar royxat malumotnoma">{% trans "Mahsulotlar" %}</a>
+            <a href="/product/category/list" data-icon="bi-tag" data-keywords="kategoriya turkum">{% trans "Kategoriyalar" %}</a>
+            <a href="/product/measurement/list" data-icon="bi-rulers" data-keywords="olchov birlik kg dona metr">{% trans "O'lchov birliklari" %}</a>
+            {% if request.user.is_superuser and not erp_demo %}
+                <a href="/settings/telegram" data-icon="bi-gear" data-keywords="sozlamalar telegram bot token">{% trans "Sozlamalar (Telegram)" %}</a>
+            {% endif %}
+        </template>
+    </div>
+    <form novalidate method="dialog" class="modal-backdrop"><button>{% trans "yopish" %}</button></form>
+</dialog>
+

@@ -1,0 +1,26 @@
+{% extends "public/base.html" %}
+{% load site_tags %}
+
+{% block title %}Arizangiz qabul qilindi | {{ site.company_name }}{% endblock %}
+
+{% block content %}
+    <div class="mesh">
+        <section class="wrap section" aria-labelledby="thanks-title">
+            <div class="panel note-card">
+                <svg class="note-art" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><rect class="w-frame" x="18" y="12" width="84" height="96" rx="6"/><path class="w-frame" d="M60 14v92"/><rect class="w-glass" x="25" y="19" width="30" height="82" rx="2"/><path class="w-glass" d="M66 26l30-8v84l-30-8z"/><path class="w-sym" d="M96 22 66 60l30 38"/><path class="w-accent" d="M86 26h8v8z"/></svg>
+                <h1 id="thanks-title" class="h-section">Rahmat!</h1>
+                <p class="mt-3 text-lg">{{ site.lead_success_text }}</p>
+                {% if site.phones %}
+                    <p class="mt-6 text-muted">Shoshilinch bo'lsa, o'zingiz qo'ng'iroq qiling:</p>
+                    <ul class="mt-2 flex flex-wrap justify-center gap-x-6 gap-y-1 text-lg">
+                        {% for phone in site.phones %}<li><a class="link num inline-flex min-h-11 items-center font-semibold" href="tel:{{ phone }}">{{ phone|uz_phone }}</a></li>{% endfor %}
+                    </ul>
+                {% endif %}
+                <div class="mt-8 flex flex-wrap justify-center gap-3">
+                    <a href="/" class="btn btn-flame">Bosh sahifaga</a>
+                    <a href="/ishlar/" class="btn btn-indigo">Bajarilgan ishlar</a>
+                </div>
+            </div>
+        </section>
+    </div>
+{% endblock %}

@@ -1,0 +1,143 @@
+{% extends "home.html" %}
+{% load i18n %}
+
+{% load static %}
+{% load humanize %}
+
+{% block title %}{% trans "Sotib olishlar" %}{% endblock %}
+
+{% block main %}
+    <main class="page">
+        <div class="page-head">
+            <div>
+                <h1 class="page-title">{% trans "Sotib olishlar" %}</h1>
+                <p class="page-sub">{% trans "Jami" %} {{ page_obj.paginator.count|default:0 }} {% trans "ta hujjat" %}</p>
+            </div>
+            <div class="page-actions">
+                <a href="/document/purchase-return/list" class="btn btn-sm btn-ghost"><i class="bi bi-box-arrow-left"></i> {% trans "Qaytarishlar" %}</a>
+                <a href="/document/purchase/create" class="btn btn-sm btn-primary"><i class="bi bi-bag-plus"></i> {% trans "Yangi sotib olish" %}</a>
+            </div>
+        </div>
+
+        {% with st=request.GET.status %}
+        <form novalidate method="get" class="toolbar" role="search">
+            <label class="input input-sm w-full sm:w-72 max-md:w-auto max-md:min-w-48 max-md:flex-1">
+                <i class="bi bi-search text-base-content/50"></i>
+                <input type="search" name="search" data-search class="grow" placeholder="{% trans "Yetkazib beruvchi" %}"
+                       value="{{ request.GET.search|default:'' }}" aria-label="{% trans "Yetkazib beruvchi bo'yicha qidirish" %}">
+                <kbd class="kbd kbd-xs">/</kbd>
+            </label>
+            <button type="button" class="btn md:hidden" data-sheet-open="purchase-filters" aria-expanded="false">
+                <i class="bi bi-funnel"></i> {% trans "Filtr" %} <span class="badge badge-sm badge-primary hidden" data-filter-count="purchase-filters"></span>
+            </button>
+            <div class="filter-sheet" id="purchase-filters" data-sheet tabindex="-1">
+            <div class="flex items-center justify-between md:hidden"><h2 class="font-semibold">{% trans "Filtr" %}</h2><button type="button" class="btn btn-ghost btn-square" data-sheet-close aria-label="{% trans "Yopish" %}"><i class="bi bi-x-lg"></i></button></div>
+            <select name="status" class="select select-sm w-40" aria-label="{% trans "Holati" %}" onchange="this.form.requestSubmit()">
+                <option value="">{% trans "Barcha holatlar" %}</option>
+                <option value="pending" {% if st == "pending" %}selected{% endif %}>{% trans "Kutilmoqda" %}</option>
+                <option value="completed" {% if st == "completed" %}selected{% endif %}>{% trans "Sotib olindi" %}</option>
+            </select>
+            <label class="input input-sm w-40" title="{{ filter.form.added_at__gte.label }}">
+                <span class="text-xs text-base-content/55">{% trans "dan" %}</span>
+                <input type="date" name="added_at__gte" value="{{ request.GET.added_at__gte|default:'' }}" aria-label="{{ filter.form.added_at__gte.label }}">
+            </label>
+            <label class="input input-sm w-40" title="{{ filter.form.added_at__lte.label }}">
+                <span class="text-xs text-base-content/55">{% trans "gacha" %}</span>
+                <input type="date" name="added_at__lte" value="{{ request.GET.added_at__lte|default:'' }}" aria-label="{{ filter.form.added_at__lte.label }}">
+            </label>
+            <button type="submit" class="btn btn-sm"><i class="bi bi-funnel"></i> {% trans "Filtrlash" %}</button>
+            {% if request.GET %}
+                <a href="/document/purchase/list" class="btn btn-sm btn-ghost"><i class="bi bi-x-lg"></i> {% trans "Tozalash" %}</a>
+            {% endif %}
+            </div>
+        </form>
+        {% endwith %}
+
+        <select class="select m-sort" data-sort-select aria-label="{% trans "Saralash" %}">
+            <option value="{% querystring o='-added_at' page=None %}" {% if sort_key == 'added_at' and sort_desc %}selected{% endif %}>{% trans "Saralash: sana (yangilari avval)" %}</option>
+            <option value="{% querystring o='added_at' page=None %}" {% if sort_key == 'added_at' and not sort_desc %}selected{% endif %}>{% trans "Saralash: sana (eskilari avval)" %}</option>
+            <option value="{% querystring o='-id' page=None %}" {% if sort_key == 'id' and sort_desc %}selected{% endif %}>{% trans "Saralash: raqam (oxirgisi avval)" %}</option>
+            <option value="{% querystring o='supplier' page=None %}" {% if sort_key == 'supplier' and not sort_desc %}selected{% endif %}>{% trans "Saralash: yetkazib beruvchi (A–Z)" %}</option>
+            <option value="{% querystring o='-total_purchase_sum' page=None %}" {% if sort_key == 'total_purchase_sum' and sort_desc %}selected{% endif %}>{% trans "Saralash: summa (kattasi avval)" %}</option>
+            <option value="{% querystring o='-debt' page=None %}" {% if sort_key == 'debt' and sort_desc %}selected{% endif %}>{% trans "Saralash: qarz (kattasi avval)" %}</option>
+        </select>
+
+        <div class="m-list">
+            {% for object in object_list %}
+                <a class="m-card m-card-main" href="/document/purchase/update/{{ object.id }}">
+                    <span class="m-card-row">
+                        <span class="m-card-title">#{{ object.id }} · {{ object.supplier|default:"—" }}</span>
+                        {% include "widgets/doc_status_badge.html" with doc=object %}
+                    </span>
+                    <span class="m-card-row">
+                        <span class="m-card-meta">{{ object.added_at|date:"d.m.Y H:i" }}</span>
+                        <span class="m-card-value">{{ object.total_purchase_sum|floatformat:"2g" }}</span>
+                    </span>
+                    {% if object.remaining_balance > 0 %}<span class="m-card-meta text-error">{% trans "Qarz" %} {{ object.remaining_balance|floatformat:"2g" }}</span>{% endif %}
+                </a>
+            {% empty %}
+                <div class="m-card empty-state">
+                    <i class="bi bi-bag"></i>
+                    {% if request.GET %}{% trans "Filtr bo'yicha hujjat topilmadi." %}
+                        <a href="/document/purchase/list" class="btn btn-sm">{% trans "Filtrni tozalash" %}</a>
+                    {% else %}{% trans "Hali sotib olish yo'q." %}
+                        <a href="/document/purchase/create" class="btn btn-primary btn-sm mt-1"><i class="bi bi-bag-plus"></i> {% trans "Birinchi sotib olish" %}</a>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="table-wrap max-md:hidden">
+            <table class="table table-sm table-data">
+                <thead>
+                <tr>
+                    {% include "widgets/sort_th.html" with key="id" label=_("#") first="desc" %}
+                    {% include "widgets/sort_th.html" with key="supplier" label=_("Yetkazib beruvchi") %}
+                    <th scope="col">{% trans "Holati" %}</th>
+                    {% include "widgets/sort_th.html" with key="total_purchase_sum" label=_("Summa") th_class="num" first="desc" %}
+                    {% include "widgets/sort_th.html" with key="debt" label=_("Qarz") th_class="num" first="desc" %}
+                    {% include "widgets/sort_th.html" with key="added_at" label=_("Sana") first="desc" %}
+                    <th scope="col" class="hidden wide:table-cell">{% trans "Qabul qiluvchi" %}</th>
+                    <th scope="col" class="text-right">{% trans "Amallar" %}</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for object in object_list %}
+                    <tr>
+                        <td><a class="link link-primary font-medium" href="/document/purchase/update/{{ object.id }}">#{{ object.id }}</a></td>
+                        <td class="max-w-64 truncate" title="{{ object.supplier|default:'' }}">{{ object.supplier|default:"—" }}</td>
+                        <td>{% include "widgets/doc_status_badge.html" with doc=object %}</td>
+                        <td class="num font-medium">{{ object.total_purchase_sum|floatformat:"2g" }}</td>
+                        <td class="num {% if object.remaining_balance > 0 %}text-error{% else %}cell-muted{% endif %}">{{ object.remaining_balance|floatformat:"2g" }}</td>
+                        <td class="cell-muted whitespace-nowrap">{{ object.added_at|date:"d.m.Y H:i" }}</td>
+                        <td class="cell-muted hidden wide:table-cell">{{ object.created_by|default:"—" }}</td>
+                        <td>
+                            <div class="row-actions">
+                                {% if object.status == "completed" %}
+                                    <a href="/document/purchase/update/{{ object.id }}" class="btn btn-ghost btn-xs"><i class="bi bi-eye"></i> {% trans "Ko'rish" %}</a>
+                                {% else %}
+                                    <a href="/document/purchase/update/{{ object.id }}" class="btn btn-ghost btn-xs text-primary"><i class="bi bi-pencil"></i> {% trans "Davom ettirish" %}</a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="8">
+                            <div class="empty-state">
+                                <i class="bi bi-bag"></i>
+                                {% if request.GET %}{% trans "Filtr bo'yicha hujjat topilmadi." %}
+                                    <a href="/document/purchase/list" class="link link-primary">{% trans "Filtrni tozalash" %}</a>
+                                {% else %}{% trans "Hali sotib olish yo'q." %}
+                                    <a href="/document/purchase/create" class="btn btn-primary btn-sm mt-1"><i class="bi bi-bag-plus"></i> {% trans "Birinchi sotib olish" %}</a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include "widgets/pagination.html" %}
+    </main>
+{% endblock %}

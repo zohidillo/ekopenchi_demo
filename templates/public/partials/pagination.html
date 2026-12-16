@@ -1,0 +1,11 @@
+{% if page_obj.paginator.num_pages > 1 %}
+    <nav class="pager mt-12" aria-label="Sahifalar">
+        {% if page_obj.has_previous %}
+            <a class="btn btn-indigo" href="{% querystring page=page_obj.previous_page_number %}" rel="prev">{% include "public/partials/icon.html" with name="prev" %}Oldingi</a>
+        {% endif %}
+        <span class="chip num" aria-current="page">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+            <a class="btn btn-indigo" href="{% querystring page=page_obj.next_page_number %}" rel="next">Keyingi{% include "public/partials/icon.html" with name="next" %}</a>
+        {% endif %}
+    </nav>
+{% endif %}

@@ -1,0 +1,10 @@
+{% load i18n %}
+{% get_current_language as current_language %}
+<form method="post" novalidate action="{% url 'set_language' %}" class="erp-lang" aria-label="{% trans 'Interfeys tili' %}">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <button type="submit" name="language" value="ru" lang="ru" title="Русский"
+            aria-label="{% trans "Русский" %}" aria-pressed="{% if current_language == 'ru' %}true{% else %}false{% endif %}">RU</button>
+    <button type="submit" name="language" value="uz" lang="uz" title="O‘zbekcha"
+            aria-label="{% trans "O‘zbekcha" %}" aria-pressed="{% if current_language == 'uz' %}true{% else %}false{% endif %}">UZ</button>
+</form>

@@ -1,0 +1,24 @@
+{% if site.calc_enabled %}
+<section class="section-tight" aria-labelledby="teaser-title">
+    <div class="wrap">
+        <div class="panel teaser mesh">
+            <div>
+                <p class="label text-brand-strong">Kalkulyator</p>
+                <h2 id="teaser-title" class="h-section mt-2">Narxni 1 daqiqada biling</h2>
+                <p class="lead mt-4">Modelni tanlang, o'lchamni yozing, chizmada o'zgartiring — taxminiy narx darhol chiqadi.</p>
+                <a href="/kalkulyator/" class="btn btn-flame btn-lg mt-7">{% include "public/partials/icon.html" with name="calc" %}Kalkulyatorni ochish</a>
+            </div>
+            <svg class="teaser-art" viewBox="0 0 240 280" aria-hidden="true" focusable="false" data-teaser>
+                <rect class="w-glass" x="26" y="26" width="188" height="228" rx="4"/>
+                <path class="w-frame t-impost" d="M120 24v232"/>
+                <rect class="w-frame" x="16" y="16" width="208" height="248" rx="8"/>
+                <g class="t-sash">
+                    <rect class="w-frame" x="128" y="26" width="86" height="228" rx="4" stroke-width="5"/>
+                    <path class="w-sym" d="M206 34 136 140l70 106M136 246l35-212 35 212" pathLength="1"/>
+                    <rect class="w-handle" x="131" y="128" width="6" height="22" rx="3"/>
+                </g>
+            </svg>
+        </div>
+    </div>
+</section>
+{% endif %}

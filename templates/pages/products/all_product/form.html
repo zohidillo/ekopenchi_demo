@@ -1,0 +1,24 @@
+{% extends "home.html" %}
+{% load i18n %}
+
+
+{% block title %}{% if form.instance.pk %}{% trans "Mahsulot: tahrirlash" %}{% else %}{% trans "Yangi mahsulot" %}{% endif %}{% endblock %}
+
+{% block main %}
+    <main class="page">
+        <div class="breadcrumbs py-0 text-xs text-base-content/60" aria-label="{% trans "breadcrumb" %}">
+            <ul>
+                <li><a href="/home">{% trans "Bosh sahifa" %}</a></li>
+                <li><a href="/product/list">{% trans "Mahsulotlar" %}</a></li>
+                <li aria-current="page">{% if form.instance.pk %}{% trans "Tahrirlash" %}{% else %}{% trans "Yangi" %}{% endif %}</li>
+            </ul>
+        </div>
+        <div class="page-head">
+            <div>
+                <h1 class="page-title">{% if form.instance.pk %}{% trans "Mahsulot" %}: {{ form.instance }}{% else %}{% trans "Yangi mahsulot" %}{% endif %}</h1>
+                <p class="page-sub">{% trans "Nomi, kategoriyasi va o'lchov birligi. Narx va qoldiq sotib olishda kiritiladi." %}</p>
+            </div>
+        </div>
+        {% include 'widgets/form.html' with cancel_url="/product/list" %}
+    </main>
+{% endblock %}

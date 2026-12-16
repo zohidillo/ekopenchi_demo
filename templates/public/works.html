@@ -1,0 +1,45 @@
+{% extends "public/base.html" %}
+
+{% block title %}{% if category_label %}{{ category_label }} — bajarilgan ishlar{% else %}Bajarilgan ishlar{% endif %}{% if page_obj.number > 1 %}, {{ page_obj.number }}-sahifa{% endif %} | {{ site.company_name }}{% endblock %}
+{% block description %}{{ site.company_name }}: {% if category_label %}{{ category_label|lower }} bo'yicha {% endif %}bajarilgan ishlar rasmlari. {{ site.tagline }}{% endblock %}
+{% block og_title %}{% if category_label %}{{ category_label }} — bajarilgan ishlar{% else %}Bajarilgan ishlar{% endif %} | {{ site.company_name }}{% endblock %}
+{% block twitter_title %}Bajarilgan ishlar | {{ site.company_name }}{% endblock %}
+
+{% block content %}
+    <div class="mesh">
+        <div class="wrap pb-6 pt-10 md:pt-14">
+            <p class="label text-brand-strong">Portfolio · {{ page_obj.paginator.count }} ta ish</p>
+            <h1 class="h-display mt-3">{% if category_label %}{{ category_label }}: bajarilgan ishlar{% else %}Bajarilgan ishlar{% endif %}</h1>
+            <p class="lead mt-4">Andijonda o'rnatgan deraza, eshik va balkonlarimiz — haqiqiy rasmlar.</p>
+        </div>
+    </div>
+    <nav class="glass sticky top-16 z-30 border-y border-line md:top-[4.5rem]" aria-label="Ish turi">
+        <div class="wrap chips py-2">
+            <a href="/ishlar/" class="chip"{% if not category %} aria-current="page"{% endif %}>Hammasi</a>
+            {% for value, label in categories %}
+                <a href="/ishlar/?tur={{ value }}" class="chip"{% if value == category %} aria-current="page"{% endif %}>{{ label }}</a>
+            {% endfor %}
+        </div>
+    </nav>
+    <div class="wrap section-tight">
+        {% if works %}
+            <div class="masonry">
+                {% for work in works %}
+                    <div class="reveal">{% include "public/partials/work_card.html" with eager=forloop.first %}</div>
+                {% endfor %}
+            </div>
+            {% include "public/partials/pagination.html" %}
+        {% else %}
+            <p class="lead">Bu turda hali ish joylanmagan. <a class="link" href="/ishlar/">Barcha ishlarni ko'rish</a></p>
+        {% endif %}
+    </div>
+    <section class="wrap pb-16" aria-labelledby="cta-title">
+        <div class="night-band theme-night flex flex-col gap-5 p-6 md:flex-row md:items-center md:justify-between md:p-10">
+            <div>
+                <h2 id="cta-title" class="h-section">Shunga o'xshash ish kerakmi?</h2>
+                <p class="mt-2 text-muted">Qo'ng'iroq qiling — o'lchovga bepul boramiz.</p>
+            </div>
+            {% include "public/partials/contact_actions.html" %}
+        </div>
+    </section>
+{% endblock %}

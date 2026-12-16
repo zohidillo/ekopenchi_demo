@@ -1,0 +1,31 @@
+{% load i18n %}
+<dialog id="quick-customer-dialog" class="modal" aria-labelledby="quick-customer-title">
+    <div class="modal-box w-11/12 max-w-md max-sm:h-full max-sm:max-h-none max-sm:w-full max-sm:max-w-none max-sm:rounded-none">
+        <div class="mb-3 flex items-center justify-between">
+            <h2 class="font-semibold" id="quick-customer-title"><i class="bi bi-person-plus"></i> {% trans "Yangi haridor" %}</h2>
+            <button type="button" class="btn btn-sm btn-circle btn-ghost" aria-label="{% trans "Yopish" %}" data-quick-customer-cancel>✕</button>
+        </div>
+        <form id="quick-customer-form" novalidate data-errors-for="quick-customer">
+            <div class="grid grid-cols-1 gap-3">
+                <div class="field">
+                    <label for="quick-customer-first-name" class="label">{% trans "Ism" %} <span class="text-error">*</span></label>
+                    <input type="text" id="quick-customer-first-name" name="first_name" class="input input-sm w-full" maxlength="100" autocomplete="off">
+                </div>
+                <div class="field">
+                    <label for="quick-customer-last-name" class="label">{% trans "Familiya" %}</label>
+                    <input type="text" id="quick-customer-last-name" name="last_name" class="input input-sm w-full" maxlength="100" autocomplete="off">
+                </div>
+                <div class="field">
+                    <label for="quick-customer-phone" class="label">{% trans "Telefon" %}</label>
+                    <input type="tel" id="quick-customer-phone" name="phone_number" class="input input-sm w-full" maxlength="20" inputmode="tel" placeholder="+998 90 123 45 67" autocomplete="off">
+                    <p class="field-hint">{% trans "Shu raqamli haridor bor bo'lsa, yangisi yaratilmaydi, o'sha tanlanadi." %}</p>
+                </div>
+            </div>
+            <div class="modal-action max-sm:flex-col-reverse max-sm:items-stretch">
+                <button type="button" class="btn btn-sm btn-ghost" data-quick-customer-cancel>{% trans "Bekor qilish" %}</button>
+                <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-check2-circle"></i> {% trans "Saqlash va tanlash" %}</button>
+            </div>
+        </form>
+    </div>
+    <form novalidate method="dialog" class="modal-backdrop"><button>{% trans "yopish" %}</button></form>
+</dialog>

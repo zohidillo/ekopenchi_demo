@@ -1,0 +1,186 @@
+{% extends "home.html" %}
+{% load i18n %}
+
+{% load static %}
+{% load humanize %}
+
+{% block title %}{% trans "Haridor hisoboti" %}{% endblock %}
+
+{% block main %}
+    <main class="page">
+        <div class="page-head">
+            <div>
+                <h1 class="page-title">{% trans "Haridor hisoboti" %}</h1>
+                <p class="page-sub">{% trans "Shu yil eng ko'p xarid qilganlar va qarzdorlar" %}</p>
+            </div>
+            <div class="page-actions no-print">
+                <button type="button" class="btn btn-sm btn-ghost" onclick="window.print()"><i class="bi bi-printer"></i> {% trans "Chop etish" %}</button>
+                <a href="/reports/sales" class="btn btn-sm"><i class="bi bi-graph-up-arrow"></i> {% trans "Savdo hisoboti" %}</a>
+            </div>
+        </div>
+
+        <section class="panel mb-5">
+            <div class="panel-head">
+                <h2 class="panel-title">{% trans "1. Top haridorlar (shu yil)" %}</h2>
+                <div role="tablist" class="tabs tabs-box tabs-sm no-print">
+                    <button type="button" role="tab" class="tab tab-active" aria-selected="true" data-top-mode="sum">{% trans "Summa (so'm)" %}</button>
+                    <button type="button" role="tab" class="tab" aria-selected="false" data-top-mode="qty">{% trans "Miqdor" %}</button>
+                </div>
+            </div>
+            <div class="erp-report-split">
+            <div class="panel-body">
+                <div class="relative h-80{% if erp_demo %} erp-report-chart{% endif %}">
+                    <div id="topSkeleton" class="skeleton absolute inset-0"></div>
+                    <p role="status" id="topError" class="empty-state absolute inset-0 hidden justify-center">
+                        <i class="bi bi-exclamation-circle"></i> {% trans "Grafik ma'lumotini yuklab bo'lmadi" %}
+                    </p>
+                    <canvas role="img" id="TopCustomersChart" aria-label="{% trans "Eng ko'p xarid qilgan haridorlar" %}"></canvas>
+                </div>
+            </div>
+            <div class="max-h-[28rem] overflow-auto border-t border-base-300">
+                <table class="table table-sm table-data sticky-first">
+                    <thead>
+                    <tr>
+                        <th scope="col" class="w-10">#</th>
+                        <th scope="col">{% trans "Haridor" %}</th>
+                        <th scope="col" class="num">{% trans "Xarid miqdori" %}</th>
+                        <th scope="col" class="num">{% trans "Xarid summasi, so'm" %}</th>
+                        <th scope="col" class="w-48">{% trans "Umumiy savdodagi ulushi" %}</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for obj in top_customers %}
+                        <tr>
+                            <td class="cell-muted">{{ forloop.counter }}</td>
+                            <td class="font-medium">{{ obj.full_name|title }}</td>
+                            <td class="num">{{ obj.total_quantity|default:"0"|floatformat:"-2g" }}</td>
+                            <td class="num font-medium">{{ obj.total_sum|default:"0"|floatformat:"2g" }}</td>
+                            <td>
+                                <div class="flex items-center gap-2">
+                                    <div class="h-1.5 flex-1 rounded bg-base-300"><div class="h-full rounded bg-primary" style="width: {{ obj.percentage|floatformat:0 }}%"></div></div>
+                                    <span class="w-14 text-right text-xs tabular-nums">{{ obj.percentage|floatformat:2 }}%</span>
+                                </div>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="5"><div class="empty-state"><i class="bi bi-bar-chart-line"></i>{% trans "Bu yil hali sotuv yo'q" %}</div></td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        </section>
+
+        <section class="panel mb-5">
+            <div class="panel-head">
+                <h2 class="panel-title">{% trans "2. Qarzdor haridorlar" %}</h2>
+                <a href="/customers/list" class="link link-primary tap text-sm no-print">{% trans "Haridorlar ro'yxati" %} <i class="bi bi-arrow-right-short"></i></a>
+            </div>
+            <div class="max-h-[32rem] overflow-auto">
+                <table class="table table-sm table-data sticky-first">
+                    <thead>
+                    <tr>
+                        <th scope="col">{% trans "Haridor" %}</th>
+                        <th scope="col" class="num">{% trans "Qarz, so'm" %}</th>
+                        <th scope="col" class="w-48">{% trans "Umumiy qarzdagi ulushi" %}</th>
+                        <th scope="col" class="text-right no-print">{% trans "Amallar" %}</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for obj in debt_customers %}
+                        {% if obj.total_debt and obj.total_debt > 0 %}
+                            <tr>
+                                <td><a href="/customers/{{ obj.id }}" class="link link-hover tap font-medium">{{ obj.get_full_name|title }}</a></td>
+                                <td class="num font-semibold text-error">{{ obj.total_debt|floatformat:"2g" }}</td>
+                                <td>
+                                    <div class="flex items-center gap-2">
+                                        <div class="h-1.5 flex-1 rounded bg-base-300"><div class="h-full rounded bg-error" style="width: {{ obj.percentage|floatformat:0 }}%"></div></div>
+                                        <span class="w-14 text-right text-xs tabular-nums">{{ obj.percentage|floatformat:2 }}%</span>
+                                    </div>
+                                </td>
+                                <td class="no-print"><div class="row-actions"><a href="/payments/customer/create?customer={{ obj.id }}" class="btn btn-ghost btn-xs"><i class="bi bi-cash-coin"></i> {% trans "To'lov" %}</a></div></td>
+                            </tr>
+                        {% endif %}
+                    {% empty %}
+                        <tr><td colspan="4"><div class="empty-state"><i class="bi bi-check2-circle"></i>{% trans "Qarzdor haridor yo'q" %}</div></td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script src="{% static 'vendor/chartjs/4.5.1/chart.umd.min.js' %}"></script>
+    <script>
+        (function () {
+            let rows = [];
+            let chart, mode = 'sum';
+
+            function draw(newMode) {
+                mode = newMode;
+                const colors = Ekopen.chartTheme(Chart);
+                const sum = mode !== 'qty';
+                const top = rows.slice()
+                    .sort((a, b) => Ekopen.parse(sum ? b.total_sum : b.total_quantity) - Ekopen.parse(sum ? a.total_sum : a.total_quantity))
+                    .slice(0, 10);
+                const ctx = document.getElementById('TopCustomersChart').getContext('2d');
+                if (chart) chart.destroy();
+                chart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: top.map(i => i.full_name),
+                        datasets: [{
+                            label: sum ? gettext("Xarid summasi, so'm") : gettext("Xarid miqdori"),
+                            data: top.map(i => Ekopen.parse(sum ? i.total_sum : i.total_quantity)),
+                            backgroundColor: colors.sales,
+                            borderRadius: 3
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        indexAxis: 'y',
+                        plugins: {
+                            legend: {display: false},
+                            tooltip: {callbacks: {label: ctx => `${ctx.dataset.label}: ${Ekopen.fmt(ctx.parsed.x, sum ? 0 : 2)}`}}
+                        },
+                        scales: {
+                            x: {beginAtZero: true, ticks: {callback: v => Ekopen.fmt(v, 0)}},
+                            y: {grid: {display: false}}
+                        }
+                    }
+                });
+            }
+
+            $(function () {
+                const skeleton = document.getElementById('topSkeleton');
+                const error = document.getElementById('topError');
+                if (typeof Chart === 'undefined') {
+                    skeleton.classList.add('hidden');
+                    error.classList.remove('hidden');
+                    return;
+                }
+                $.ajax({url: '/api/report/customer/top/', dataType: 'json'})
+                    .done(data => {
+                        rows = data || [];
+                        draw('sum');
+                    })
+                    .fail(xhr => {
+                        error.classList.remove('hidden');
+                        if (xhr.responseJSON) Ekopen.showErrors(null, xhr.responseJSON);
+                    })
+                    .always(() => skeleton.classList.add('hidden'));
+
+                document.addEventListener('ekopen:theme', () => { if (rows.length) draw(mode); });
+
+                document.querySelectorAll('[data-top-mode]').forEach(tab => tab.addEventListener('click', function () {
+                    document.querySelectorAll('[data-top-mode]').forEach(t => {
+                        t.classList.toggle('tab-active', t === tab);
+                        t.setAttribute('aria-selected', t === tab ? 'true' : 'false');
+                    });
+                    if (rows.length) draw(tab.dataset.topMode);
+                }));
+            });
+        })();
+    </script>
+{% endblock %}

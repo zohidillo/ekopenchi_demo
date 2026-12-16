@@ -1,0 +1,64 @@
+{% extends "home.html" %}
+{% load static %}
+
+{% block title %}{% if object.pk %}Kalkulyator · Model: tahrirlash{% else %}Kalkulyator · Yangi model{% endif %}{% endblock %}
+
+{% block main %}
+    <main class="page">
+        <div class="breadcrumbs py-0 text-xs text-base-content/60" aria-label="breadcrumb">
+            <ul>
+                <li><a href="/home">Bosh sahifa</a></li>
+                <li><a href="/site/calculator/">Kalkulyator</a></li>
+                <li><a href="/site/calculator/templates/">Modellar</a></li>
+                <li aria-current="page">{% if object.pk %}Tahrirlash{% else %}Yangi{% endif %}</li>
+            </ul>
+        </div>
+        <div class="page-head">
+            <div>
+                <h1 class="page-title">{% if object.pk %}Model: {{ object.name }}{% else %}Yangi model{% endif %}</h1>
+                <p class="page-sub">Chizmani saytdagi konstruktorning o'zida chizing: bo'lakni bosing, bo'ling, ochilishini tanlang.</p>
+            </div>
+            {% if object.pk %}
+                <div class="page-actions">
+                    <form novalidate method="post" action="/site/calculator/templates/{{ object.pk }}/delete/">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm text-error" data-confirm="&quot;{{ object.name }}&quot; modeli o'chirilsinmi?"><i class="bi bi-trash"></i> O'chirish</button>
+                    </form>
+                </div>
+            {% endif %}
+        </div>
+
+        <form action="" method="POST" novalidate data-dirty-guard id="template-form">
+            {% csrf_token %}
+            {% include "widgets/form_errors.html" %}
+            <section class="panel">
+                <div class="panel-body grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                    {% include "pages/site/calculator/field.html" with field=form.name %}
+                    {% include "pages/site/calculator/field.html" with field=form.kind %}
+                    {% include "pages/site/calculator/field.html" with field=form.position %}
+                    <label class="flex cursor-pointer items-start gap-3 self-end pb-2">
+                        {{ form.is_active }}
+                        <span class="min-w-0">
+                            <span class="font-medium">{{ form.is_active.label }}</span>
+                            <span class="field-hint block">{{ form.is_active.help_text }}</span>
+                        </span>
+                    </label>
+                </div>
+            </section>
+            <section class="panel mt-5" aria-labelledby="drawing-title">
+                <div class="panel-head"><h2 class="panel-title" id="drawing-title">Chizma</h2></div>
+                <div class="panel-body">
+                    {{ form.structure }}
+                    {% for error in form.structure.errors %}<p role="alert" class="alert alert-error alert-soft mb-3 py-2 text-sm"><i class="bi bi-x-circle"></i> {{ error }}</p>{% endfor %}
+                    {% include "pages/site/calculator/constructor.html" with mode="editor" %}
+                </div>
+            </section>
+            <div class="mt-5 flex items-center justify-end gap-2">
+                <a href="/site/calculator/templates/" class="btn btn-sm btn-ghost">Bekor qilish</a>
+                <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-check2"></i> Saqlash</button>
+            </div>
+        </form>
+    </main>
+    <script src="{% static 'js/calc-model.js' %}" defer></script>
+    <script src="{% static 'js/calc.js' %}" defer></script>
+{% endblock %}

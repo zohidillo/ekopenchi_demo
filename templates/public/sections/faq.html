@@ -1,0 +1,17 @@
+{% if faq %}
+<section id="savollar" class="section-tight" aria-labelledby="faq-title">
+    <div class="wrap grid gap-8 lg:grid-cols-[1fr_1.6fr]">
+        <div>
+            <p class="label text-brand-strong">Savol-javob</p>
+            <h2 id="faq-title" class="h-section mt-2">Ko'p beriladigan savollar</h2>
+            <p class="mt-4 text-muted">Javob topmadingizmi? Qo'ng'iroq qiling — usta o'zi tushuntiradi.</p>
+        </div>
+        <div class="faq">
+            {% for question, answer in faq %}
+                <details><summary>{{ question }}{% include "public/partials/icon.html" with name="plus" %}</summary><p>{{ answer }}</p></details>
+            {% endfor %}
+        </div>
+    </div>
+    <script type="application/ld+json">{{ faq_json_ld|safe }}</script>
+</section>
+{% endif %}

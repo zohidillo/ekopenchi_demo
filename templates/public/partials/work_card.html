@@ -1,0 +1,22 @@
+{% load site_tags %}
+<article class="work-card">
+    <a href="{{ work.get_absolute_url }}">
+        <div class="work-media">
+            {% with cover=work.cover %}
+                {% if cover %}
+                    <img src="{{ cover.image_medium.url }}"
+                         srcset="{{ cover.image_small.url }} {{ cover.small_width }}w, {{ cover.image_medium.url }} {{ cover.medium_width }}w"
+                         sizes="(min-width: 1024px) 380px, (min-width: 640px) 46vw, 82vw"
+                         width="{{ cover.width }}" height="{{ cover.height }}" alt="{{ work.title }}"
+                         {% if eager %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async"
+                         class="work-img" style="view-transition-name: work-{{ work.pk }}; --ratio: {{ cover.width }} / {{ cover.height }}">
+                {% endif %}
+            {% endwith %}
+        </div>
+        <div class="flex items-start justify-between gap-3 px-1">
+            <h3 class="h-card">{{ work.title }}</h3>
+            <span class="badge badge-indigo">{{ work.get_category_display }}</span>
+        </div>
+        {% if work.public_price %}<p class="num px-1 font-bold text-brand">{{ work.public_price|money }} so'm</p>{% endif %}
+    </a>
+</article>

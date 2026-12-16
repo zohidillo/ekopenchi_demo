@@ -1,0 +1,34 @@
+{
+ "name": "A part narrower than the minimum leaf",
+ "construction": {
+  "v": 1,
+  "kind": "window",
+  "width": 900,
+  "height": 1400,
+  "qty": 1,
+  "root": {
+   "t": "split",
+   "dir": "v",
+   "sizes": [
+    250,
+    650
+   ],
+   "items": [
+    {
+     "t": "leaf",
+     "open": "fixed",
+     "fill": "glass"
+    },
+    {
+     "t": "leaf",
+     "open": "fixed",
+     "fill": "glass"
+    }
+   ]
+  }
+ },
+ "error": {
+  "message": "Har bir bo'lakning eni va bo'yi kamida 30 sm bo'lsin.",
+  "path": "root.items[0]"
+ }
+}

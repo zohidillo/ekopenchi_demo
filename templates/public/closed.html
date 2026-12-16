@@ -1,0 +1,27 @@
+<!doctype html>
+{% load static site_tags %}
+<html lang="uz">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <meta name="color-scheme" content="light dark">
+    <script>var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("ekopenchi.theme");if(t=="light"||t=="dark")d.dataset.theme=t}catch(e){}</script>
+    <title>Sayt vaqtincha yopiq | {{ site.company_name }}</title>
+    <link rel="canonical" href="{{ canonical_url }}">
+    <link rel="icon" href="{% static 'public-favicon.svg' %}" type="image/svg+xml">
+    <link rel="preload" href="{% static 'fonts/onest-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="{% static 'css/site.css' %}">
+</head>
+<body class="mesh grid min-h-screen place-content-center bg-paper text-ink antialiased">
+<main class="wrap py-16">
+    <div class="panel note-card">
+        <svg class="note-art" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><rect class="w-frame" x="18" y="12" width="84" height="96" rx="6"/><path class="w-frame" d="M60 14v92"/><rect class="w-glass" x="25" y="19" width="30" height="82" rx="2"/><rect class="w-glass" x="65" y="19" width="30" height="82" rx="2"/><rect class="w-handle" x="66" y="52" width="5" height="16" rx="2.5"/><path class="w-accent" d="M86 26h8v8z"/></svg>
+        <p class="label text-brand-strong">{{ site.company_name }}</p>
+        <h1 class="h-section mt-2">Sayt vaqtincha yopiq</h1>
+        <p class="mt-3 text-muted">Tez orada qaytamiz. Shoshilinch bo'lsa, qo'ng'iroq qiling.</p>
+        <div class="mt-8 flex justify-center">{% include "public/partials/contact_actions.html" %}</div>
+    </div>
+</main>
+</body>
+</html>

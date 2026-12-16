@@ -1,0 +1,200 @@
+{% extends "home.html" %}
+{% load i18n %}
+
+{% load humanize %}
+
+{% block title %}{{ object.get_full_name }}{% endblock %}
+
+{% block main %}
+    <main class="page">
+        <div class="breadcrumbs py-0 text-xs text-base-content/60" aria-label="{% trans "breadcrumb" %}">
+            <ul>
+                <li><a href="/home">{% trans "Bosh sahifa" %}</a></li>
+                <li><a href="/customers/list">{% trans "Haridorlar" %}</a></li>
+                <li aria-current="page">{{ object.get_full_name }}</li>
+            </ul>
+        </div>
+
+        {% with orders=object.doc_orders.all %}
+        {% if erp_demo %}<div class="erp-customer-head">{% endif %}
+        <div class="page-head">
+            <div>
+                <h1 class="page-title">{{ object.get_full_name }}</h1>
+                <p class="page-sub">
+                    {% if object.phone_number %}<a href="tel:{{ object.phone_number|cut:' ' }}" class="tap gap-1"><i class="bi bi-telephone"></i> {{ object.phone_number }}</a>{% else %}<i class="bi bi-telephone"></i> {% trans "telefon yo'q" %}{% endif %}
+                    {% if object.address %} · <i class="bi bi-geo-alt"></i> {{ object.address }}{% endif %}
+                    {% trans "· ro'yxatda" %} {{ object.added_at|date:"d.m.Y" }} {% trans "dan" %}
+                </p>
+            </div>
+            <div class="page-actions max-sm:grid max-sm:w-full max-sm:grid-cols-2">
+                <a href="/customers/update/{{ object.id }}" class="btn btn-sm btn-ghost"><i class="bi bi-pencil"></i> {% trans "Tahrirlash" %}</a>
+                <a href="{% url 'manual-debt-create' %}?customer={{ object.id }}&amp;next={{ request.path|urlencode }}" class="btn btn-sm"><i class="bi bi-journal-plus"></i> {% trans "Qo'lda qarz" %}</a>
+                <a href="{% url 'customer-payment-create' %}?customer={{ object.id }}&amp;next={{ request.path|urlencode }}" class="btn btn-sm"><i class="bi bi-cash-coin"></i> {% trans "To'lov qabul qilish" %}</a>
+                <a href="/document/sales/create?customer={{ object.id }}" class="btn btn-sm btn-primary"><i class="bi bi-cart-plus"></i> {% trans "Yangi sotuv" %}</a>
+            </div>
+        </div>
+
+        {% if erp_demo %}</div>{% endif %}
+
+        <div class="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-3{% if erp_demo %} erp-customer-metrics{% endif %}">
+            <div class="kpi">
+                <span class="kpi-label"><i class="bi bi-hourglass-split"></i> {% trans "Umumiy qarzi" %}</span>
+                <span class="kpi-value {% if debt.total > 0 %}text-error{% endif %}">{{ debt.total|floatformat:"2g" }}<span class="money-suffix">{% trans "so'm" %}</span></span>
+                {% if debt.total > 0 %}<span class="kpi-hint">{% trans "Bizga to'lashi kerak" %}</span>{% endif %}
+                <div class="text-base-content/72 tabular-nums" data-debt-lines>
+                    {% if debt_lines.empty %}
+                        <div class="summary-row py-0">{% trans "Qarz yo'q" %}</div>
+                    {% else %}
+                        <div class="summary-row py-0"><span>{% trans "Xariddan" %}</span><span class="text-right" data-debt-line="purchases">{{ debt_lines.purchases|floatformat:"2g" }} {% trans "so'm" %}</span></div>
+                        <div class="summary-row py-0"><span>{% trans "Qo'shimcha qarzdan" %}</span><span class="text-right" data-debt-line="additional">{{ debt_lines.additional|floatformat:"2g" }} {% trans "so'm" %}</span></div>
+                        {% if debt_lines.show_legacy %}
+                            <div class="summary-row py-0"><span>{% trans "Avvalgi qarz" %}</span><span class="text-right" data-debt-line="legacy">{{ debt_lines.legacy|floatformat:"2g" }} {% trans "so'm" %}</span></div>
+                        {% endif %}
+                        {% if debt_lines.overpaid %}
+                            <div class="summary-row py-0"><span>{% trans "Ortiqcha to'lov" %}</span><span class="text-right">{{ debt_lines.overpaid|floatformat:"2g" }} {% trans "so'm" %}</span></div>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+            <div class="kpi">
+                <span class="kpi-label"><i class="bi bi-receipt"></i> {% trans "Buyurtmalar" %}</span>
+                <span class="kpi-value">{{ orders|length }}</span>
+                <span class="kpi-hint">{% if orders %}{% trans "Oxirgisi" %}: {{ orders.0.added_at|date:"d.m.Y" }}{% else %}{% trans "Hali sotuv yo'q" %}{% endif %}</span>
+            </div>
+            <div class="kpi">
+                <span class="kpi-label"><i class="bi bi-cash-stack"></i> {% trans "Moliyaviy yozuvlar" %}</span>
+                <span class="kpi-value">{{ payments_count }}</span>
+                <span class="kpi-hint">{% trans "To'lov va qarz harakatlari · qo'lda qarz" %}: {{ manual_debts_count }}</span>
+            </div>
+        </div>
+
+        {% include "pages/customers/customer/telegram_block.html" %}
+
+        <details class="panel mb-5" open data-phone-closed>
+            <summary class="panel-head list-none max-md:flex-nowrap"><h2 class="panel-title">{% trans "Buyurtmalari" %} <span class="badge badge-sm badge-ghost md:hidden">{{ orders|length }}</span></h2><i class="bi bi-chevron-down"></i></summary>
+            <div class="m-list p-3">
+                {% for order in orders %}
+                    <a class="m-card m-card-main" href="/document/sales/update/{{ order.id }}">
+                        <span class="m-card-row"><span class="m-card-title">{{ order.waybill_number|default:_("Qoralama") }}</span>{% include "widgets/doc_status_badge.html" with doc=order %}</span>
+                        <span class="m-card-row"><span class="m-card-meta">{{ order.added_at|date:"d.m.Y H:i" }}</span><span class="m-card-value">{{ order.total_sum|floatformat:"2g" }}</span></span>
+                        <span class="m-card-meta">{% trans "To'langan" %}: {{ order.paid_amount|floatformat:"2g" }}</span>
+                    </a>
+                {% empty %}
+                    <div class="empty-state"><i class="bi bi-receipt"></i>{% trans "Buyurtmalar topilmadi" %}</div>
+                {% endfor %}
+            </div>
+            <div class="overflow-x-auto max-md:hidden">
+                <table class="table table-sm table-data">
+                    <thead>
+                    <tr>
+                        <th class="w-10">#</th>
+                        <th>{% trans "Yuk xati" %}</th>
+                        <th>{% trans "Sana" %}</th>
+                        <th>{% trans "Holati" %}</th>
+                        <th class="num">{% trans "Summa" %}</th>
+                        <th class="num">{% trans "To'langan" %}</th>
+                        <th class="text-right">{% trans "Amallar" %}</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for order in orders %}
+                        <tr>
+                            <td class="cell-muted">{{ forloop.counter }}</td>
+                            <td><a class="link link-primary font-medium" href="/document/sales/update/{{ order.id }}">{{ order.waybill_number|default:_("Qoralama") }}</a></td>
+                            <td class="cell-muted whitespace-nowrap">{{ order.added_at|date:"d.m.Y H:i" }}</td>
+                            <td>{% include "widgets/doc_status_badge.html" with doc=order %}</td>
+                            <td class="num font-medium">{{ order.total_sum|floatformat:"2g" }}</td>
+                            <td class="num">{{ order.paid_amount|floatformat:"2g" }}</td>
+                            <td><div class="row-actions"><a href="/document/sales/update/{{ order.id }}" class="btn btn-ghost btn-xs"><i class="bi bi-eye"></i> {% trans "Ko'rish" %}</a></div></td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="7"><div class="empty-state"><i class="bi bi-receipt"></i>{% trans "Buyurtmalar topilmadi" %}</div></td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </details>
+
+        <div class="grid grid-cols-1 gap-5 2xl:grid-cols-2">
+            <details class="panel" open data-phone-closed>
+                <summary class="panel-head list-none max-md:flex-nowrap"><h2 class="panel-title">{% trans "To'lov va qarz tarixi" %} <span class="badge badge-sm badge-ghost md:hidden">{{ payments_count }}</span></h2><i class="bi bi-chevron-down"></i></summary>
+                <div class="overflow-x-auto">
+                    <table class="table table-sm table-data">
+                        <thead>
+                        <tr>
+                            <th class="w-10">#</th>
+                            <th>{% trans "Buyurtma" %}</th>
+                            <th>{% trans "Sana" %}</th>
+                            <th>{% trans "Turi" %}</th>
+                            <th class="num">{% trans "Summa" %}</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for order in payments %}
+                            <tr>
+                                <td class="cell-muted">{{ forloop.counter }}</td>
+                                {% if order.doc_order %}
+                                    <td>{{ order.doc_order }}</td>
+                                {% elif order.old_debt == True %}
+                                    <td><span class="badge badge-sm badge-soft badge-success">{% trans "Eski qarz" %}</span></td>
+                                {% else %}
+                                    <td class="cell-muted">—</td>
+                                {% endif %}
+                                <td class="cell-muted whitespace-nowrap">{{ order.added_at|date:"d.m.Y H:i" }}</td>
+                                <td>
+                                    {% if order.payment_type == "debt" %}
+                                        <span class="badge badge-sm badge-soft badge-error gap-1"><i class="bi bi-arrow-up-right"></i>{% trans "Qarz" %}</span>
+                                    {% else %}
+                                        <span class="badge badge-sm badge-soft badge-success gap-1"><i class="bi bi-arrow-down-left"></i>{% trans "To'lov" %}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="num font-medium">{{ order.amount|floatformat:"2g" }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="5"><div class="empty-state"><i class="bi bi-cash-stack"></i>{% trans "Ma'lumotlar topilmadi" %}</div></td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% if payments_more %}{% include "widgets/more_link.html" with href=payments_more_url count=payments_count %}{% endif %}
+            </details>
+
+            <details class="panel" open data-phone-closed>
+                <summary class="panel-head list-none max-md:flex-nowrap">
+                    <h2 class="panel-title">{% trans "Qo'lda qo'shilgan qarzlar" %} <span class="badge badge-sm badge-ghost md:hidden">{{ manual_debts_count }}</span></h2>
+                    <a href="{% url 'manual-debt-create' %}?customer={{ object.id }}&amp;next={{ request.path|urlencode }}" class="btn btn-ghost btn-xs text-primary md:pointer-events-auto max-md:ml-auto"><i class="bi bi-plus-lg"></i> {% trans "Qo'shish" %}</a><i class="bi bi-chevron-down"></i>
+                </summary>
+                <div class="overflow-x-auto">
+                    <table class="table table-sm table-data">
+                        <thead>
+                        <tr>
+                            <th class="w-10">#</th>
+                            <th>{% trans "Sana" %}</th>
+                            <th>{% trans "Izoh" %}</th>
+                            <th class="hidden wide:table-cell">{% trans "Kim qo'shgan" %}</th>
+                            <th class="num">{% trans "Summa" %}</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {% for debt_row in manual_debts %}
+                            <tr>
+                                <td class="cell-muted">{{ forloop.counter }}</td>
+                                <td class="cell-muted whitespace-nowrap">{{ debt_row.debt_date|date:"d.m.Y" }}</td>
+                                {% firstof debt_row.note as note %}
+                                {% if erp_demo and debt_row.note == "Demo · boshlang‘ich qoldiq" %}{% trans "Demo · boshlang‘ich qoldiq" as note %}{% endif %}
+                                <td class="max-w-64 truncate" title="{{ note }}">{{ note }}</td>
+                                <td class="cell-muted hidden wide:table-cell">{% if debt_row.created_by %}{{ debt_row.created_by.username }}{% else %}—{% endif %}</td>
+                                <td class="num font-medium">{{ debt_row.amount|floatformat:"2g" }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="5"><div class="empty-state"><i class="bi bi-journal-text"></i>{% trans "Qo'lda qo'shilgan qarzlar yo'q" %}</div></td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% if manual_debts_more %}{% include "widgets/more_link.html" with href=manual_debts_more_url count=manual_debts_count %}{% endif %}
+            </details>
+        </div>
+        {% endwith %}
+    </main>
+{% endblock %}

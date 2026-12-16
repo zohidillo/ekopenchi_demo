@@ -1,0 +1,112 @@
+{% extends "home.html" %}
+{% load i18n %}
+
+{% load static %}
+{% load humanize %}
+
+{% block title %}{% trans "Sotuvni qaytarish" %}{% endblock %}
+
+{% block main %}
+    <main class="page">
+        <div class="page-head">
+            <div>
+                <h1 class="page-title">{% trans "Sotuvni qaytarish" %}</h1>
+                <p class="page-sub">{% trans "Haridor qaytargan mahsulotlar · jami" %} {{ page_obj.paginator.count|default:0 }} {% trans "ta hujjat" %}</p>
+            </div>
+            <div class="page-actions">
+                <a href="/document/sales-return/create" class="btn btn-sm btn-primary"><i class="bi bi-arrow-counterclockwise"></i> {% trans "Yangi qaytarish" %}</a>
+            </div>
+        </div>
+
+        <div class="m-list">
+            {% for object in object_list %}
+                <a class="m-card m-card-main" href="/document/sales-return/update/{{ object.id }}">
+                    <span class="m-card-row">
+                        <span class="m-card-title">#{{ object.id }} · {{ object.doc_order.waybill_number|default:"—" }}</span>
+                        {% if object.status == "completed" %}
+                            <span class="badge badge-sm badge-soft badge-success gap-1 whitespace-nowrap"><i class="bi bi-check2"></i>{% trans "Qaytarib olindi" %}</span>
+                        {% else %}
+                            <span class="badge badge-sm badge-soft badge-warning gap-1 whitespace-nowrap"><i class="bi bi-pencil"></i>{% trans "Kutilmoqda" %}</span>
+                        {% endif %}
+                    </span>
+                    <span class="m-card-row">
+                        <span class="min-w-0 truncate">{{ object.doc_order.customer.get_full_name|default:"—" }}</span>
+                        <span class="m-card-value">{{ object.total_sum|floatformat:"2g" }}</span>
+                    </span>
+                    <span class="m-card-meta">
+                        <span>{{ object.added_at|date:"d.m.Y H:i" }}</span>
+                        <span>{% trans "Haridorga pul" %}: {{ object.return_amount|floatformat:"2g" }}</span>
+                    </span>
+                </a>
+            {% empty %}
+                <div class="m-card empty-state">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                    {% trans "Hali qaytarish yo'q." %}
+                    <a href="/document/sales-return/create" class="btn btn-primary btn-sm mt-1"><i class="bi bi-plus-lg"></i> {% trans "Yangi qaytarish" %}</a>
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="table-wrap max-md:hidden">
+            <table class="table table-sm table-data">
+                <thead>
+                <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">{% trans "Buyurtma" %}</th>
+                    <th scope="col">{% trans "Haridor" %}</th>
+                    <th scope="col">{% trans "Holati" %}</th>
+                    <th scope="col" class="num">{% trans "Qaytarilgan summa" %}</th>
+                    <th scope="col" class="num">{% trans "Haridorga pul" %}</th>
+                    <th scope="col">{% trans "Sana" %}</th>
+                    <th scope="col" class="hidden wide:table-cell">{% trans "Qabul qilgan" %}</th>
+                    <th scope="col" class="text-right">{% trans "Amallar" %}</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for object in object_list %}
+                    <tr>
+                        <td><a class="link link-primary font-medium" href="/document/sales-return/update/{{ object.id }}">#{{ object.id }}</a></td>
+                        <td class="whitespace-nowrap">
+                            {% if object.doc_order_id %}
+                                <a class="link link-hover" href="/document/sales/update/{{ object.doc_order_id }}">{{ object.doc_order.waybill_number }}</a>
+                            {% else %}<span class="cell-muted">—</span>{% endif %}
+                        </td>
+                        <td class="max-w-56 truncate" title="{{ object.doc_order.customer.get_full_name }}">{{ object.doc_order.customer.get_full_name|default:"—" }}</td>
+                        <td>
+                            {% if object.status == "completed" %}
+                                <span class="badge badge-sm badge-soft badge-success gap-1 whitespace-nowrap"><i class="bi bi-check2"></i>{% trans "Qaytarib olindi" %}</span>
+                            {% else %}
+                                <span class="badge badge-sm badge-soft badge-warning gap-1 whitespace-nowrap"><i class="bi bi-pencil"></i>{% trans "Kutilmoqda" %}</span>
+                            {% endif %}
+                        </td>
+                        <td class="num font-medium">{{ object.total_sum|floatformat:"2g" }}</td>
+                        <td class="num {% if object.return_amount %}{% else %}cell-muted{% endif %}">{{ object.return_amount|floatformat:"2g" }}</td>
+                        <td class="cell-muted whitespace-nowrap">{{ object.added_at|date:"d.m.Y H:i" }}</td>
+                        <td class="cell-muted hidden wide:table-cell">{{ object.created_by|default:"—" }}</td>
+                        <td>
+                            <div class="row-actions">
+                                {% if object.status == "completed" %}
+                                    <a href="/document/sales-return/update/{{ object.id }}" class="btn btn-ghost btn-xs"><i class="bi bi-eye"></i> {% trans "Ko'rish" %}</a>
+                                {% else %}
+                                    <a href="/document/sales-return/update/{{ object.id }}" class="btn btn-ghost btn-xs text-primary"><i class="bi bi-pencil"></i> {% trans "Davom ettirish" %}</a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="9">
+                            <div class="empty-state">
+                                <i class="bi bi-arrow-counterclockwise"></i>
+                                {% trans "Hali qaytarish yo'q." %}
+                                <a href="/document/sales-return/create" class="btn btn-primary btn-sm mt-1"><i class="bi bi-plus-lg"></i> {% trans "Yangi qaytarish" %}</a>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include "widgets/pagination.html" %}
+    </main>
+{% endblock %}

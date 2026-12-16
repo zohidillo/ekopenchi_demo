@@ -1,0 +1,28 @@
+# keep the build context small and free of secrets and data
+.git
+.github
+venv
+.venv
+**/__pycache__
+*.pyc
+*.sql
+*.dump
+*.dump.enc
+media/
+asserts/
+.env*
+!.env.prod.example
+tools/bin
+node_modules
+frontend/node_modules
+screenshots/
+**/screenshots/
+tools/ui_screens/
+restore/
+deploy/logs/
+deploy/backups/
+# uploaded work photos of the public site are data, never part of the image
+public_media/
+.demo/
+docs/portfolio/
+output/

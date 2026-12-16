@@ -1,0 +1,5 @@
+{% if doc.status == "completed" %}
+    <span class="badge badge-sm badge-soft badge-success gap-1 whitespace-nowrap"><i class="bi bi-check2"></i>{{ doc.get_status }}</span>
+{% else %}
+    <span class="badge badge-sm badge-soft badge-warning gap-1 whitespace-nowrap"><i class="bi bi-pencil"></i>{{ doc.get_status }}</span>
+{% endif %}

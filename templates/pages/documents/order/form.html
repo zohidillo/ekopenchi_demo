@@ -1,0 +1,471 @@
+{% extends "home.html" %}
+{% load i18n %}
+
+{% load static %}
+{% load humanize %}
+
+{% block title %}{% if doc_order %}{% trans "Sotuv" %} {{ doc_order.waybill_number|default:doc_order.id }}{% else %}{% trans "Yangi sotuv" %}{% endif %}{% endblock %}
+
+{% block main %}
+    <main class="page{% if not doc_order or doc_order.status != 'completed' %} has-doc-sheet{% endif %}">
+        <div class="breadcrumbs py-0 text-xs text-base-content/60" aria-label="{% trans "breadcrumb" %}">
+            <ul>
+                <li><a href="/home">{% trans "Bosh sahifa" %}</a></li>
+                <li><a href="/document/sales/list">{% trans "Sotuvlar" %}</a></li>
+                <li aria-current="page">{% if doc_order %}{{ doc_order.waybill_number|default:_("Qoralama") }}{% else %}{% trans "Yangi sotuv" %}{% endif %}</li>
+            </ul>
+        </div>
+
+        {% if doc_order and doc_order.status == "completed" %}
+            <div class="page-head">
+                <div>
+                    <h1 class="page-title flex flex-wrap items-center gap-2">
+                        {% trans "Sotuv" %} {{ doc_order.waybill_number }}
+                        {% include "widgets/doc_status_badge.html" with doc=doc_order %}
+                        {% include "widgets/payment_status_badge.html" with order=doc_order %}
+                    </h1>
+                    <p class="page-sub">{{ doc_order.added_at|date:"d.m.Y H:i" }} {% trans "· sotuvchi" %} {{ doc_order.created_by|default:"—" }}</p>
+                </div>
+                <div class="page-actions max-sm:grid max-sm:w-full max-sm:grid-cols-2">
+                    <a href="#" class="download-waybill btn btn-primary btn-sm" data-order-id="{{ doc_order.id }}">
+                        <i class="bi bi-file-earmark-pdf"></i> {% trans "Yuk xatini olish" %}
+                    </a>
+                    {% include "widgets/telegram_send_button.html" with order_id=doc_order.id state=tg.state btn_class="btn-sm max-sm:w-full" label=True %}
+                    {% if tg.state == "linked" %}
+                        <span class="badge badge-sm badge-soft badge-success gap-1 js-tg-badge max-sm:order-last" title="{% trans "Haridor botga ulangan: yuk xati uning o'ziga boradi" %}"><i class="bi bi-check2"></i>{% trans "Telegram: ulangan" %}</span>
+                    {% elif tg.state == "blocked" %}
+                        <span class="badge badge-sm badge-soft badge-warning gap-1 js-tg-badge max-sm:order-last" title="{% trans "Haridor botni bloklagan: xabarlar bormaydi" %}"><i class="bi bi-slash-circle"></i>{% trans "Telegram: bloklagan" %}</span>
+                    {% elif tg.state == "none" %}
+                        <span class="badge badge-sm badge-ghost gap-1 js-tg-badge max-sm:order-last" title="{% trans "Haridor hali botga ulanmagan" %}"><i class="bi bi-dash"></i>{% trans "Telegram: ulanmagan" %}</span>
+                        {% if can_link_telegram %}<span class="flex max-sm:order-last"><a href="/customers/{{ doc_order.customer_id }}#telegram" class="link link-primary text-xs">{% trans "Ulash" %}</a></span>{% endif %}
+                    {% endif %}
+                    <a href="/payments/customer/create?customer={{ doc_order.customer_id }}{% if doc_order.remaining_balance > 0 %}&amp;order={{ doc_order.id }}{% endif %}" class="btn btn-sm"><i class="bi bi-cash-coin"></i> {% trans "To'lov qabul qilish" %}</a>
+                    <a href="/document/sales-return/create?waybill={{ doc_order.waybill_number|urlencode }}" class="btn btn-sm btn-ghost">
+                        <i class="bi bi-arrow-counterclockwise"></i> {% trans "Qaytarish" %}
+                    </a>
+                    <a href="/document/sales/create" class="btn btn-sm btn-ghost max-sm:hidden"><i class="bi bi-cart-plus"></i> {% trans "Yangi sotuv" %}</a>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 xl:grid-cols-3">
+                <section class="panel xl:col-span-2">
+                    <div class="panel-head"><h2 class="panel-title">{% trans "Sotilgan mahsulotlar" %}</h2></div>
+                    <div class="overflow-x-auto">
+                        <table class="table table-sm table-data lines-stack">
+                            <thead>
+                            <tr>
+                                <th class="w-10">#</th>
+                                <th>{% trans "Mahsulot" %}</th>
+                                <th class="num">{% trans "Miqdor" %}</th>
+                                <th class="num">{% trans "Narx" %}</th>
+                                <th class="num">{% trans "Summa" %}</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {% for form in formset %}
+                                <tr class="item-line">
+                                    <td class="line-no cell-muted">{{ forloop.counter }}</td>
+                                    <td class="lc-prod">{{ form.instance.product.product.name|default:form.instance.product }}
+                                        <span class="cell-muted text-xs">{{ form.instance.product.product.category|default:"" }}</span></td>
+                                    <td class="lc-qty num" data-label="{% trans "Miqdor" %}">{{ form.instance.quantity|floatformat:"-2" }}
+                                        <span class="cell-muted text-xs">{{ form.instance.product.product.measurement|default:"" }}</span></td>
+                                    <td class="lc-price num" data-label="{% trans "Narx" %}">{{ form.instance.sale_price|floatformat:"2g" }}</td>
+                                    <td class="lc-sum num font-medium" data-label="{% trans "Summa:" %}">{{ form.instance.sale_sum|floatformat:"2g" }}</td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                            <tfoot>
+                            <tr>
+                                <td colspan="4" class="text-right">{% trans "Jami" %}</td>
+                                <td class="num">{{ doc_order.total_sum|floatformat:"2g" }}</td>
+                            </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </section>
+
+                <aside class="flex flex-col gap-4 max-md:order-first">
+                    <section class="panel panel-body">
+                        <h2 class="section-label">{% trans "Haridor" %}</h2>
+                        <p class="font-medium">
+                            {% if doc_order.customer %}
+                                <a class="link link-hover tap" href="/customers/{{ doc_order.customer.id }}">{{ doc_order.customer.get_full_name }}</a>
+                            {% else %}—{% endif %}
+                        </p>
+                        <p class="text-sm text-base-content/60">{{ doc_order.customer.phone_number|default:"" }}</p>
+                        {% if tg.last_status %}
+                            <p class="js-tg-last mt-2 flex items-center gap-1.5 text-sm {% if tg.last_status == 'sent' %}text-success{% elif tg.last_status == 'failed' %}text-error{% endif %}">
+                                <i class="bi bi-telegram"></i>
+                                {% if tg.last_status == "sent" %}{% trans "Yuk xati haridorning Telegramiga yuborildi" %} · {{ tg.last_at|date:"d.m.Y H:i" }}
+                                {% elif tg.last_status == "pending" %}{% trans "Yuk xati navbatda: internet kelganda yuboriladi" %}
+                                {% else %}{% trans "Yuk xati yuborilmadi" %}: {{ tg.last_error|default:_("xato") }}{% endif %}
+                            </p>
+                        {% else %}
+                            <p class="js-tg-last mt-2 hidden items-center gap-1.5 text-sm text-success"></p>
+                        {% endif %}
+                    </section>
+                    <section class="panel panel-body">
+                        <h2 class="section-label">{% trans "Hisob-kitob" %}</h2>
+                        <div class="summary-row"><span>{% trans "Jami summa" %}</span><span class="num">{{ doc_order.total_sum|floatformat:"2g" }}</span></div>
+                        <div class="summary-row"><span>{% trans "To'langan (" %}{{ doc_order.get_payment_method|default:"—" }})</span><span class="num text-success">{{ doc_order.paid_amount|floatformat:"2g" }}</span></div>
+                        <div class="summary-total"><span>{% trans "Shu sotuv qarzi" %}</span><span class="num {% if doc_order.remaining_balance > 0 %}text-error{% endif %}">{{ doc_order.remaining_balance|floatformat:"2g" }}</span></div>
+                        <div class="summary-row mt-2 text-base-content/70"><span>{% trans "Haridorning umumiy qarzi" %}</span><span class="num">{{ doc_order.customer.get_total_debt|floatformat:"2g" }}</span></div>
+                        {% if doc_order.due_date %}
+                            <div class="summary-row text-base-content/70"><span>{% trans "To'lash muddati" %}</span><span class="num">{{ doc_order.due_date|date:"d.m.Y" }}</span></div>
+                        {% endif %}
+                    </section>
+                    <section class="panel panel-body text-sm text-base-content/70">
+                        <div class="summary-row"><span>{% trans "Saqlangan" %}</span><span>{{ doc_order.added_at|date:"d.m.Y H:i" }}</span></div>
+                        <div class="summary-row"><span>{% trans "Tahrirlagan" %}</span><span>{{ doc_order.modified_by|default:"—" }}</span></div>
+                        <div class="summary-row"><span>{% trans "Tahrirlangan" %}</span><span>{{ doc_order.updated_at|date:"d.m.Y H:i" }}</span></div>
+                    </section>
+                </aside>
+            </div>
+            <input type="hidden" id="telegram-csrf" value="{{ csrf_token }}">
+
+        {% else %}
+            <div class="page-head">
+                <div>
+                    <h1 class="page-title flex flex-wrap items-center gap-2">
+                        {% if doc_order %}{% trans "Sotuv qoralamasi" %} {{ doc_order.waybill_number|default:"" }}
+                            {% include "widgets/doc_status_badge.html" with doc=doc_order %}
+                        {% else %}{% trans "Yangi sotuv" %}{% endif %}
+                    </h1>
+                    <p class="page-sub max-sm:hidden">{% trans "Mahsulot nomini yozing →" %} <kbd class="kbd kbd-xs">Enter</kbd> {% trans "→ miqdor →" %} <kbd class="kbd kbd-xs">Enter</kbd> {% trans "keyingi qator" %}</p>
+                </div>
+            </div>
+
+            <form method="POST" novalidate id="sale-form" data-dirty-guard>
+                {% csrf_token %}
+                <input type="hidden" name="id" value="{{ doc_order.id|default:'' }}">
+                {{ formset.management_form }}
+                {% include "widgets/form_errors.html" with form=doc_order_form formset=formset %}
+
+                <div class="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_22rem]{% if erp_demo %} erp-document-workspace{% endif %}">
+                    <section class="panel min-w-0">
+                        <div class="panel-head">
+                            <h2 class="panel-title">{% trans "Mahsulotlar" %} <span class="badge badge-sm badge-ghost" data-lines-count>0</span></h2>
+                            <span class="text-xs text-base-content/55 max-sm:hidden"><kbd class="kbd kbd-xs">Ctrl</kbd>+<kbd class="kbd kbd-xs">{% trans "Del" %}</kbd> {% trans "qatorni o'chiradi" %}</span>
+                        </div>
+                        <div class="overflow-x-auto max-md:overflow-visible lg:overflow-visible">
+                            <table class="table table-sm table-data line-table lines-stack" data-lines data-kind="warehouse"
+                                   data-source="/api/products/warehouse/list/" data-prefix="form" data-limit-stock data-autostart>
+                                <thead>
+                                <tr>
+                                    <th class="w-8">#</th>
+                                    <th class="min-w-72">{% trans "Mahsulot" %}</th>
+                                    <th class="num w-24">{% trans "Qoldiq" %}</th>
+                                    <th class="num w-32">{% trans "Miqdor" %}</th>
+                                    <th class="num w-32">{% trans "Narx" %}</th>
+                                    <th class="num w-36">{% trans "Summa" %}</th>
+                                    <th class="w-10"><span class="sr-only">{% trans "O'chirish" %}</span></th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {% for form in formset %}
+                                    {% with wh=form.instance.product %}
+                                    <tr class="line" data-index="{{ forloop.counter0 }}" {% if form.DELETE.value %}hidden{% endif %}>
+                                        <td class="line-no cell-muted">{{ forloop.counter }}</td>
+                                        <td class="lc-prod">
+                                            {{ form.id }}
+                                            {% if form.DELETE.value %}<input type="hidden" name="form-{{ forloop.counter0 }}-DELETE" value="on">{% endif %}
+                                            <div class="combo">
+                                                <input type="text" class="line-search input input-sm w-full {% if form.product.errors %}input-error{% endif %}"
+                                                       aria-label="{% trans "Mahsulot" %}" placeholder="{% trans "Mahsulot nomi yoki kategoriya…" %}"
+                                                       value="{% if wh %}{{ wh.product.category }} | {{ wh.product.name }} | {{ wh.product.measurement }}{% endif %}">
+                                                <input type="hidden" class="line-product" name="form-{{ forloop.counter0 }}-product"
+                                                       value="{{ form.product.value|default_if_none:'' }}"
+                                                       data-price="{% if form.instance.sale_price %}{{ form.instance.sale_price|stringformat:'s' }}{% elif wh %}{{ wh.sell_price|stringformat:'s' }}{% endif %}"
+                                                       data-stock="{% if wh %}{{ wh.quantity|stringformat:'s' }}{% endif %}">
+                                            </div>
+                                            <p class="line-error field-error {% if not form.errors %}hidden{% endif %}" {% if form.errors %}data-server="1"{% endif %}>{% for field, errors in form.errors.items %}{{ errors|join:" " }} {% endfor %}</p>
+                                        </td>
+                                        <td class="line-stock lc-stock num cell-muted" data-label="{% trans "Qoldiq:" %}">{% if wh %}{{ wh.quantity|floatformat:"-2" }}{% else %}—{% endif %}</td>
+                                        <td class="lc-qty" data-label="{% trans "Miqdor" %}"><div class="qty-step"><button type="button" class="btn btn-square" data-step="-1" aria-label="{% trans "Miqdorni kamaytirish" %}"><i class="bi bi-dash-lg"></i></button><input type="number" name="form-{{ forloop.counter0 }}-quantity" aria-label="{% trans "Miqdor" %}" inputmode="decimal"
+                                                   class="line-qty input input-sm w-full text-right {% if form.quantity.errors %}input-error{% endif %}" step="0.01" min="0"
+                                                   value="{{ form.quantity.value|default_if_none:''|stringformat:'s' }}"><button type="button" class="btn btn-square" data-step="1" aria-label="{% trans "Miqdorni ko'paytirish" %}"><i class="bi bi-plus-lg"></i></button></div></td>
+                                        <td class="line-unit-price lc-price num" data-label="{% trans "Narx" %}">{% if form.instance.sale_price %}{{ form.instance.sale_price|floatformat:"2g" }}{% elif wh %}{{ wh.sell_price|floatformat:"2g" }}{% else %}—{% endif %}</td>
+                                        <td class="line-sum lc-sum num font-medium" data-label="{% trans "Jami:" %}">—</td>
+                                        <td class="lc-del"><button type="button" class="line-remove btn btn-ghost btn-xs btn-square" aria-label="{% trans "Qatorni o'chirish" %}" title="{% trans "Qatorni o'chirish (Ctrl+Del)" %}"><i class="bi bi-trash"></i></button></td>
+                                    </tr>
+                                    {% endwith %}
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 border-t border-base-300 px-4 py-2 max-md:flex-col max-md:items-stretch">
+                            <button type="button" id="add-more" class="btn btn-sm btn-ghost text-primary max-md:btn-outline">
+                                <i class="bi bi-plus-lg"></i> <span class="md:hidden">{% trans "Mahsulot qo'shish" %}</span><span class="max-md:hidden">{% trans "Qator qo'shish" %}</span>
+                            </button>
+                            <span class="text-sm">{% trans "Jami" %}: <b class="tabular-nums" data-lines-total>0.00</b> <span class="text-base-content/55">{% trans "so'm" %}</span></span>
+                        </div>
+                    </section>
+
+                    <aside class="panel doc-sheet xl:sticky xl:top-16 xl:max-h-[calc(100vh-5rem)] xl:overflow-y-auto" id="sale-summary" data-sheet aria-label="{% trans "Sotuv hisob-kitobi" %}">
+                        <div class="panel-body flex flex-col gap-4">
+                            <div class="sheet-head">{% trans "Haridor va to'lov" %} <button type="button" class="btn btn-ghost btn-square" data-sheet-close aria-label="{% trans "Yopish" %}"><i class="bi bi-x-lg"></i></button></div>
+                            <div class="field">
+                                <label for="customer-search" class="label">{% trans "Haridor" %} <span class="text-error">*</span></label>
+                                <div class="combo">
+                                    <input type="search" id="customer-search" class="input input-sm w-full {% if doc_order_form.customer.errors %}input-error{% endif %}"
+                                           placeholder="{% trans "Ism, familiya yoki telefon…" %}"
+                                           value="{{ doc_order_form.instance.customer.get_full_name|default:'' }}">
+                                    <input type="hidden" name="customer" id="customer-select"
+                                           value="{{ doc_order_form.customer.value|default_if_none:'' }}"
+                                           data-debt="{{ doc_order_form.instance.customer.get_total_debt|default:0|stringformat:'s' }}">
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <p class="field-hint" id="customer-hint">
+                                        {% if doc_order_form.instance.customer %}{% trans "Hozirgi qarzi" %}: {{ doc_order_form.instance.customer.get_total_debt|floatformat:"2g" }} {% trans "so'm" %}{% else %}{% trans "Kamida 2 harf yozing" %}{% endif %}
+                                    </p>
+                                    <button type="button" id="quick-customer-open" class="link link-primary text-xs">{% trans "+ yangi haridor" %}</button>
+                                </div>
+                                <p class="field-error hidden" id="customer-error">{% trans "Sotuvni yakunlash uchun haridorni tanlang" %}</p>
+                                {% for error in doc_order_form.customer.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                            </div>
+
+                            <fieldset class="field">
+                                <legend class="label mb-1 text-sm font-medium text-base-content/80">{% trans "To'lov usuli" %}</legend>
+                                <div class="join w-full">
+                                    {% with pm=doc_order_form.payment_method.value|default:"cash" %}
+                                        <input class="join-item btn btn-sm flex-1" type="radio" name="payment_method" value="cash" aria-label="{% trans "Naqd pul" %}" {% if pm == "cash" %}checked{% endif %}>
+                                        <input class="join-item btn btn-sm flex-1" type="radio" name="payment_method" value="card" aria-label="{% trans "Plastik karta" %}" {% if pm == "card" %}checked{% endif %}>
+                                    {% endwith %}
+                                </div>
+                            </fieldset>
+
+                            <div class="hidden rounded-box bg-base-200 p-3 wide:block">
+                                <div class="summary-row"><span>{% trans "Mahsulotlar" %}</span><span class="num" data-lines-count>0</span></div>
+                                <div class="summary-total"><span>{% trans "Jami" %}</span><span class="num"><span data-lines-total>0.00</span> <span class="money-suffix">{% trans "so'm" %}</span></span></div>
+                            </div>
+
+                            <div class="field">
+                                <label for="id_paid_amount" class="label">{% trans "To'lanayotgan summa" %}</label>
+                                <div class="join w-full">
+                                    <input type="number" name="paid_amount" id="id_paid_amount" step="0.01" min="0"
+                                           class="input input-sm join-item w-full text-right {% if doc_order_form.paid_amount.errors %}input-error{% endif %}"
+                                           value="{% if doc_order_form.paid_amount.value %}{{ doc_order_form.paid_amount.value|stringformat:'s' }}{% endif %}" placeholder="0.00">
+                                    <button type="button" id="fill_full_amount" class="btn btn-sm join-item" title="{% trans "Jami summani to'liq to'lash" %}">{% trans "To'liq" %}</button>
+                                </div>
+                                <p class="field-error hidden" id="paid-error">{% trans "To'langan summa jami summadan oshmasligi kerak" %}</p>
+                                {% for error in doc_order_form.paid_amount.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                            </div>
+
+                            <div class="rounded-box border border-base-300 p-3 text-sm">
+                                <div class="summary-row"><span>{% trans "Shu sotuvdan qarz" %}</span><span class="num font-semibold" id="debt-now">0.00</span></div>
+                                <div class="summary-row text-base-content/65"><span>{% trans "Haridorning oldingi qarzi" %}</span><span class="num" id="debt-before">—</span></div>
+                                <div class="summary-row text-base-content/65"><span>{% trans "Keyin umumiy qarzi" %}</span><span class="num" id="debt-after">—</span></div>
+                            </div>
+
+                            <div class="field" id="due-date-field" hidden>
+                                <label for="id_due_date" class="label">{% trans "Qarzni to'lash muddati" %} <span class="field-hint">{% trans "(ixtiyoriy)" %}</span></label>
+                                {{ doc_order_form.due_date }}
+                            </div>
+
+                            <div class="sale-foot sheet-foot">
+                                <button type="button" class="sheet-open-row" data-sheet-open="sale-summary" aria-expanded="false" aria-controls="sale-summary">
+                                    {% with chosen=doc_order_form.instance.customer %}
+                                        <span data-sheet-status>{% if chosen %}{% trans "Haridor" %}: <b>{{ chosen.get_full_name }}</b>{% else %}<span class="badge badge-sm badge-soft badge-warning gap-1"><i class="bi bi-exclamation-triangle"></i>{% trans "Haridor tanlanmagan" %}</span>{% endif %}</span>
+                                    {% endwith %}
+                                    <span class="flex-none font-medium text-primary">{% trans "Haridor va to'lov" %} <i class="bi bi-chevron-up"></i></span>
+                                </button>
+                                <button type="button" class="sheet-toggle" data-sheet-open="sale-summary" aria-expanded="false" aria-controls="sale-summary">
+                                    <span class="font-semibold tabular-nums">{% trans "Jami" %} <span data-lines-total>0.00</span> {% trans "so'm" %}</span>
+                                    <span class="text-base-content/72">{% trans "Qarz" %} <span class="tabular-nums" data-sale-debt>0.00</span> <i class="bi bi-chevron-up"></i></span>
+                                </button>
+                                <div class="sale-foot-total max-md:hidden"><span>{% trans "Jami" %} <span class="text-xs font-normal text-base-content/72">(<span data-lines-count>0</span> {% trans "ta)" %}</span></span><span class="num"><span data-lines-total>0.00</span> <span class="money-suffix">{% trans "so'm" %}</span></span></div>
+                                <button type="submit" name="status" value="completed" class="btn btn-primary w-full" id="complete-sale">
+                                    <i class="bi bi-check2-circle"></i> <span class="max-md:hidden">{% trans "Sotuvni yakunlash" %}</span><span class="md:hidden">{% trans "Yakunlash" %}</span>
+                                </button>
+                                <button type="submit" name="status" value="pending" class="btn btn-sm btn-ghost w-full sheet-only" title="{% trans "Ombordan ayirilmaydi, keyin davom ettirish mumkin" %}">
+                                    <i class="bi bi-floppy"></i> {% trans "Qoralama sifatida saqlash" %}
+                                </button>
+                            </div>
+                        </div>
+                    </aside>
+                </div>
+            </form>
+
+            <template data-line-template>
+                <tr class="line" data-index="__i__">
+                    <td class="line-no cell-muted"></td>
+                    <td class="lc-prod">
+                        <div class="combo">
+                            <input type="text" class="line-search input input-sm w-full" aria-label="{% trans "Mahsulot" %}" placeholder="{% trans "Mahsulot nomi yoki kategoriya…" %}">
+                            <input type="hidden" class="line-product" name="form-__i__-product" value="" data-price="" data-stock="">
+                        </div>
+                        <p class="line-error field-error hidden"></p>
+                    </td>
+                    <td class="line-stock lc-stock num cell-muted" data-label="{% trans "Qoldiq:" %}">—</td>
+                    <td class="lc-qty" data-label="{% trans "Miqdor" %}"><div class="qty-step"><button type="button" class="btn btn-square" data-step="-1" aria-label="{% trans "Miqdorni kamaytirish" %}"><i class="bi bi-dash-lg"></i></button><input type="number" name="form-__i__-quantity" aria-label="{% trans "Miqdor" %}" inputmode="decimal" class="line-qty input input-sm w-full text-right" step="0.01" min="0" value=""><button type="button" class="btn btn-square" data-step="1" aria-label="{% trans "Miqdorni ko'paytirish" %}"><i class="bi bi-plus-lg"></i></button></div></td>
+                    <td class="line-unit-price lc-price num" data-label="{% trans "Narx" %}">—</td>
+                    <td class="line-sum lc-sum num font-medium" data-label="{% trans "Jami:" %}">—</td>
+                    <td class="lc-del"><button type="button" class="line-remove btn btn-ghost btn-xs btn-square" aria-label="{% trans "Qatorni o'chirish" %}" title="{% trans "Qatorni o'chirish (Ctrl+Del)" %}"><i class="bi bi-trash"></i></button></td>
+                </tr>
+            </template>
+        {% endif %}
+    </main>
+
+    {% if doc_order and doc_order.status == "completed" %}
+        {% include "widgets/order_actions_js.html" %}
+    {% else %}
+        {% include "widgets/customer_quick_create.html" %}
+        <script src="{% static 'js/doc-lines.js' %}" defer></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const form = document.getElementById('sale-form');
+                const table = form.querySelector('table[data-lines]');
+                const paid = document.getElementById('id_paid_amount');
+                const paidError = document.getElementById('paid-error');
+                const customerId = document.getElementById('customer-select');
+                const customerSearch = document.getElementById('customer-search');
+                const customerHint = document.getElementById('customer-hint');
+                const dueField = document.getElementById('due-date-field');
+                const customerError = document.getElementById('customer-error');
+                const sheetStatus = form.querySelector('[data-sheet-status]');
+                let total = 0;
+
+                // phones: the closed bar says who the customer is, or that none is chosen yet
+                function showCustomerStatus() {
+                    sheetStatus.innerHTML = customerId.value
+                        ? `Haridor: <b>${Ekopen.escape(customerSearch.value)}</b>`
+                        : '<span class="badge badge-sm badge-soft badge-warning gap-1"><i class="bi bi-exclamation-triangle"></i>Haridor tanlanmagan</span>';
+                }
+
+                function refreshSummary() {
+                    const paidValue = Ekopen.parse(paid.value);
+                    const debtNow = Math.max(total - paidValue, 0);
+                    const over = paidValue > total + 0.001;
+                    paid.classList.toggle('input-error', over);
+                    paidError.classList.toggle('hidden', !over);
+                    document.getElementById('debt-now').textContent = Ekopen.fmt(debtNow);
+                    document.querySelectorAll('[data-sale-debt]').forEach(el => { el.textContent = Ekopen.fmt(debtNow); });
+                    document.getElementById('debt-now').classList.toggle('text-error', debtNow > 0);
+                    if (customerId.value) {
+                        const before = Number(customerId.dataset.debt) || 0;
+                        document.getElementById('debt-before').textContent = Ekopen.fmt(before);
+                        document.getElementById('debt-after').textContent = Ekopen.fmt(before + debtNow);
+                    } else {
+                        document.getElementById('debt-before').textContent = '—';
+                        document.getElementById('debt-after').textContent = '—';
+                    }
+                    dueField.hidden = !(debtNow > 0);
+                }
+
+                table.addEventListener('lines:change', function (e) {
+                    total = e.detail.total;
+                    refreshSummary();
+                });
+                paid.addEventListener('input', refreshSummary);
+                document.getElementById('fill_full_amount').addEventListener('click', function () {
+                    paid.value = total.toFixed(2);
+                    form.dataset.dirty = '1';
+                    refreshSummary();
+                });
+
+                // customer: type-ahead search on the server (name, surname or phone)
+                Ekopen.combo(customerSearch, {
+                    minChars: 2,
+                    delay: 250,
+                    empty: gettext("Haridor topilmadi"),
+                    load: q => Ekopen.searchCustomers(q).then(rows => rows.slice(0, 30).map(c => ({
+                        id: c.id,
+                        label: c.name,
+                        meta: [c.phone, `${gettext("Qarz")}: ${Ekopen.fmt(c.debt)}`].filter(Boolean).join(' · '),
+                        debt: c.debt,
+                    }))),
+                    onPick: chooseCustomer,
+                    action: {label: () => gettext("Yangi haridor qo'shish"), onPick: createCustomer},
+                });
+                document.getElementById('quick-customer-open').addEventListener('click', () => createCustomer(''));
+
+                function chooseCustomer(item) {
+                    customerId.value = item.id;
+                    customerId.dataset.debt = item.debt;
+                    customerSearch.value = item.label;
+                    customerSearch.classList.remove('input-error');
+                    customerError.classList.add('hidden');
+                    customerHint.textContent = `${gettext("Hozirgi qarzi")}: ${Ekopen.fmt(item.debt)} ${gettext("so'm")}`;
+                    form.dataset.dirty = '1';
+                    showCustomerStatus();
+                    refreshSummary();
+                    // phones: the sheet stays open, the next step there is the paid amount (a line would be under it)
+                    if (form.querySelector('.is-open[data-sheet]')) {
+                        paid.focus();
+                        return;
+                    }
+                    const firstEmpty = Array.from(form.querySelectorAll('.line-search')).find(i => !i.value);
+                    if (firstEmpty) firstEmpty.focus();
+                }
+
+                // "+ Yangi haridor": a small dialog, the new customer is chosen at once (the page is not left)
+                function createCustomer(typed) {
+                    Ekopen.quickCustomer(typed).then(customer => {
+                        if (!customer) {
+                            customerSearch.focus();
+                            return;
+                        }
+                        chooseCustomer({id: customer.id, label: customer.name, debt: customer.debt});
+                        Ekopen.toast(customer.existing
+                            ? `Bu telefon raqamli haridor bor edi: ${customer.name}. O'sha tanlandi.`
+                            : `Yangi haridor qo'shildi: ${customer.name}`, customer.existing ? 'warning' : 'success');
+                    });
+                }
+                customerSearch.addEventListener('input', function () {
+                    if (customerId.value) {
+                        customerId.value = '';
+                        customerHint.textContent = gettext("Ro'yxatdan haridorni tanlang");
+                        showCustomerStatus();
+                        refreshSummary();
+                    }
+                });
+
+                // runs after the line checks of doc-lines.js (registered earlier); a problem is never silent: the
+                // field gets the cursor (the phone sheet opens for it), its error shows under it, and a toast
+                form.addEventListener('submit', function (e) {
+                    const button = Ekopen.submitter(e);
+                    const completing = !!button && button.value === 'completed';
+                    if (!paid.value) paid.value = '0';
+                    if (Ekopen.parse(paid.value) > total + 0.001) {
+                        e.preventDefault();
+                        Ekopen.revealField(paid);
+                        paid.focus();
+                        Ekopen.toast(gettext("To'langan summa jami summadan oshmasligi kerak"), 'error');
+                        return;
+                    }
+                    if (completing && !customerId.value) {
+                        e.preventDefault();
+                        customerSearch.classList.add('input-error');
+                        customerError.classList.remove('hidden');
+                        Ekopen.revealField(customerSearch);
+                        customerSearch.focus();
+                        Ekopen.toast(gettext("Sotuvni yakunlash uchun haridorni tanlang"), 'error');
+                        return;
+                    }
+                    if (completing && form.dataset.confirmedSale !== '1') {
+                        e.preventDefault();
+                        const debt = Math.max(total - Ekopen.parse(paid.value), 0);
+                        Ekopen.confirm(
+                            Ekopen.formatMessage("%(customer)s: %(total)s so'm, to'landi %(paid)s", {
+                                customer: customerSearch.value, total: Ekopen.fmt(total), paid: Ekopen.fmt(paid.value),
+                            }) +
+                            (debt > 0 ? `, ${gettext("Qarz").toLowerCase()} ${Ekopen.fmt(debt)}` : '') +
+                            gettext(". Mahsulotlar ombordan ayriladi, yakunlangan sotuvni tahrirlab bo'lmaydi."),
+                            {ok: gettext("Yakunlash"), danger: false}
+                        ).then(yes => {
+                            if (!yes) return;
+                            form.dataset.confirmedSale = '1';
+                            Ekopen.submit(form, button);
+                        });
+                    }
+                });
+
+                // after a server-side error the first marked field gets the cursor
+                const first = form.querySelector('.input-error')
+                    || (customerId.value ? form.querySelector('.line-search') : customerSearch);
+                if (first) first.focus();
+                refreshSummary();
+            });
+        </script>
+    {% endif %}
+{% endblock %}

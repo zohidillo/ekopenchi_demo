@@ -1,0 +1,22 @@
+FROM python:3.11.14-slim-bookworm
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+
+RUN sed -i 's|http://deb.debian.org|https://deb.debian.org|g' /etc/apt/sources.list.d/debian.sources \
+    && apt-get -o Acquire::Retries=3 -o Acquire::https::Timeout=25 update \
+    && apt-get -o Acquire::Retries=3 -o Acquire::https::Timeout=25 install -y --no-install-recommends \
+        fonts-dejavu-core libcairo2 libpango-1.0-0 libpangoft2-1.0-0 \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /usr/src/app
+COPY requirements.txt .
+ARG PIP_FIND_LINKS
+ARG PIP_NO_INDEX
+ARG PIP_TRUSTED_HOST
+RUN pip install --no-cache-dir -r requirements.txt
+COPY . .
+RUN groupadd --gid 10001 ekopen && useradd --uid 10001 --gid 10001 --no-create-home ekopen \
+    && install -d -o ekopen -g ekopen /var/lib/ekopen-demo/media /run/ekopen-demo \
+    && DJANGO_SETTINGS_MODULE=config.settings.demo \
+       DEMO_SECRET_KEY=build-time-placeholder-only-collectstatic-does-not-sign-sessions \
+       python manage.py collectstatic --noinput
+USER 10001:10001

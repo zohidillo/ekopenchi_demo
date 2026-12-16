@@ -1,0 +1,125 @@
+<script>
+    /* Waybill download + "Telegramga yuborish" for completed orders (sales list and the completed order page).
+       Buttons: .download-waybill[data-order-id], .js-send-telegram[data-order-id] (widgets/telegram_send_button.html:
+       rendered disabled inside a DaisyUI tooltip; /api/telegram/status/?orders=... enables the ones whose customer
+       is linked and not blocked while a bot token is set, the tooltip says why the others cannot; without internet it
+       stays enabled and the tooltip says pressing it queues the waybill).
+       The PDF goes to the sale's customer: 200 sent, 202 queued (offline), 409 not linked / blocked.
+       Errors come as {"detail", "fields"} and are shown with Ekopen.showErrors. */
+    $(function () {
+        function csrfToken() {
+            return Ekopen.getCookie('csrftoken') || $('#telegram-csrf').val();
+        }
+
+        $(document).on('click', '.download-waybill', function (e) {
+            e.preventDefault();
+            const link = $(this);
+            if (link.attr('aria-busy') === 'true') return;
+            const orderId = link.data('order-id');
+            // open the tab now (inside the click), fill it when the PDF is ready: no popup blocker
+            const tab = window.open('', '_blank');
+            link.attr('aria-busy', 'true').addClass('btn-disabled');
+            $.ajax({url: `/api/sales/get-waybill/${orderId}`, method: 'GET'})
+                .done(function (response) {
+                    if (response && response.waybill_path) {
+                        if (tab) tab.location = response.waybill_path; else window.open(response.waybill_path, '_blank');
+                    } else {
+                        if (tab) tab.close();
+                        Ekopen.toast(gettext("Yuk xati hali tayyor emas yoki yuklab bo'lmaydi."), 'warning');
+                    }
+                })
+                .fail(function (xhr) {
+                    if (tab) tab.close();
+                    Ekopen.showErrors(null, xhr.responseJSON, gettext("Yuk xatini olishda xatolik yuz berdi."));
+                })
+                .always(function () {
+                    link.removeAttr('aria-busy').removeClass('btn-disabled');
+                });
+        });
+
+        const TG_SEND_TITLE = gettext("Yuk xatini haridorning Telegramiga yuborish");
+
+        function setTelegramButton(button, state) {
+            const reason = state.reason || '';
+            const tip = reason || state.note || TG_SEND_TITLE;
+            button.prop('disabled', !!reason || state.can_send === false).attr('aria-label', tip === TG_SEND_TITLE ? tip : `${gettext("Telegramga yuborish")}: ${tip}`);
+            // data-hint: the same reason written under the button on touch screens (no hover, no tooltip)
+            button.closest('.js-tg-tip').attr('data-tip', tip).attr('data-hint', reason || state.note || '');
+            if (state.state) button.attr('data-tg', state.state);
+        }
+
+        function setAllTelegramButtons(reason) {
+            $('.js-send-telegram').each(function () { setTelegramButton($(this), {reason: reason}); });
+        }
+
+        // one request for every button on the page: the bot's state plus each sale's customer (linked / blocked)
+        function refreshTelegramButtons() {
+            const buttons = $('.js-send-telegram');
+            if (!buttons.length) {
+                return;
+            }
+            const ids = buttons.map(function () { return $(this).data('order-id'); }).get();
+            $.ajax({
+                url: '/api/telegram/status/',
+                data: {orders: ids.join(',')},
+                method: 'GET',
+                dataType: 'json',
+                success: function (status) {
+                    buttons.each(function () {
+                        const button = $(this);
+                        const state = (status.orders || {})[String(button.data('order-id'))];
+                        setTelegramButton(button, state || {reason: gettext("Buyurtma topilmadi")});
+                    });
+                },
+                error: function (xhr) {
+                    setAllTelegramButtons((xhr.responseJSON && xhr.responseJSON.detail) || gettext("Server bilan aloqa yo'q"));
+                }
+            });
+        }
+
+        function showLastSend(text, kind) {
+            const line = $('.js-tg-last');
+            if (!line.length) return;
+            line.removeClass('hidden text-success text-error').addClass('flex')
+                .addClass(kind === 'success' ? 'text-success' : '')
+                .text(text);
+        }
+
+        $(document).on('click', '.js-send-telegram', function (e) {
+            e.preventDefault();
+            const button = $(this);
+            if (button.prop('disabled')) {
+                return;
+            }
+            const orderId = button.data('order-id');
+            const originalHtml = button.html();
+            button.prop('disabled', true).html(`<span class="loading loading-spinner loading-xs"></span> ${gettext("Yuborilmoqda…")}`);
+            $.ajax({
+                url: `/api/sales/send-waybill-telegram/${orderId}`,
+                method: 'POST',
+                headers: {'X-CSRFToken': csrfToken()},
+                success: function (response, _text, xhr) {
+                    if (xhr.status === 202) {
+                        Ekopen.toast(response.detail, 'warning');
+                        showLastSend(gettext("Yuk xati navbatda: internet kelganda yuboriladi"), 'warning');
+                    } else {
+                        Ekopen.toast(response.detail || gettext("Yuk xati haridorga yuborildi."), 'success');
+                        showLastSend(response.simulated ? response.detail : gettext("Yuk xati haridorning Telegramiga yuborildi · hozir"), 'success');
+                    }
+                },
+                error: function (xhr) {
+                    Ekopen.showErrors(null, xhr.responseJSON || {}, gettext("Telegramga yuborishda xatolik yuz berdi."));
+                },
+                complete: function () {
+                    button.html(originalHtml);
+                    refreshTelegramButtons();
+                }
+            });
+        });
+
+        refreshTelegramButtons();
+        window.addEventListener('online', refreshTelegramButtons);
+        window.addEventListener('offline', refreshTelegramButtons);
+        setInterval(refreshTelegramButtons, 60000);
+    });
+</script>

@@ -1,0 +1,11 @@
+{% if order.payment_status == "paid" %}
+    <span class="badge badge-sm badge-soft badge-success gap-1 whitespace-nowrap"><i class="bi bi-check-circle"></i>{{ order.get_payment_status }}</span>
+{% elif order.payment_status == "partial_paid" %}
+    <span class="badge badge-sm badge-soft badge-warning gap-1 whitespace-nowrap"><i class="bi bi-circle-half"></i>{{ order.get_payment_status }}</span>
+{% elif order.payment_status == "overdue" %}
+    <span class="badge badge-sm badge-soft badge-error gap-1 whitespace-nowrap"><i class="bi bi-alarm"></i>{{ order.get_payment_status|default:"Muddati o'tgan" }}</span>
+{% elif order.payment_status == "debt" %}
+    <span class="badge badge-sm badge-soft badge-error gap-1 whitespace-nowrap"><i class="bi bi-hourglass-split"></i>{{ order.get_payment_status }}</span>
+{% else %}
+    <span class="cell-muted">—</span>
+{% endif %}
